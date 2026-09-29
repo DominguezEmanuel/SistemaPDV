@@ -1,0 +1,175 @@
+.ov-overlay {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(20, 24, 28, 0.55);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ov-modal-venta {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 30px 60px -20px rgba(28, 90, 133, 0.35);
+  overflow: hidden;
+  text-align: center;
+}
+.ov-venta-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: 30px auto 4px;
+  background: #e7f7ed;
+  color: #2e9e5b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ov-modal-venta h3 {
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  color: #1c5a85;
+  font-size: 1.25rem;
+  margin: 10px 0 4px;
+}
+.ov-modal-venta p {
+  color: #5b6670;
+  font-size: 0.82rem;
+  margin: 0 0 18px;
+}
+.ov-venta-resumen {
+  background: #f5fafd;
+  border: 1px solid #e4edf3;
+  border-radius: 14px;
+  margin: 0 26px 22px;
+  padding: 16px;
+  text-align: left;
+}
+.ov-venta-resumen .fila {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #5b6670;
+  padding: 4px 0;
+}
+.ov-venta-resumen .fila b {
+  color: #14181c;
+}
+.ov-venta-resumen .fila.total {
+  border-top: 1px dashed #e4edf3;
+  margin-top: 6px;
+  padding-top: 10px;
+}
+.ov-venta-resumen .fila.total b {
+  font-size: 1.05rem;
+  color: #1c5a85;
+}
+
+.ov-venta-botones {
+  padding: 0 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.btn-imprimir-comprobante {
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #3e93c7, #1c5a85);
+  box-shadow: 0 8px 18px -8px rgba(28, 90, 133, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+.btn-imprimir-comprobante:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+.btn-continuar-sin-imprimir {
+  border: 1.5px solid #e4edf3;
+  color: #5b6670;
+  font-weight: 600;
+  font-size: 0.86rem;
+  padding: 11px;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.btn-continuar-sin-imprimir:hover {
+  background: #f5fafd;
+  color: #14181c;
+}
+
+/* --- Modal confirmar cancelacion --- */
+.ov-modal-confirm {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 30px 60px -20px rgba(28, 90, 133, 0.35);
+  padding: 28px 26px;
+  text-align: center;
+}
+.ov-confirm-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  background: #fbeaea;
+  color: #c13b3b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ov-modal-confirm h4 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #14181c;
+  margin-bottom: 6px;
+}
+.ov-modal-confirm p {
+  font-size: 0.82rem;
+  color: #5b6670;
+  margin-bottom: 20px;
+}
+.ov-confirm-botones {
+  display: flex;
+  gap: 10px;
+}
+.ov-confirm-botones button {
+  flex: 1;
+  border-radius: 12px;
+  padding: 11px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.btn-confirm-volver {
+  border: 1.5px solid #e4edf3;
+  background: #ffffff;
+  color: #5b6670;
+}
+.btn-confirm-volver:hover {
+  background: #f5fafd;
+}
+.btn-confirm-cancelar {
+  border: none;
+  background: #c13b3b;
+  color: #ffffff;
+}
+.btn-confirm-cancelar:hover {
+  background: #a12f2f;
+}

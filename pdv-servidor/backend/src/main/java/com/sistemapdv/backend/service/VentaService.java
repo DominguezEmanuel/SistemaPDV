@@ -99,11 +99,12 @@ public class VentaService {
 
         List<DetalleVentaDTO> detallesResponse = crearDetallesVenta(grupos, nuevaVenta);
 
-        crearPagos(request.getPagos(), nuevaVenta);
+        List<PagoDTO> pagosResponse = crearPagos(request.getPagos(), nuevaVenta);
 
         return ventaMapper.toResponseDTO(
                 nuevaVenta,
-                detallesResponse
+                detallesResponse,
+                pagosResponse
         );
     }
 
@@ -387,13 +388,20 @@ public class VentaService {
         }
     }
 
-    private void crearPagos(List<PagoDTO> pagos, Venta venta){
+    private List<PagoDTO> crearPagos(List<PagoDTO> pagos, Venta venta){
+
+        List<PagoDTO> pagosResponse = new ArrayList<>();
+
         for (PagoDTO pago : pagos){
 
             Pago nuevoPago = pagoMapper.toPago(pago, venta);
 
             pagoRepository.save(nuevoPago);
+
+            pagosResponse.add(pagoMapper.toResponseDTO(nuevoPago));
         }
+
+        return pagosResponse;
     }
 
     @Transactional(readOnly = true)
@@ -449,10 +457,15 @@ public class VentaService {
 
         List<DetalleVenta> detalles = detalleVentaRepository.findByVentaIdVenta(venta.getIdVenta());
 
+        List<Pago> pagos =pagoRepository.findByVentaIdVenta(venta.getIdVenta());
+
         return ventaMapper.toResponseDTO(
                 venta,
                 detalles.stream()
                         .map(detalleVentaMapper::toResponseDTO)
+                        .toList(),
+                pagos.stream()
+                        .map(pagoMapper::toResponseDTO)
                         .toList()
         );
     }

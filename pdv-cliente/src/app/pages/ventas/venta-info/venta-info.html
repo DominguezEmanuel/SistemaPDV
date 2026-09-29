@@ -1,0 +1,42 @@
+<div class="ov-overlay" *ngIf="visible && venta" (click)="cerrarModal()">
+  <div class="ov-modal-venta" (click)="detenerPropagacion($event)">
+    <div class="ov-venta-icon">
+      <i class="bi bi-check-circle"></i>
+    </div>
+    <h3>¡Venta registrada!</h3>
+    <p>La venta se guardó correctamente.</p>
+
+    <div class="ov-venta-resumen">
+      <div class="fila">
+        <span>Venta N°</span><b>{{ formatearIdRegistro(venta.idVenta) }}</b>
+      </div>
+      <div class="fila">
+        <span>Fecha y hora</span><b>{{ venta.fechaHora }}</b>
+      </div>
+      <div class="fila">
+        <span>Medio de pago</span><b>{{ obtenerMedioPago() }}</b>
+      </div>
+      <div class="fila total">
+        <span>Total</span><b>{{ formatearMoneda(venta.total) }}</b>
+      </div>
+    </div>
+
+    <div class="ov-venta-botones">
+      <button
+        class="btn-imprimir-comprobante"
+        type="button"
+        onclick="imprimirComprobante()"
+      >
+        <i class="bi bi-printer"></i>
+        Imprimir comprobante
+      </button>
+      <button
+        class="btn-continuar-sin-imprimir"
+        type="button"
+        (click)="cerrarModal()"
+      >
+        Continuar sin imprimir
+      </button>
+    </div>
+  </div>
+</div>

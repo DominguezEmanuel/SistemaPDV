@@ -315,6 +315,10 @@
   color: #a6710c;
   font-weight: 600;
 }
+.item-stock-hint.sin-stock {
+  color: #c13b3b;
+  font-weight: 600;
+}
 
 .qty-control {
   display: flex;
@@ -450,16 +454,20 @@
   gap: 8px;
   margin: 4px 0 4px;
 }
-.descuento-row select {
+.descuento-row .monto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 1.5px solid #e4edf3;
   border-radius: 10px;
-  background: #fbfdfe;
-  font-size: 0.82rem;
-  font-family: "Outfit", sans-serif;
-  color: #14181c;
-  padding: 9px 10px;
+  background: #eaf4fa;
+  color: #1c5a85;
+  font-size: 1.05rem;
   flex-shrink: 0;
-  width: 76px;
+  width: 44px;
+}
+.descuento-row .monto i {
+  line-height: 1;
 }
 .descuento-row input {
   flex: 1;
@@ -471,7 +479,7 @@
   color: #14181c;
   padding: 9px 12px;
 }
-.descuento-row select:focus,
+
 .descuento-row input:focus {
   outline: none;
   border-color: #3e93c7;
@@ -479,7 +487,7 @@
   box-shadow: 0 0 0 4px #dceef8;
 }
 .descuento-error {
-  display: none;
+  display: block;
   font-size: 0.72rem;
   color: #c13b3b;
   margin-top: 5px;
@@ -500,6 +508,9 @@
   border: 1.5px solid #e4edf3;
   border-radius: 13px;
   padding: 12px 8px;
+  width: 100%;
+  background: #ffffff;
+  font-family: inherit;
   text-align: center;
   cursor: pointer;
   transition:
@@ -508,6 +519,10 @@
 }
 .medio-pago-card:hover {
   background: #f5fafd;
+}
+.medio-pago-card:focus-visible {
+  outline: 2px solid #1c5a85;
+  outline-offset: 2px;
 }
 .medio-pago-card i {
   color: #5b6670;
@@ -530,11 +545,9 @@
 
 .pago-detalle {
   margin-top: 12px;
-  display: none;
-}
-.pago-detalle.visible {
   display: block;
 }
+
 .pago-detalle-row {
   margin-bottom: 12px;
 }
@@ -544,6 +557,11 @@
   color: #5b6670;
   margin-bottom: 5px;
   display: block;
+}
+.pago-detalle-row > b {
+  display: block;
+  color: #14181c;
+  font-size: 0.86rem;
 }
 .pago-detalle-row input {
   width: 100%;
@@ -572,6 +590,7 @@
   background: #e7f7ed;
   color: #2e9e5b;
   border-radius: 10px;
+  margin-top: 10px;
   padding: 9px 12px;
   font-size: 0.84rem;
   font-weight: 600;
@@ -643,7 +662,7 @@
 }
 
 .venta-error-general {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 8px;
   background: #fbeaea;
@@ -653,9 +672,6 @@
   padding: 10px 14px;
   border-radius: 11px;
   margin: 0 20px 14px;
-}
-.venta-error-general.visible {
-  display: flex;
 }
 
 /* ===== OVERLAYS (propios, sin Bootstrap) ===== */

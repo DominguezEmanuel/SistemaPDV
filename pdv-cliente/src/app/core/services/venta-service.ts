@@ -3,6 +3,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environment/environment';
 import { Observable } from 'rxjs';
 import { VarianteVentaResponse } from '../../models/Venta';
+import { VentaResponse } from '../../models/Venta';
+import { VentaRequest } from '../../models/Venta';
 @Injectable({
   providedIn: 'root',
 })
@@ -24,5 +26,9 @@ export class VentaService {
     return this.http.get<VarianteVentaResponse>(`${this.hostBase}variantes`, {
       params,
     });
+  }
+
+  registrarVenta(request: VentaRequest): Observable<VentaResponse> {
+    return this.http.post<VentaResponse>(`${this.hostBase}`, request);
   }
 }

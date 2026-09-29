@@ -15,4 +15,12 @@ public class PagoMapper {
                 .venta(venta)
                 .build();
     }
+
+    public PagoDTO toResponseDTO(Pago pago){
+        return PagoDTO.builder()
+                .idPago(pago.getIdPago())
+                .medioPago(pago.getMedioPago())
+                .importe(pago.getImporte())
+                .build();
+    }
 }

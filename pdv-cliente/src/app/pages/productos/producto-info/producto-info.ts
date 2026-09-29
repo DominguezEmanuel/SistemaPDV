@@ -40,7 +40,7 @@ type TabId = 'informacion' | 'variantes' | 'stock' | 'comercial';
   ],
 })
 export class ProductViewModalComponent implements OnChanges {
-  // Estructuras utilizadas
+  // Variables de entrada/salida del componente
   @Input() producto: ProductoResponse | null = null;
   @Input() visible = false;
   @Output() cerrar = new EventEmitter<void>();

@@ -1,6 +1,7 @@
 package com.sistemapdv.backend.mapper;
 
 import com.sistemapdv.backend.dto.DetalleVentaDTO;
+import com.sistemapdv.backend.dto.PagoDTO;
 import com.sistemapdv.backend.dto.response.VarianteVentaResponseDTO;
 import com.sistemapdv.backend.dto.response.VentaResponseDTO;
 import com.sistemapdv.backend.entity.*;
@@ -33,7 +34,8 @@ public class VentaMapper {
     }
 
     public VentaResponseDTO toResponseDTO(Venta venta,
-                                          List<DetalleVentaDTO> detalles){
+                                          List<DetalleVentaDTO> detalles,
+                                          List<PagoDTO> pagos){
         VentaResponseDTO responseDTO = VentaResponseDTO.builder()
                 .idVenta(venta.getIdVenta())
                 .fechaHora(FormatterDates.formatearFechaRegistro(venta.getFechaHora()))
@@ -44,6 +46,7 @@ public class VentaMapper {
                 .total(venta.getTotal())
                 .estado(venta.getEstado())
                 .detalles(detalles)
+                .pagos(pagos)
                 .build();
 
         return responseDTO;

@@ -1,3 +1,64 @@
+export interface VentaResponse {
+  idVenta: number;
+  fechaHora: string;
+
+  idUsuario: number;
+
+  idCaja: number;
+
+  subtotal: number;
+  descuento: number;
+  total: number;
+  estado: string;
+
+  detalles: VentaResponse[];
+
+  pagos: PagoResponse[];
+}
+
+export interface VentaRequest {
+  idCaja: number;
+
+  idCanalVenta: number;
+
+  descuento: number;
+
+  detalles: DetalleVentaRequest[];
+
+  pagos: PagoRequest[];
+}
+
+export interface DetalleVentaResponse {
+  idDetalleVenta: number;
+
+  idVariante: number;
+  nombreVariante: string;
+
+  nombreProducto: string;
+
+  cantidad: number;
+  precioUnitario: number;
+  subtotal: number;
+}
+
+export interface DetalleVentaRequest {
+  idVariante: number;
+  cantidad: number;
+}
+
+export interface PagoResponse {
+  idPago: number;
+
+  medioPago: string;
+
+  importe: number;
+}
+
+export interface PagoRequest {
+  medioPago: string;
+  importe: number;
+}
+
 export interface VarianteVentaResponse {
   idVariante: number;
   nombreVariante: string;

@@ -1,4 +1,11 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  AfterViewInit,
+  ElementRef,
+  ViewChild,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 // Services
@@ -6,17 +13,16 @@ import { VentaService } from '../../core/services/venta-service';
 import { CanalService } from '../../core/services/canal-service';
 import { ToastrService } from 'ngx-toastr';
 import { Auth } from '../../core/services/auth';
+import { AlertService } from '../../core/services/alert-service';
 // Models
-import { VarianteVentaResponse } from '../../models/Venta';
+import { VarianteVentaResponse, VentaResponse } from '../../models/Venta';
 import { CanalResponse } from '../../models/Canal';
-import { UsuarioResponse } from '../../models/Usuario';
+import { VentaRequest } from '../../models/Venta';
+import { PagoRequest } from '../../models/Venta';
+import { DetalleVentaRequest } from '../../models/Venta';
 //Others
-import {
-  debounceTime,
-  distinctUntilChanged,
-  interval,
-  Subscription,
-} from 'rxjs';
+import { VentaInfo } from './venta-info/venta-info';
+import { interval, Subscription, finalize } from 'rxjs';
 
 interface ItemCarrito extends VarianteVentaResponse {
   cantidad: number;
@@ -24,41 +30,57 @@ interface ItemCarrito extends VarianteVentaResponse {
 
 @Component({
   selector: 'app-ventas',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, VentaInfo],
   templateUrl: './ventas.html',
   styleUrl: './ventas.css',
 })
-export class Ventas implements OnInit, OnDestroy {
+export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   // Estructuras utilizadas del componente
   canales: CanalResponse[] = [];
   idCanalVenta: number | null = null;
   busquedaControl = new FormControl('');
+  // Resumen de venta
   contador: number = 0;
   subtotalVenta: number = 0;
   totalVenta: number = 0;
+  descuento: number = 0;
   carrito: ItemCarrito[] = [];
+  venta: VentaRequest | null = null;
+  nuevaVenta: VentaResponse | null = null;
+  mostrarDetalleVenta: boolean = false;
 
-  // Fecha y hora
+  @ViewChild('busquedaInput')
+  private busquedaInput!: ElementRef<HTMLInputElement>;
+
   fechaHora!: string;
-
-  // Info usuario
   nombreUsuario!: string;
+
+  // Errores en descuento
+  descuentoMayorATotal: boolean = false;
+  descuentoMenorACero: boolean = false;
+
+  // Medios de pago
+  medioPago: 'EFECTIVO' | 'TRANSFERENCIA' | 'AMBOS' | '' = '';
+  montoEfectivo: number = 0;
+  montoTransferencia: number = 0;
+  montoRecibido: number = 0;
+  vuelto: number = 0;
+  saldoPendiente: number = 0;
 
   // Variable de subscripción
   private intervalSubscription?: Subscription;
 
   ngOnInit(): void {
     this.cargarCanalesVenta();
-    this.obtenerUsuarioLogueado();
-    /*this.busquedaControl.valueChanges
-      .pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe(() => {
-        this.buscarPorCodigoBarras();
-      });*/
+    this.obtenerNombreUsuarioLogueado();
     this.actualizarFechaHora();
     this.intervalSubscription = interval(30000).subscribe(() => {
       this.actualizarFechaHora();
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.enfocarBusqueda();
   }
 
   ngOnDestroy(): void {
@@ -71,6 +93,7 @@ export class Ventas implements OnInit, OnDestroy {
     private ventaService: VentaService,
     private canalService: CanalService,
     private toastr: ToastrService,
+    private alertService: AlertService,
     private authService: Auth,
   ) {}
 
@@ -87,7 +110,7 @@ export class Ventas implements OnInit, OnDestroy {
     });
   }
 
-  obtenerUsuarioLogueado(): void {
+  private obtenerNombreUsuarioLogueado(): void {
     const nombre = this.authService.getUserLogued()?.nombre ?? '';
     const apellido = this.authService.getUserLogued()?.apellido ?? '';
     this.nombreUsuario = `${nombre} ${apellido}`;
@@ -105,9 +128,15 @@ export class Ventas implements OnInit, OnDestroy {
 
     this.ventaService
       .obtenerVarianteParaVenta(codigoBarras, this.idCanalVenta)
+      .pipe(
+        finalize(() => {
+          this.limpiarBusqueda();
+          this.enfocarBusqueda();
+        }),
+      )
       .subscribe({
         next: (response) => {
-          console.log('Variante encontrada: ', response);
+          //console.log('Variante encontrada: ', response);
           this.sumarAlCarrito(response);
         },
         error: (error) => {
@@ -116,35 +145,188 @@ export class Ventas implements OnInit, OnDestroy {
       });
   }
 
+  registrarVenta(): void {
+    if (this.carrito.length === 0) {
+      this.toastr.error('Agregá al menos un producto a la venta', 'Error');
+      return;
+    }
+
+    if (this.medioPago === '') {
+      this.toastr.error('Seleccioná un medio de pago', 'Error');
+      return;
+    }
+
+    if (this.medioPago === 'EFECTIVO' && this.totalVenta > this.montoRecibido) {
+      this.toastr.error(
+        'El monto recibido es menor al total de la venta',
+        'Error',
+      );
+      return;
+    }
+
+    if (this.medioPago === 'AMBOS') {
+      const sumaPagos = this.montoEfectivo + this.montoTransferencia;
+      if (sumaPagos !== this.totalVenta) {
+        this.toastr.error(
+          'La suma de efectivo + transferencia debe ser igual al total',
+          'Error',
+        );
+        return;
+      }
+    }
+
+    this.crearVenta();
+
+    console.log('Venta: ', this.venta);
+
+    if (this.venta === null) {
+      return;
+    }
+
+    this.ventaService.registrarVenta(this.venta).subscribe({
+      next: (response) => {
+        console.log('Nueva venta: ', response);
+        this.nuevaVenta = response;
+        this.mostrarDetalleVenta = true;
+      },
+      error: (error) => {
+        this.toastr.error(error.error.mensaje, 'Error');
+      },
+    });
+  }
+
+  pedirConfirmacionCancelarVenta(): void {
+    if (this.carrito.length === 0) {
+      this.toastr.info('El carrito ya se encuentra vacío', 'Info');
+      return;
+    }
+
+    this.alertService.confirmarCancelarVenta().then((result) => {
+      if (result.isConfirmed) {
+        this.cancelarVenta();
+      }
+    });
+  }
+
+  cancelarVenta(): void {
+    this.carrito = [];
+    this.contador = 0;
+    this.subtotalVenta = 0;
+    this.totalVenta = 0;
+    this.descuento = 0;
+    this.venta = null;
+    this.medioPago = '';
+    this.descuentoMayorATotal = false;
+    this.descuentoMenorACero = false;
+    this.montoEfectivo = 0;
+    this.montoTransferencia = 0;
+    this.montoRecibido = 0;
+    this.vuelto = 0;
+    this.saldoPendiente = 0;
+    this.limpiarBusqueda();
+    this.enfocarBusqueda();
+  }
+
+  crearVenta(): void {
+    if (this.idCanalVenta == null) {
+      return;
+    }
+
+    this.venta = {
+      idCaja: 1,
+      idCanalVenta: this.idCanalVenta,
+      descuento: this.descuento,
+      detalles: this.crearDetalles(),
+      pagos: this.crearPagos(),
+    };
+  }
+
+  crearDetalles(): DetalleVentaRequest[] {
+    const detalles: DetalleVentaRequest[] = [];
+
+    for (const c of this.carrito) {
+      const nuevoDetalle: DetalleVentaRequest = {
+        idVariante: c.idVariante,
+        cantidad: c.cantidad,
+      };
+
+      detalles.push(nuevoDetalle);
+    }
+
+    console.log('Detalles: ', detalles);
+
+    return detalles;
+  }
+
+  crearPagos(): PagoRequest[] {
+    const pagos: PagoRequest[] = [];
+
+    if (this.medioPago === 'EFECTIVO') {
+      pagos.push({ medioPago: this.medioPago, importe: this.totalVenta });
+    } else if (this.medioPago === 'TRANSFERENCIA') {
+      pagos.push({
+        medioPago: this.medioPago,
+        importe: this.montoTransferencia,
+      });
+    } else {
+      pagos.push(
+        {
+          medioPago: 'EFECTIVO',
+          importe: this.montoEfectivo,
+        },
+        {
+          medioPago: 'TRANSFERENCIA',
+          importe: this.montoTransferencia,
+        },
+      );
+    }
+
+    console.log('Pagos: ', pagos);
+
+    return pagos;
+  }
+
+  private enfocarBusqueda(): void {
+    this.busquedaInput?.nativeElement.focus();
+  }
+
   limpiarBusqueda(): void {
     this.busquedaControl.setValue('', { emitEvent: false });
   }
 
   sumarAlCarrito(varianteVenta: VarianteVentaResponse): void {
+    // Verificar si el item ya existe dentro del carrito
     const itemExistente = this.carrito.find(
       (item) => item.idVariante === varianteVenta.idVariante,
     );
 
     if (itemExistente) {
-      itemExistente.cantidad++;
+      if (itemExistente.cantidad < itemExistente.stockDisponible) {
+        itemExistente.cantidad++;
+        this.contador++;
+      } else {
+        this.toastr.info('Alcanzaste el limite de stock', 'Limite alcanzado');
+      }
     } else {
       this.carrito.push({ ...varianteVenta, cantidad: 1 });
+      this.contador++;
     }
-
-    console.log('Carrito: ', this.carrito);
-    this.contador++;
-    this.calcularSubtotalVenta();
+    this.actualizarResumenVenta();
   }
 
-  calcularSubtotalItem(item: ItemCarrito): number {
-    return item.precioMinorista * item.cantidad;
+  quitarDelCarrito(itemQuitado: ItemCarrito): void {
+    this.contador = this.contador - itemQuitado.cantidad;
+    this.carrito = this.carrito.filter(
+      (item) => item.idVariante !== itemQuitado.idVariante,
+    );
+    this.actualizarResumenVenta();
   }
 
   aumentarCantidad(item: ItemCarrito): void {
     if (item.cantidad < item.stockDisponible) {
       item.cantidad++;
       this.contador++;
-      this.calcularSubtotalVenta();
+      this.actualizarResumenVenta();
     }
   }
 
@@ -152,14 +334,89 @@ export class Ventas implements OnInit, OnDestroy {
     if (item.cantidad > 1) {
       item.cantidad--;
       this.contador--;
-      this.calcularSubtotalVenta();
+      this.actualizarResumenVenta();
     }
+  }
+
+  verificarDescuento(valor: number) {
+    this.calcularSubtotalVenta();
+    if (valor < 0) {
+      this.descuento = 0;
+      this.descuentoMenorACero = true;
+    } else if (valor > this.subtotalVenta) {
+      this.descuentoMayorATotal = true;
+    } else {
+      this.descuentoMenorACero = false;
+      this.descuentoMayorATotal = false;
+    }
+    this.actualizarResumenVenta();
   }
 
   calcularSubtotalVenta(): void {
     this.subtotalVenta = this.carrito.reduce((acumulador, item) => {
-      return acumulador + item.precioMinorista * item.cantidad;
+      return acumulador + this.calcularSubtotalItem(item);
     }, 0);
+  }
+
+  calcularSubtotalItem(item: ItemCarrito): number {
+    return item.precioMinorista * item.cantidad;
+  }
+
+  actualizarResumenVenta(): void {
+    this.calcularSubtotalVenta();
+
+    this.totalVenta = this.subtotalVenta - this.descuento;
+    this.actualizarPago();
+  }
+
+  seleccionarMedioPago(medio: 'EFECTIVO' | 'TRANSFERENCIA' | 'AMBOS'): void {
+    this.medioPago = medio;
+    if (medio === 'TRANSFERENCIA') {
+      this.montoTransferencia = this.totalVenta;
+    } else if (medio === 'AMBOS' || medio === 'EFECTIVO') {
+      this.montoEfectivo = 0;
+      this.montoTransferencia = 0;
+    }
+    this.actualizarPago();
+  }
+
+  actualizarMontoEfectivo(valor: number): void {
+    this.montoEfectivo = this.normalizarMonto(valor);
+    this.actualizarPago();
+  }
+
+  actualizarMontoTransferencia(valor: number): void {
+    this.montoTransferencia = this.normalizarMonto(valor);
+    this.actualizarPago();
+  }
+
+  actualizarPago(): void {
+    if (this.medioPago === 'TRANSFERENCIA') {
+      this.montoTransferencia = this.totalVenta;
+      this.montoRecibido = this.montoTransferencia;
+    } else if (this.medioPago === 'EFECTIVO') {
+      this.montoRecibido = this.normalizarMonto(this.montoEfectivo);
+    } else if (this.medioPago === 'AMBOS') {
+      this.montoEfectivo = this.normalizarMonto(this.montoEfectivo);
+      this.montoTransferencia = this.normalizarMonto(this.montoTransferencia);
+      this.montoRecibido = this.montoEfectivo + this.montoTransferencia;
+    } else {
+      this.montoRecibido = 0;
+    }
+
+    const diferencia = this.montoRecibido - this.totalVenta;
+    this.vuelto = Math.max(0, diferencia);
+    this.saldoPendiente = Math.max(0, -diferencia);
+  }
+
+  private normalizarMonto(valor: number): number {
+    return Number.isFinite(valor) ? Math.max(0, valor) : 0;
+  }
+
+  cerrarModal(): void {
+    this.nuevaVenta = null;
+    this.mostrarDetalleVenta = false;
+    this.cancelarVenta();
   }
 
   actualizarFechaHora(): void {

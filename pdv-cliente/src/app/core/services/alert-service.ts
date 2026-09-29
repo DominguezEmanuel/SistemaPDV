@@ -83,4 +83,19 @@ export class AlertService {
       },
     });
   }
+
+  confirmarCancelarVenta(): Promise<any> {
+    return Swal.fire({
+      title: '¿Seguro que desea cancelar la venta?',
+      text: `Los productos que se encuentran actualmente en el carrito desaparecerán.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, estoy seguro',
+      cancelButtonText: 'Cancelar',
+      customClass: {
+        confirmButton: 'btn btn-danger',
+        cancelButton: 'btn btn-secondary',
+      },
+    });
+  }
 }
