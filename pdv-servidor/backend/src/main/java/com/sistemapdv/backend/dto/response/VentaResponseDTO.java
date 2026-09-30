@@ -20,8 +20,11 @@ public class VentaResponseDTO {
     private String fechaHora;
 
     private Integer idUsuario;
+    private String nombreUsuario;
 
     private Integer idCaja;
+
+    private String canalVenta;
 
     private BigDecimal subtotal;
     private BigDecimal descuento;

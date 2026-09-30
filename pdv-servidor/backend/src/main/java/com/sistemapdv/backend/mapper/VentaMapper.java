@@ -40,6 +40,7 @@ public class VentaMapper {
                 .idVenta(venta.getIdVenta())
                 .fechaHora(FormatterDates.formatearFechaRegistro(venta.getFechaHora()))
                 .idUsuario(venta.getUsuario().getIdUsuario())
+                .nombreUsuario(venta.getUsuario().getNombre() + venta.getUsuario().getApellido())
                 .idCaja(venta.getCaja().getIdCaja())
                 .subtotal(venta.getSubtotal())
                 .descuento(venta.getDescuento())

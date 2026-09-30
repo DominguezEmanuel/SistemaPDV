@@ -54,13 +54,13 @@ public class MovimientoStockService {
      * @return Listado de los últimos movimientos
      */
     @Transactional(readOnly = true)
-    public List<MovimientoResponseDTO> getLastFiveRecordsByStock(Integer idStock){
+    public List<MovimientoResponseDTO> getLastRecordsByStock(Integer idStock){
 
         if(!stockRepository.existsById(idStock)){
             throw new ResourceNotFoundException("Registro con ID " + idStock + " no encontrado");
         }
 
-        return movimientoRepository.findTop5ByStockIdStockOrderByFechaHoraDesc(idStock)
+        return movimientoRepository.findTop10ByStockIdStockOrderByFechaHoraDesc(idStock)
                 .stream()
                 .map(movimientoMapper::toResponseDTO)
                 .toList();

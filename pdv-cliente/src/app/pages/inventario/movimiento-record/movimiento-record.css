@@ -147,6 +147,11 @@
   color: #c13b3b;
 }
 
+.ms-type.venta {
+  background: #e3effc;
+  color: #1b63c3;
+}
+
 .rs-field.full {
   grid-column: 1 / -1;
 }

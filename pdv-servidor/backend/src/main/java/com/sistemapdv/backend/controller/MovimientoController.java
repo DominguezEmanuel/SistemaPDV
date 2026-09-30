@@ -20,9 +20,9 @@ public class MovimientoController {
     private final MovimientoStockService movimientoService;
 
     @GetMapping("/{idStock}/listado")
-    public ResponseEntity<List<MovimientoResponseDTO>> getLastFiveRecords(@PathVariable Integer idStock){
+    public ResponseEntity<List<MovimientoResponseDTO>> getLastRecords(@PathVariable Integer idStock){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(movimientoService.getLastFiveRecordsByStock(idStock));
+                .body(movimientoService.getLastRecordsByStock(idStock));
     }
 
     @GetMapping("/{idMovimiento}")

@@ -25,7 +25,8 @@
       <button
         class="btn-imprimir-comprobante"
         type="button"
-        onclick="imprimirComprobante()"
+        (click)="imprimirComprobante()"
+        [disabled]="!venta"
       >
         <i class="bi bi-printer"></i>
         Imprimir comprobante

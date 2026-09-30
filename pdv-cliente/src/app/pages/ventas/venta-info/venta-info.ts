@@ -2,6 +2,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 // Models
 import { VentaResponse } from '../../../models/Venta';
+// Services
+import { TicketService } from '../../../core/services/ticket-service';
 
 @Component({
   selector: 'app-venta-info',
@@ -14,6 +16,17 @@ export class VentaInfo {
   @Input() venta: VentaResponse | null = null;
   @Input() visible = false;
   @Output() cerrar = new EventEmitter<void>();
+
+  constructor(private ticketService: TicketService) {}
+
+  imprimirComprobante(): void {
+    if (!this.venta) {
+      return;
+    }
+
+    this.ticketService.imprimirVenta(this.venta);
+    this.cerrar.emit();
+  }
 
   cerrarModal(): void {
     this.cerrar.emit();

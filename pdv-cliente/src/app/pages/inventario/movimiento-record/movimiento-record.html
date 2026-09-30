@@ -73,6 +73,7 @@
                   [class.entrada]="m.tipo === 'ENTRADA'"
                   [class.salida]="m.tipo === 'SALIDA'"
                   [class.ajuste]="m.tipo === 'AJUSTE'"
+                  [class.venta]="m.tipo === 'VENTA'"
                 >
                   {{ m.tipo }}
                 </span>
@@ -86,7 +87,7 @@
         <!-- AVISO -->
         <div *ngIf="movimientos.length > 0" class="nu-hint">
           <i class="bi bi-info-circle"></i>
-          Se observan los últimos 5 movimientos registrados para el stock
+          Se observan los últimos movimientos registrados para el stock
           seleccionado
         </div>
       </div>

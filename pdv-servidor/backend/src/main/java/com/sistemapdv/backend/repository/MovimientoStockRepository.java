@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface MovimientoStockRepository extends JpaRepository<MovimientoStock, Integer> {
 
-    List<MovimientoStock> findTop5ByStockIdStockOrderByFechaHoraDesc(Integer idStock);
+    List<MovimientoStock> findTop10ByStockIdStockOrderByFechaHoraDesc(Integer idStock);
 }
