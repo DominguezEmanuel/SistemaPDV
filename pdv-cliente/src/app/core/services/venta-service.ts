@@ -2,7 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environment/environment';
 import { Observable } from 'rxjs';
-import { VarianteVentaResponse } from '../../models/Venta';
+import {
+  CalculoPreciosRequest,
+  DetalleVentaResponse,
+  VarianteVentaResponse,
+} from '../../models/Venta';
 import { VentaResponse } from '../../models/Venta';
 import { VentaRequest } from '../../models/Venta';
 @Injectable({
@@ -26,6 +30,15 @@ export class VentaService {
     return this.http.get<VarianteVentaResponse>(`${this.hostBase}variantes`, {
       params,
     });
+  }
+
+  consultarPrecios(
+    request: CalculoPreciosRequest,
+  ): Observable<DetalleVentaResponse[]> {
+    return this.http.post<DetalleVentaResponse[]>(
+      `${this.hostBase}calcular-precios`,
+      request,
+    );
   }
 
   registrarVenta(request: VentaRequest): Observable<VentaResponse> {

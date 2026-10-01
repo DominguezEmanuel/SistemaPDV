@@ -75,6 +75,7 @@
   flex-direction: column;
   gap: 10px;
 }
+
 .btn-imprimir-comprobante {
   border: none;
   color: #ffffff;
@@ -93,10 +94,12 @@
     transform 0.15s ease,
     filter 0.15s ease;
 }
+
 .btn-imprimir-comprobante:hover {
   transform: translateY(-1px);
   filter: brightness(1.05);
 }
+
 .btn-continuar-sin-imprimir {
   border: 1.5px solid #e4edf3;
   color: #5b6670;
@@ -111,65 +114,4 @@
 .btn-continuar-sin-imprimir:hover {
   background: #f5fafd;
   color: #14181c;
-}
-
-/* --- Modal confirmar cancelacion --- */
-.ov-modal-confirm {
-  width: 100%;
-  max-width: 380px;
-  background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 30px 60px -20px rgba(28, 90, 133, 0.35);
-  padding: 28px 26px;
-  text-align: center;
-}
-.ov-confirm-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  margin: 0 auto 14px;
-  background: #fbeaea;
-  color: #c13b3b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.ov-modal-confirm h4 {
-  font-size: 1.02rem;
-  font-weight: 700;
-  color: #14181c;
-  margin-bottom: 6px;
-}
-.ov-modal-confirm p {
-  font-size: 0.82rem;
-  color: #5b6670;
-  margin-bottom: 20px;
-}
-.ov-confirm-botones {
-  display: flex;
-  gap: 10px;
-}
-.ov-confirm-botones button {
-  flex: 1;
-  border-radius: 12px;
-  padding: 11px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-.btn-confirm-volver {
-  border: 1.5px solid #e4edf3;
-  background: #ffffff;
-  color: #5b6670;
-}
-.btn-confirm-volver:hover {
-  background: #f5fafd;
-}
-.btn-confirm-cancelar {
-  border: none;
-  background: #c13b3b;
-  color: #ffffff;
-}
-.btn-confirm-cancelar:hover {
-  background: #a12f2f;
 }

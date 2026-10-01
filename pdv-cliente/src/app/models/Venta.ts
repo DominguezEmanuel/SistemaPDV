@@ -66,14 +66,22 @@ export interface VarianteVentaResponse {
   idVariante: number;
   nombreVariante: string;
 
-  idProducto: number;
+  //idProducto: number;
   nombreProducto: string;
 
   codigoBarras: string;
-  codigoInterno: string;
+  //codigoInterno: string;
 
-  precioMinorista: number;
-  precioMayorista: number;
+  //precioMinorista: number;
+  //precioMayorista: number;
+
+  precioUnitario: number;
 
   stockDisponible: number;
+}
+
+export interface CalculoPreciosRequest {
+  idCanalVenta: number;
+
+  detalles: DetalleVentaRequest[];
 }

@@ -1,8 +1,11 @@
 package com.sistemapdv.backend.controller;
 
+import com.sistemapdv.backend.dto.DetalleVentaDTO;
+import com.sistemapdv.backend.dto.request.CalculoPreciosRequest;
 import com.sistemapdv.backend.dto.request.VentaRequestDTO;
 import com.sistemapdv.backend.dto.response.VarianteVentaResponseDTO;
 import com.sistemapdv.backend.dto.response.VentaResponseDTO;
+import com.sistemapdv.backend.service.PrecioVentaService;
 import com.sistemapdv.backend.service.VentaService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -19,15 +22,24 @@ import java.util.List;
 public class VentaController {
 
     private final VentaService ventaService;
+    private final PrecioVentaService precioVentaService;
 
-    public VentaController(VentaService ventaService) {
+    public VentaController(VentaService ventaService, PrecioVentaService precioVentaService) {
         this.ventaService = ventaService;
+        this.precioVentaService = precioVentaService;
     }
 
     @PostMapping("/")
     public ResponseEntity<VentaResponseDTO> registerSale(@Valid @RequestBody VentaRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ventaService.registrarVenta(request));
+    }
+
+    @PostMapping("/calcular-precios")
+    public ResponseEntity<List<DetalleVentaDTO>> calculatePrices(
+            @Valid @RequestBody CalculoPreciosRequest request){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(precioVentaService.consultarPrecios(request));
     }
 
     @GetMapping("/{idVenta}")

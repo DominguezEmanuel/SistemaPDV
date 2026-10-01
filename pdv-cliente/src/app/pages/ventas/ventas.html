@@ -16,7 +16,10 @@
       </div>
       <div class="canal-selector">
         <label>Canal:</label>
-        <select [(ngModel)]="idCanalVenta">
+        <select
+          [ngModel]="idCanalVenta"
+          (ngModelChange)="cambiarCanalVenta($event)"
+        >
           @for (canal of canales; track canal.idCanalVenta){
           <option [ngValue]="canal.idCanalVenta">{{ canal.nombre }}</option>
           }
@@ -120,7 +123,7 @@
                 </div>
               </td>
               <!-- Precio Unitario -->
-              <td>{{ formatearMoneda(item.precioMinorista) }}</td>
+              <td>{{ formatearMoneda(item.precioUnitario) }}</td>
               <!-- Subtotal -->
               <td class="subtotal-num">
                 {{ formatearMoneda(calcularSubtotalItem(item)) }}

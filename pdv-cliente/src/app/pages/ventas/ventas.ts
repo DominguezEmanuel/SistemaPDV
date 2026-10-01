@@ -15,11 +15,16 @@ import { ToastrService } from 'ngx-toastr';
 import { Auth } from '../../core/services/auth';
 import { AlertService } from '../../core/services/alert-service';
 // Models
-import { VarianteVentaResponse, VentaResponse } from '../../models/Venta';
+import {
+  DetalleVentaResponse,
+  VarianteVentaResponse,
+  VentaResponse,
+} from '../../models/Venta';
 import { CanalResponse } from '../../models/Canal';
 import { VentaRequest } from '../../models/Venta';
 import { PagoRequest } from '../../models/Venta';
 import { DetalleVentaRequest } from '../../models/Venta';
+import { CalculoPreciosRequest } from '../../models/Venta';
 //Others
 import { VentaInfo } from './venta-info/venta-info';
 import { interval, Subscription, finalize } from 'rxjs';
@@ -39,21 +44,23 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   canales: CanalResponse[] = [];
   idCanalVenta: number | null = null;
   busquedaControl = new FormControl('');
+  fechaHora!: string;
+  nombreUsuario!: string;
+  carrito: ItemCarrito[] = [];
+  venta: VentaRequest | null = null;
   // Resumen de venta
   contador: number = 0;
   subtotalVenta: number = 0;
   totalVenta: number = 0;
   descuento: number = 0;
-  carrito: ItemCarrito[] = [];
-  venta: VentaRequest | null = null;
+  // Variables para mostrar el modal de detalle de venta
   nuevaVenta: VentaResponse | null = null;
   mostrarDetalleVenta: boolean = false;
+  // Variable para almacenar la solicitud de cálculo de precios
+  solicitudCalculo: CalculoPreciosRequest | null = null;
 
   @ViewChild('busquedaInput')
   private busquedaInput!: ElementRef<HTMLInputElement>;
-
-  fechaHora!: string;
-  nombreUsuario!: string;
 
   // Errores en descuento
   descuentoMayorATotal: boolean = false;
@@ -110,6 +117,18 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
+  cambiarCanalVenta(idCanalVenta: number): void {
+    if (idCanalVenta === this.idCanalVenta) {
+      return;
+    }
+
+    this.idCanalVenta = idCanalVenta;
+
+    if (this.carrito.length > 0) {
+      this.cancelarVenta();
+    }
+  }
+
   private obtenerNombreUsuarioLogueado(): void {
     const nombre = this.authService.getUserLogued()?.nombre ?? '';
     const apellido = this.authService.getUserLogued()?.apellido ?? '';
@@ -120,11 +139,12 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     const codigoBarras = this.busquedaControl.value?.trim() ?? '';
 
     if (this.idCanalVenta === null || codigoBarras === '') {
+      this.toastr.error(
+        'Seleccioná un canal de venta y escaneá un código de barras',
+        'Error',
+      );
       return;
     }
-
-    console.log('Codigo de barras: ', codigoBarras);
-    console.log('idCanalVenta: ', this.idCanalVenta);
 
     this.ventaService
       .obtenerVarianteParaVenta(codigoBarras, this.idCanalVenta)
@@ -136,7 +156,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       )
       .subscribe({
         next: (response) => {
-          //console.log('Variante encontrada: ', response);
           this.sumarAlCarrito(response);
         },
         error: (error) => {
@@ -177,15 +196,14 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
     this.crearVenta();
 
-    console.log('Venta: ', this.venta);
-
     if (this.venta === null) {
+      this.toastr.error('Error al crear la venta', 'Error');
       return;
     }
 
     this.ventaService.registrarVenta(this.venta).subscribe({
       next: (response) => {
-        console.log('Nueva venta: ', response);
+        // Envía la venta registrada a 'VentaInfo' para mostrar el detalle de la venta
         this.nuevaVenta = response;
         this.mostrarDetalleVenta = true;
       },
@@ -193,6 +211,65 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         this.toastr.error(error.error.mensaje, 'Error');
       },
     });
+  }
+
+  crearVenta(): void {
+    if (this.idCanalVenta == null) {
+      return;
+    }
+
+    this.venta = {
+      idCaja: 1,
+      idCanalVenta: this.idCanalVenta,
+      descuento: this.descuento,
+      detalles: this.crearDetalles(),
+      pagos: this.crearPagos(),
+    };
+  }
+
+  crearDetalles(): DetalleVentaRequest[] {
+    const detalles: DetalleVentaRequest[] = [];
+
+    for (const c of this.carrito) {
+      const nuevoDetalle: DetalleVentaRequest = {
+        idVariante: c.idVariante,
+        cantidad: c.cantidad,
+      };
+
+      detalles.push(nuevoDetalle);
+    }
+
+    return detalles;
+  }
+
+  crearPagos(): PagoRequest[] {
+    const pagos: PagoRequest[] = [];
+
+    if (this.medioPago === 'EFECTIVO') {
+      pagos.push({ medioPago: this.medioPago, importe: this.totalVenta });
+    }
+
+    if (this.medioPago === 'TRANSFERENCIA') {
+      pagos.push({
+        medioPago: this.medioPago,
+        importe: this.montoTransferencia,
+      });
+    }
+
+    if (this.medioPago === 'AMBOS') {
+      pagos.push(
+        {
+          medioPago: 'EFECTIVO',
+          importe: this.montoEfectivo,
+        },
+        {
+          medioPago: 'TRANSFERENCIA',
+          importe: this.montoTransferencia,
+        },
+      );
+    }
+
+    return pagos;
   }
 
   pedirConfirmacionCancelarVenta(): void {
@@ -227,71 +304,47 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.enfocarBusqueda();
   }
 
-  crearVenta(): void {
-    if (this.idCanalVenta == null) {
-      return;
-    }
-
-    this.venta = {
-      idCaja: 1,
-      idCanalVenta: this.idCanalVenta,
-      descuento: this.descuento,
-      detalles: this.crearDetalles(),
-      pagos: this.crearPagos(),
-    };
-  }
-
-  crearDetalles(): DetalleVentaRequest[] {
-    const detalles: DetalleVentaRequest[] = [];
-
-    for (const c of this.carrito) {
-      const nuevoDetalle: DetalleVentaRequest = {
-        idVariante: c.idVariante,
-        cantidad: c.cantidad,
-      };
-
-      detalles.push(nuevoDetalle);
-    }
-
-    console.log('Detalles: ', detalles);
-
-    return detalles;
-  }
-
-  crearPagos(): PagoRequest[] {
-    const pagos: PagoRequest[] = [];
-
-    if (this.medioPago === 'EFECTIVO') {
-      pagos.push({ medioPago: this.medioPago, importe: this.totalVenta });
-    } else if (this.medioPago === 'TRANSFERENCIA') {
-      pagos.push({
-        medioPago: this.medioPago,
-        importe: this.montoTransferencia,
-      });
-    } else {
-      pagos.push(
-        {
-          medioPago: 'EFECTIVO',
-          importe: this.montoEfectivo,
-        },
-        {
-          medioPago: 'TRANSFERENCIA',
-          importe: this.montoTransferencia,
-        },
-      );
-    }
-
-    console.log('Pagos: ', pagos);
-
-    return pagos;
-  }
-
   private enfocarBusqueda(): void {
     this.busquedaInput?.nativeElement.focus();
   }
 
   limpiarBusqueda(): void {
     this.busquedaControl.setValue('', { emitEvent: false });
+  }
+
+  consultarPrecios(): void {
+    if (this.idCanalVenta === null || this.carrito.length === 0) {
+      return;
+    }
+
+    this.solicitudCalculo = {
+      idCanalVenta: this.idCanalVenta,
+      detalles: this.crearDetalles(),
+    };
+
+    this.ventaService.consultarPrecios(this.solicitudCalculo).subscribe({
+      next: (response) => {
+        this.actualizarPrecios(response);
+      },
+      error: (error) => {
+        this.toastr.error(error.error.mensaje, 'Error');
+      },
+    });
+  }
+
+  actualizarPrecios(detallesActualizados: DetalleVentaResponse[]): void {
+    for (const d of detallesActualizados) {
+      // Buscar el item en el carrito por idVariante
+      const item = this.carrito.find(
+        (detalle) => detalle.idVariante === d.idVariante,
+      );
+      // Actualizar el precio unitario del item
+      if (item) {
+        item.precioUnitario = d.precioUnitario;
+      }
+    }
+
+    this.actualizarResumenVenta();
   }
 
   sumarAlCarrito(varianteVenta: VarianteVentaResponse): void {
@@ -301,16 +354,20 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     );
 
     if (itemExistente) {
+      // Escanear una variante que ya se encuentra en el carrito
       if (itemExistente.cantidad < itemExistente.stockDisponible) {
         itemExistente.cantidad++;
         this.contador++;
       } else {
         this.toastr.info('Alcanzaste el limite de stock', 'Limite alcanzado');
+        return;
       }
     } else {
+      // Agregar una variante al carrito con cantidad inicial = 1
       this.carrito.push({ ...varianteVenta, cantidad: 1 });
       this.contador++;
     }
+    this.consultarPrecios();
     this.actualizarResumenVenta();
   }
 
@@ -319,6 +376,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.carrito = this.carrito.filter(
       (item) => item.idVariante !== itemQuitado.idVariante,
     );
+    this.consultarPrecios();
     this.actualizarResumenVenta();
   }
 
@@ -327,6 +385,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       item.cantidad++;
       this.contador++;
       this.actualizarResumenVenta();
+      this.consultarPrecios();
     }
   }
 
@@ -335,10 +394,11 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       item.cantidad--;
       this.contador--;
       this.actualizarResumenVenta();
+      this.consultarPrecios();
     }
   }
 
-  verificarDescuento(valor: number) {
+  verificarDescuento(valor: number): void {
     this.calcularSubtotalVenta();
     if (valor < 0) {
       this.descuento = 0;
@@ -349,6 +409,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       this.descuentoMenorACero = false;
       this.descuentoMayorATotal = false;
     }
+
     this.actualizarResumenVenta();
   }
 
@@ -359,7 +420,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   }
 
   calcularSubtotalItem(item: ItemCarrito): number {
-    return item.precioMinorista * item.cantidad;
+    return item.precioUnitario * item.cantidad;
   }
 
   actualizarResumenVenta(): void {
@@ -373,7 +434,9 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.medioPago = medio;
     if (medio === 'TRANSFERENCIA') {
       this.montoTransferencia = this.totalVenta;
-    } else if (medio === 'AMBOS' || medio === 'EFECTIVO') {
+    }
+
+    if (medio === 'AMBOS' || medio === 'EFECTIVO') {
       this.montoEfectivo = 0;
       this.montoTransferencia = 0;
     }
@@ -409,6 +472,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.saldoPendiente = Math.max(0, -diferencia);
   }
 
+  // Normaliza el valor del monto recibido, asegurando que sea un número finito y no negativo
   private normalizarMonto(valor: number): number {
     return Number.isFinite(valor) ? Math.max(0, valor) : 0;
   }

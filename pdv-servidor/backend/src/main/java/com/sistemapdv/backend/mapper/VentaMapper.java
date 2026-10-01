@@ -58,12 +58,9 @@ public class VentaMapper {
         VarianteVentaResponseDTO varianteVenta = VarianteVentaResponseDTO.builder()
                 .idVariante(variante.getIdVariante())
                 .nombreVariante(variante.getNombre())
-                .idProducto(producto.getIdProducto())
                 .nombreProducto(producto.getNombre())
                 .codigoBarras(variante.getCodigoBarras())
-                .codigoInterno(variante.getCodigoInterno())
-                .precioMinorista(producto.getPrecioMinorista())
-                .precioMayorista(producto.getPrecioMayorista())
+                .precioUnitario(producto.getPrecioMinorista())
                 .stockDisponible(stock.getCantidadDisponible())
                 .build();
         return varianteVenta;

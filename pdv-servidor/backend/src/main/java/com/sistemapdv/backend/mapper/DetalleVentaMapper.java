@@ -17,12 +17,27 @@ public class DetalleVentaMapper {
                 .cantidad(detalle.getCantidad())
                 .precioUnitario(detalle.getPrecioUnitario())
                 .subtotal(
-                        detalle.getPrecioUnitario().multiply(BigDecimal.valueOf(detalle.getCantidad()))
+                        detalle.getPrecioUnitario()
+                                .multiply(BigDecimal.valueOf(detalle.getCantidad()))
                 )
                 .venta(venta)
                 .variante(detalle.getVariante())
                 .build();
         return detalleVenta;
+    }
+
+    public DetalleVentaDTO toConsultaDTO(DetalleVentaProcesado detalle){
+        return DetalleVentaDTO.builder()
+                .idVariante(detalle.getVariante().getIdVariante())
+                .nombreVariante(detalle.getVariante().getNombre())
+                .nombreProducto(detalle.getProducto().getNombre())
+                .cantidad(detalle.getCantidad())
+                .precioUnitario(detalle.getPrecioUnitario())
+                .subtotal(
+                        detalle.getPrecioUnitario()
+                                .multiply(BigDecimal.valueOf(detalle.getCantidad()))
+                )
+                .build();
     }
 
     public DetalleVentaDTO toResponseDTO(DetalleVenta detalle){

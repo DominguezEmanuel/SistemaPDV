@@ -14,14 +14,16 @@ public class VarianteVentaResponseDTO {
     private Integer idVariante;
     private String nombreVariante;
 
-    private Integer idProducto;
+    //private Integer idProducto;
     private String nombreProducto;
 
     private String codigoBarras;
-    private String codigoInterno;
+    //private String codigoInterno;
 
-    private BigDecimal precioMinorista;
-    private BigDecimal precioMayorista;
+    //private BigDecimal precioMinorista;
+    //private BigDecimal precioMayorista;
+
+    private BigDecimal precioUnitario;
 
     private Integer stockDisponible;
 }
