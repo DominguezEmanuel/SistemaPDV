@@ -53,14 +53,13 @@ public class VentaMapper {
         return responseDTO;
     }
 
-    public VarianteVentaResponseDTO toVarianteVenta(VarianteProducto variante, Producto producto,
-                                                    Stock stock){
+    public VarianteVentaResponseDTO toVarianteVenta(VarianteProducto variante, Stock stock){
         VarianteVentaResponseDTO varianteVenta = VarianteVentaResponseDTO.builder()
                 .idVariante(variante.getIdVariante())
                 .nombreVariante(variante.getNombre())
-                .nombreProducto(producto.getNombre())
+                .nombreProducto(variante.getProducto().getNombre())
                 .codigoBarras(variante.getCodigoBarras())
-                .precioUnitario(producto.getPrecioMinorista())
+                .precioUnitario(variante.getProducto().getPrecioMinorista())
                 .stockDisponible(stock.getCantidadDisponible())
                 .build();
         return varianteVenta;

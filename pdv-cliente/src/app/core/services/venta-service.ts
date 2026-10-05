@@ -20,14 +20,14 @@ export class VentaService {
   }
 
   obtenerVarianteParaVenta(
-    codigoBarras: string,
+    busqueda: string,
     idCanalVenta: number,
-  ): Observable<VarianteVentaResponse> {
+  ): Observable<VarianteVentaResponse[]> {
     const params = new HttpParams()
-      .set('codigoBarras', codigoBarras)
+      .set('busqueda', busqueda)
       .set('idCanalVenta', idCanalVenta);
 
-    return this.http.get<VarianteVentaResponse>(`${this.hostBase}variantes`, {
+    return this.http.get<VarianteVentaResponse[]>(`${this.hostBase}variantes`, {
       params,
     });
   }

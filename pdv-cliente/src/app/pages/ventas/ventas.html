@@ -34,21 +34,52 @@
       <i class="scan-icon bi bi-upc-scan"></i>
       <input
         type="text"
-        placeholder="Ingrese código de barras..."
+        placeholder="Buscar producto o escanear código..."
         autocomplete="off"
         #busquedaInput
         [formControl]="busquedaControl"
-        (keyup.enter)="buscarPorCodigoBarras()"
       />
-      <!--<button
+      <button
         type="button"
         class="btn-limpiar-busqueda"
-        title="Limpiar código de barras"
-        aria-label="Limpiar código de barras"
+        title="Limpiar búsqueda"
+        aria-label="Limpiar búsqueda"
         (click)="limpiarBusqueda()"
       >
         <i class="bi bi-x-lg"></i>
-      </button>-->
+      </button>
+    </div>
+    <!-- Sugerencias en búsqueda por nombre -->
+    <div *ngIf="sugerencias.length > 0" class="scan-suggestions">
+      <div
+        *ngFor="let sugerencia of sugerencias"
+        class="scan-sugg-item"
+        [class.sin-stock]="sugerencia.stockDisponible <= 0"
+        (click)="seleccionarSugerencia(sugerencia)"
+      >
+        <div class="scan-sugg-info">
+          <b
+            >{{ sugerencia.nombreProducto }} — {{ sugerencia.nombreVariante
+            }}</b
+          >
+          <span
+            >Código: {{ sugerencia.codigoBarras ? sugerencia.codigoBarras : '-'
+            }}</span
+          >
+        </div>
+        <div style="display: flex; align-items: center">
+          <span class="scan-sugg-precio"
+            >{{ formatearMoneda(sugerencia.precioUnitario) }}</span
+          >
+          <span class="scan-sugg-stock"
+            >Stock: {{ sugerencia.stockDisponible }}</span
+          >
+        </div>
+      </div>
+      <!-- Búsqueda vacía -->
+      <div *ngIf="busquedaVacia" class="scan-empty">
+        No se encontraron productos que coincidan con la búsqueda.
+      </div>
     </div>
   </div>
 
@@ -88,8 +119,8 @@
               <td class="item-prod">
                 <b>{{ item.nombreProducto }} </b>
                 <span
-                  >{{ item.nombreVariante }} · Cód: {{ item.codigoBarras
-                  }}</span
+                  >{{ item.nombreVariante }} · Cód: {{ item.codigoBarras ?
+                  item.codigoBarras : '-' }}</span
                 >
                 <div
                   class="item-stock-hint"

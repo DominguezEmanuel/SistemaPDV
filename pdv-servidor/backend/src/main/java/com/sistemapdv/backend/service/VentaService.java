@@ -15,20 +15,19 @@ import com.sistemapdv.backend.mapper.PagoMapper;
 import com.sistemapdv.backend.mapper.VentaMapper;
 import com.sistemapdv.backend.model.venta.DetalleVentaProcesado;
 import com.sistemapdv.backend.repository.*;
+import com.sistemapdv.backend.repository.specification.ProductoSpecification;
 import com.sistemapdv.backend.utils.enums.EstadoCaja;
 import com.sistemapdv.backend.utils.enums.MedioPago;
 import com.sistemapdv.backend.utils.enums.TipoMovimientoStock;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @AllArgsConstructor
@@ -45,6 +44,7 @@ public class VentaService {
     private final StockRepository stockRepository;
     private final MovimientoCajaRepository movimientoCajaRepository;
     private final ProductoCanalRepository productoCanalRepository;
+    private final ProductoRepository productoRepository;
     private final PagoRepository pagoRepository;
     private final DetalleVentaMapper detalleVentaMapper;
     private final VentaMapper ventaMapper;
@@ -480,54 +480,68 @@ public class VentaService {
     /**
      * Busca una variante por código de barras y valida su disponibilidad para el canal indicado.
      *
-     * @param codigoBarras código de barras de la variante buscada
+     * @param busqueda código de barras de la variante buscada
      * @param idCanalVenta identificador del canal de venta
      * @return datos de la variante, el producto asociado y su stock en el canal
      */
     @Transactional(readOnly = true)
-    public VarianteVentaResponseDTO buscarVarianteParaVenta(String codigoBarras, Integer idCanalVenta){
+    public List<VarianteVentaResponseDTO> buscarSugerenciasParaVenta(String busqueda, Integer idCanalVenta){
 
-        if(codigoBarras == null || idCanalVenta == null){
-            throw new IllegalArgumentException("El código de barras y canal de venta no pueden ser nulos");
+        if(!canalVentaRepository.existsById(idCanalVenta)) {
+                throw new ResourceNotFoundException("Canal de venta con ID "
+                        + idCanalVenta + " no encontrado");
         }
 
-        CanalVenta canalVenta = canalVentaRepository.findById(idCanalVenta)
-                .orElseThrow( () -> new ResourceNotFoundException("Canal de venta con ID "
-                        + idCanalVenta + " no encontrado"));
+        Specification<Producto> specification =
+                ProductoSpecification.tieneCanalVenta(idCanalVenta)
+                        .and(ProductoSpecification.contieneTexto(busqueda.trim()))
+                        .and(ProductoSpecification.tieneEstado(true));
 
-        VarianteProducto variante = varianteProductoRepository.findByCodigoBarras(codigoBarras)
-                .orElseThrow( () -> new ResourceNotFoundException("No se encontró ningún producto con ese " +
-                        "código de barras"));
+        List<Producto> productos = productoRepository.findAll(specification);
 
-        if(!variante.getActivo()){
-            throw new IllegalArgumentException("El producto seleccionado se encuentra inactivo");
+        return filtrarVariantes(productos, idCanalVenta);
+    }
+
+    private List<VarianteVentaResponseDTO> filtrarVariantes(List<Producto> productos, Integer idCanalVenta){
+
+        List<VarianteVentaResponseDTO> variantes = new ArrayList<>();
+
+        for (Producto p : productos){
+            List<VarianteVentaResponseDTO> variantesFiltradas =
+                    p.getVariantes()
+                    .stream()
+                    .filter(VarianteProducto::getActivo)
+                    .map(variante ->
+                            obtenerVarianteConStock(
+                                    variante,
+                                    idCanalVenta)
+                    )
+                    .filter(Objects::nonNull)
+                    .toList();
+
+            variantes.addAll(variantesFiltradas);
         }
 
-        Producto producto = variante.getProducto();
+        return variantes;
+    }
 
-        if (!producto.getActivo()){
-            throw new IllegalArgumentException("El producto asociado se encuentra inactivo");
+    private VarianteVentaResponseDTO obtenerVarianteConStock(VarianteProducto variante, Integer idCanalVenta){
+
+        Optional<Stock> stock = stockRepository
+                .findByVarianteProductoIdVarianteAndCanalVentaIdCanalVenta(
+                        variante.getIdVariante(),
+                        idCanalVenta
+                );
+
+        if(stock.isEmpty()){
+            return null;
         }
 
-        if(!productoCanalRepository.existsByProductoIdProductoAndCanalVentaIdCanalVenta(
-                producto.getIdProducto(),
-                canalVenta.getIdCanalVenta())
-        ){
-            throw new ResourceNotFoundException("El producto " + producto.getNombre()
-                    + " no tiene una configuración en el canal de venta seleccionado");
+        if(stock.get().getCantidadDisponible() <= 0){
+            return null;
         }
 
-        Stock stock = stockRepository.findByVarianteProductoIdVarianteAndCanalVentaIdCanalVenta(
-                variante.getIdVariante(), idCanalVenta)
-                .orElseThrow( () -> new ResourceNotFoundException("El producto " + variante.getNombre()
-                + " no tiene stock en el canal de venta seleccionado"));
-
-        logger.info("Variante: {}", variante.getNombre());
-        logger.info("Producto: {}", producto.getNombre());
-        logger.info("Canal seleccionado: {}", canalVenta.getNombre());
-        logger.info("Stock: {}", stock.getCantidadDisponible());
-
-        return ventaMapper.toVarianteVenta(variante, producto, stock);
+        return ventaMapper.toVarianteVenta(variante, stock.get());
     }
 
     /**

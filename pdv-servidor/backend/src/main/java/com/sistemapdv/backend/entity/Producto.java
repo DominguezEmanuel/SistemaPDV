@@ -46,4 +46,7 @@ public class Producto {
 
     @OneToMany(mappedBy = "producto", fetch = FetchType.LAZY)
     private List<VarianteProducto> variantes;
+
+    @OneToMany(mappedBy = "producto", fetch = FetchType.LAZY)
+    private List<ProductoCanal> productosCanales;
 }

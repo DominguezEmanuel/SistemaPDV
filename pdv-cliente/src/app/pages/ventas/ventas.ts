@@ -27,7 +27,7 @@ import { DetalleVentaRequest } from '../../models/Venta';
 import { CalculoPreciosRequest } from '../../models/Venta';
 //Others
 import { VentaInfo } from './venta-info/venta-info';
-import { interval, Subscription, finalize } from 'rxjs';
+import { interval, Subscription, finalize, debounceTime } from 'rxjs';
 
 interface ItemCarrito extends VarianteVentaResponse {
   cantidad: number;
@@ -47,7 +47,9 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   fechaHora!: string;
   nombreUsuario!: string;
   carrito: ItemCarrito[] = [];
+  sugerencias: VarianteVentaResponse[] = [];
   venta: VentaRequest | null = null;
+  busquedaVacia: boolean = false;
   // Resumen de venta
   contador: number = 0;
   subtotalVenta: number = 0;
@@ -83,6 +85,9 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.actualizarFechaHora();
     this.intervalSubscription = interval(30000).subscribe(() => {
       this.actualizarFechaHora();
+    });
+    this.busquedaControl.valueChanges.pipe(debounceTime(500)).subscribe(() => {
+      this.buscarVariantesParaVenta();
     });
   }
 
@@ -135,10 +140,10 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.nombreUsuario = `${nombre} ${apellido}`;
   }
 
-  buscarPorCodigoBarras(): void {
-    const codigoBarras = this.busquedaControl.value?.trim() ?? '';
+  buscarVariantesParaVenta(): void {
+    const busqueda = this.busquedaControl.value?.trim() ?? '';
 
-    if (this.idCanalVenta === null || codigoBarras === '') {
+    if (this.idCanalVenta === null || busqueda === '') {
       this.toastr.error(
         'Seleccioná un canal de venta y escaneá un código de barras',
         'Error',
@@ -146,17 +151,25 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
+    // Evita realizar la búsqueda si la longitud de la cadena es menor a 5 caracteres
+    if (busqueda.length < 5) {
+      return;
+    }
+
+    this.sugerencias = [];
+    this.busquedaVacia = false;
+
     this.ventaService
-      .obtenerVarianteParaVenta(codigoBarras, this.idCanalVenta)
-      .pipe(
-        finalize(() => {
-          this.limpiarBusqueda();
-          this.enfocarBusqueda();
-        }),
-      )
+      .obtenerVarianteParaVenta(busqueda, this.idCanalVenta)
       .subscribe({
         next: (response) => {
-          this.sumarAlCarrito(response);
+          if (response.length === 0) {
+            this.busquedaVacia = true;
+          } else if (response.length === 1) {
+            this.sumarAlCarrito(response[0]);
+          } else {
+            this.sugerencias = response;
+          }
         },
         error: (error) => {
           this.toastr.error(error.error.mensaje, 'Error');
@@ -310,6 +323,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
   limpiarBusqueda(): void {
     this.busquedaControl.setValue('', { emitEvent: false });
+    this.sugerencias = [];
   }
 
   consultarPrecios(): void {
@@ -367,8 +381,20 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       this.carrito.push({ ...varianteVenta, cantidad: 1 });
       this.contador++;
     }
+    this.limpiarBusqueda();
+    this.enfocarBusqueda();
     this.consultarPrecios();
     this.actualizarResumenVenta();
+  }
+
+  seleccionarSugerencia(varianteVenta: VarianteVentaResponse): void {
+    if (varianteVenta.stockDisponible <= 0) {
+      this.toastr.info('El producto no tiene stock disponible', 'Sin stock');
+      return;
+    }
+
+    this.sumarAlCarrito(varianteVenta);
+    this.sugerencias = [];
   }
 
   quitarDelCarrito(itemQuitado: ItemCarrito): void {

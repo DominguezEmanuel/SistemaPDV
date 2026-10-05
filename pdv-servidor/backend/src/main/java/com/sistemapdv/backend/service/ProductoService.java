@@ -80,7 +80,7 @@ public class ProductoService {
 
         if (nombre != null && !nombre.isBlank()) {
             specification = specification.and(
-                    ProductoSpecification.nombreContiene(nombre.trim())
+                    ProductoSpecification.contieneTexto(nombre.trim())
             );
         }
 
@@ -106,7 +106,7 @@ public class ProductoService {
         Specification<Producto> specification = (root, query, cb) -> null;
 
         if(nombre != null && !nombre.isBlank()){
-            specification = specification.and(ProductoSpecification.nombreContiene(nombre.trim()));
+            specification = specification.and(ProductoSpecification.contieneTexto(nombre.trim()));
         }
 
         if (idCategoria != null) {

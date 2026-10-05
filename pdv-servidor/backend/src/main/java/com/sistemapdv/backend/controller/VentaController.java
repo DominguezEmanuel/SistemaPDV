@@ -49,9 +49,9 @@ public class VentaController {
     }
 
     @GetMapping("/variantes")
-    public ResponseEntity<VarianteVentaResponseDTO> findVariant(@RequestParam String codigoBarras,
-                                                                 @RequestParam Integer idCanalVenta){
+    public ResponseEntity<List<VarianteVentaResponseDTO>> findVariants(@RequestParam String busqueda,
+                                                                       @RequestParam Integer idCanalVenta){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(ventaService.buscarVarianteParaVenta(codigoBarras, idCanalVenta));
+                .body(ventaService.buscarSugerenciasParaVenta(busqueda, idCanalVenta));
     }
 }
