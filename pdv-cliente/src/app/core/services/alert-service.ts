@@ -98,4 +98,19 @@ export class AlertService {
       },
     });
   }
+
+  confirmarCambioCanalVenta(): Promise<any> {
+    return Swal.fire({
+      title: '¿Seguro que desea cambiar de canal?',
+      text: `Los productos que se encuentran actualmente en el carrito desaparecerán.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, estoy seguro',
+      cancelButtonText: 'Cancelar',
+      customClass: {
+        confirmButton: 'btn btn-danger',
+        cancelButton: 'btn btn-secondary',
+      },
+    });
+  }
 }

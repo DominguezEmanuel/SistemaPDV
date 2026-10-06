@@ -27,7 +27,7 @@ import { DetalleVentaRequest } from '../../models/Venta';
 import { CalculoPreciosRequest } from '../../models/Venta';
 //Others
 import { VentaInfo } from './venta-info/venta-info';
-import { interval, Subscription, finalize, debounceTime } from 'rxjs';
+import { interval, Subscription, debounceTime } from 'rxjs';
 
 interface ItemCarrito extends VarianteVentaResponse {
   cantidad: number;
@@ -127,11 +127,19 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    this.idCanalVenta = idCanalVenta;
-
-    if (this.carrito.length > 0) {
-      this.cancelarVenta();
+    if (this.carrito.length === 0) {
+      this.idCanalVenta = idCanalVenta;
+      return;
     }
+
+    this.alertService.confirmarCambioCanalVenta().then((result) => {
+      if (result.isConfirmed) {
+        // Actualiza el canal de venta y limpia el carrito
+        this.idCanalVenta = idCanalVenta;
+
+        this.cancelarVenta();
+      }
+    });
   }
 
   private obtenerNombreUsuarioLogueado(): void {
@@ -164,7 +172,10 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       .subscribe({
         next: (response) => {
           if (response.length === 0) {
-            this.busquedaVacia = true;
+            this.toastr.info(
+              'No se encontraron productos que coincidan con la búsqueda.',
+              'Sin resultados',
+            );
           } else if (response.length === 1) {
             this.sumarAlCarrito(response[0]);
           } else {
@@ -259,7 +270,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     const pagos: PagoRequest[] = [];
 
     if (this.medioPago === 'EFECTIVO') {
-      pagos.push({ medioPago: this.medioPago, importe: this.totalVenta });
+      pagos.push({ medioPago: this.medioPago, importe: this.montoEfectivo });
     }
 
     if (this.medioPago === 'TRANSFERENCIA') {
@@ -398,6 +409,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   }
 
   quitarDelCarrito(itemQuitado: ItemCarrito): void {
+    // Actualiza el contador de productos en el carrito y elimina el item del carrito
     this.contador = this.contador - itemQuitado.cantidad;
     this.carrito = this.carrito.filter(
       (item) => item.idVariante !== itemQuitado.idVariante,
@@ -410,8 +422,8 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     if (item.cantidad < item.stockDisponible) {
       item.cantidad++;
       this.contador++;
-      this.actualizarResumenVenta();
       this.consultarPrecios();
+      this.actualizarResumenVenta();
     }
   }
 
@@ -419,13 +431,13 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     if (item.cantidad > 1) {
       item.cantidad--;
       this.contador--;
-      this.actualizarResumenVenta();
       this.consultarPrecios();
+      this.actualizarResumenVenta();
     }
   }
 
   verificarDescuento(valor: number): void {
-    this.calcularSubtotalVenta();
+    //this.calcularSubtotalVenta();
     if (valor < 0) {
       this.descuento = 0;
       this.descuentoMenorACero = true;
@@ -451,7 +463,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
   actualizarResumenVenta(): void {
     this.calcularSubtotalVenta();
-
     this.totalVenta = this.subtotalVenta - this.descuento;
     this.actualizarPago();
   }
@@ -484,6 +495,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       this.montoTransferencia = this.totalVenta;
       this.montoRecibido = this.montoTransferencia;
     } else if (this.medioPago === 'EFECTIVO') {
+      this.montoEfectivo = this.totalVenta;
       this.montoRecibido = this.normalizarMonto(this.montoEfectivo);
     } else if (this.medioPago === 'AMBOS') {
       this.montoEfectivo = this.normalizarMonto(this.montoEfectivo);

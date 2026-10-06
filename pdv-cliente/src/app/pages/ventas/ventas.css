@@ -208,12 +208,6 @@
   background: #fbeaea;
   color: #c13b3b;
 }
-.scan-empty {
-  padding: 16px;
-  text-align: center;
-  font-size: 0.82rem;
-  color: #5b6670;
-}
 
 /* ===== LAYOUT PRINCIPAL: CARRITO + RESUMEN ===== */
 .venta-layout {

@@ -67,6 +67,13 @@ public class ProductoSpecification {
                 );
     }
 
+    /**
+     * Crea un criterio que busca si un producto tiene una configuración Producto-Canal para
+     * el canal de venta seleccionado
+     *
+     * @param idCanalVenta identificador del canal de venta
+     * @return especificación para filtrar productos con configuración en el canal seleccionado
+     */
     public static Specification<Producto> tieneCanalVenta(Integer idCanalVenta){
         return (root, query, cb) -> {
             Join<Producto, ProductoCanal> productoCanal =

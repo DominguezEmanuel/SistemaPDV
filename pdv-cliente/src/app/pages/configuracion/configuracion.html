@@ -76,10 +76,10 @@
 
   <div class="section-card">
     <div class="section-toolbar">
-      <div class="search-box">
+      <!--<div class="search-box">
         <i class="bi bi-search"></i>
         <input type="text" placeholder="Buscar usuario..." />
-      </div>
+      </div>-->
       <button
         class="btn-nuevo-registro"
         (click)="abrirModal()"
@@ -105,7 +105,9 @@
         </thead>
         <tbody>
           <tr *ngFor="let usuario of usuarios">
-            <td class="id-cell text-center"># {{ usuario.idUsuario }}</td>
+            <td class="id-cell text-center">
+              {{ formatearIdRegistro(usuario.idUsuario) }}
+            </td>
             <td class="text-center u-username">{{usuario.username}}</td>
             <td class="text-center">
               <div class="user-cell">
@@ -147,14 +149,14 @@
               <!-- BOTONES -->
               <div class="acciones-cell text-center">
                 <!-- MODIFICAR -->
-                <button
+                <!--<button
                   class="btn-accion editar"
                   title="Modificar"
                   type="button"
                   (click)="abrirModal(usuario)"
                 >
                   <i class="bi bi-pencil-square"></i>
-                </button>
+                </button>-->
                 <!-- DESHABILITAR/HABILITAR -->
                 <button
                   type="button"
@@ -189,10 +191,10 @@
 
   <div class="section-card">
     <div class="section-toolbar">
-      <div class="search-box">
+      <!--<div class="search-box">
         <i class="bi bi-search"></i>
         <input type="text" placeholder="Buscar canal..." />
-      </div>
+      </div>-->
       <button
         class="btn-nuevo-registro"
         type="button"
@@ -215,7 +217,9 @@
         </thead>
         <tbody>
           <tr *ngFor="let canal of canales">
-            <td class="id-cell text-center"># {{ canal.idCanalVenta }}</td>
+            <td class="id-cell text-center">
+              {{ formatearIdRegistro(canal.idCanalVenta) }}
+            </td>
             <td class="text-center canal-nombre">{{ canal.nombre }}</td>
             <td class="text-center">
               <div class="acciones-cell">

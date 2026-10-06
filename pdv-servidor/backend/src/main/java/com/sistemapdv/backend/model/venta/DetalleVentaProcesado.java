@@ -3,7 +3,6 @@ package com.sistemapdv.backend.model.venta;
 import com.sistemapdv.backend.entity.Producto;
 import com.sistemapdv.backend.entity.ProductoCanal;
 import com.sistemapdv.backend.entity.VarianteProducto;
-import com.sistemapdv.backend.entity.Venta;
 import lombok.*;
 
 import java.math.BigDecimal;

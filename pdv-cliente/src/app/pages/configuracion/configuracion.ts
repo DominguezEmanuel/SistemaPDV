@@ -1,15 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
+// Models
+import { UsuarioResponse } from '../../models/Usuario';
+import { CanalResponse } from '../../models/Canal';
+// Components
+import { UsuarioForm } from '../usuarios/usuario-form/usuario-form';
+import { CanalForm } from '../canales/canal-form/canal-form';
+// Services
 import { UsuarioService } from '../../core/services/usuario-service';
 import { Auth } from '../../core/services/auth';
 import { CanalService } from '../../core/services/canal-service';
-
-import { UsuarioResponse } from '../../models/Usuario';
-import { CanalResponse } from '../../models/Canal';
-import { UsuarioForm } from '../usuarios/usuario-form/usuario-form';
-import { CanalForm } from '../canales/canal-form/canal-form';
-
 import { ToastrService } from 'ngx-toastr';
 import { AlertService } from '../../core/services/alert-service';
 
@@ -20,6 +20,7 @@ import { AlertService } from '../../core/services/alert-service';
   styleUrl: './configuracion.css',
 })
 export class Configuracion implements OnInit {
+  // Variables del componente
   usuarios: UsuarioResponse[] = [];
   canales: CanalResponse[] = [];
   usuarioLogueado!: UsuarioResponse;
@@ -71,12 +72,10 @@ export class Configuracion implements OnInit {
   cargarUsuarios(): void {
     this.usuarioService.getAllUsers().subscribe({
       next: (response) => {
-        console.log('Usuarios obtenidos:', response);
         this.usuarios = response;
       },
       error: (error) => {
-        console.log('Error', error);
-        this.toastr.error(error.message, 'Error');
+        this.toastr.error('Error al cargar los usuarios', 'Error');
       },
     });
   }
@@ -84,11 +83,10 @@ export class Configuracion implements OnInit {
   cargarCanalesVentas(): void {
     this.canalService.obtenerCanales().subscribe({
       next: (response) => {
-        console.log('Canales obtenidos: ', response);
         this.canales = response;
       },
       error: (error) => {
-        this.toastr.error(error.message, 'Error');
+        this.toastr.error('Error al cargar los canales de venta', 'Error');
       },
     });
   }
@@ -152,5 +150,9 @@ export class Configuracion implements OnInit {
           });
         }
       });
+  }
+
+  formatearIdRegistro(id: number): string {
+    return `ID-${id.toString().padStart(3, '0')}`;
   }
 }

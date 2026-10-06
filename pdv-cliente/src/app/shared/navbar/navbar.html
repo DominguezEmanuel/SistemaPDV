@@ -19,6 +19,10 @@
         <i class="bi bi-bag"></i>
         Ventas
       </a>
+      <a routerLink="caja" routerLinkActive="active" class="nav-item-link">
+        <i class="bi bi-coin"></i>
+        Caja
+      </a>
       <a routerLink="productos" routerLinkActive="active" class="nav-item-link">
         <i class="bi bi-box-seam"></i>
         Productos
@@ -55,9 +59,7 @@
         aria-expanded="false"
         data-bs-auto-close="outside"
       >
-        <div class="avatar-circle">
-          {{ rol === 'ADMINISTRADOR' ? 'AD' : 'CJ' }}
-        </div>
+        <div class="avatar-circle">{{ getInitials(nombre, apellido) }}</div>
         <div class="user-meta">
           <span class="u-name">{{ nombre }} {{apellido}}</span>
           <span class="u-role">{{ rol }}</span>
@@ -72,8 +74,8 @@
         <!-- INFORMACIÓN DEL USUARIO -->
         <li>
           <div class="dropdown-user-header">
-            <div class="avatar-circle">
-              {{ rol === 'ADMINISTRADOR' ? 'AD' : 'CJ' }}
+            <div class="avatar-circle-header">
+              {{ getInitials(nombre, apellido) }}
             </div>
             <div>
               <span class="u-name"> {{ nombre }} {{apellido}} </span>
@@ -90,13 +92,13 @@
             Mi perfil
           </a>
         </li>
-        <!-- CONFIGURACIÓN DE CUENTA -->
+        <!-- CONFIGURACIÓN DE CUENTA
         <li>
           <a class="dropdown-action" routerLink="/pdv/perfil">
             <i class="bi bi-gear-fill"></i>
             Configuración de cuenta
           </a>
-        </li>
+        </li>-->
         <!-- HISTORIAL DE ACTIVIDAD -->
         <li>
           <a class="dropdown-action" routerLink="/pdv/perfil">

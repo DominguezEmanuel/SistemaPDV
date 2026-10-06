@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-
 import { Observable } from 'rxjs';
-
 // Models
 import { LoginRequest } from '../../models/LoginRequest';
 import { UsuarioResponse } from '../../models/Usuario';
@@ -30,7 +28,9 @@ export class Auth {
   getUserLogued(): UsuarioResponse | null {
     const usuario = localStorage.getItem('usuario');
 
-    if (!usuario) return null;
+    if (!usuario) {
+      return null;
+    }
 
     return JSON.parse(usuario) as UsuarioResponse;
   }

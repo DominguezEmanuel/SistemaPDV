@@ -478,11 +478,11 @@ public class VentaService {
     }
 
     /**
-     * Busca una variante por código de barras y valida su disponibilidad para el canal indicado.
+     * Busca productos que concuerden con 'busqueda' para filtrarlos junto con sus variantes
      *
-     * @param busqueda código de barras de la variante buscada
+     * @param busqueda patrón que debe tener el nombre del producto, nombre de la variante o código de barras
      * @param idCanalVenta identificador del canal de venta
-     * @return datos de la variante, el producto asociado y su stock en el canal
+     * @return listado de productos filtrados
      */
     @Transactional(readOnly = true)
     public List<VarianteVentaResponseDTO> buscarSugerenciasParaVenta(String busqueda, Integer idCanalVenta){
@@ -502,6 +502,13 @@ public class VentaService {
         return filtrarVariantes(productos, idCanalVenta);
     }
 
+    /**
+     * Reúne las variantes activas de los productos que tienen stock disponible en el canal indicado.
+     *
+     * @param productos productos cuyas variantes se evaluarán
+     * @param idCanalVenta identificador del canal de venta
+     * @return variantes disponibles para la venta en el canal
+     */
     private List<VarianteVentaResponseDTO> filtrarVariantes(List<Producto> productos, Integer idCanalVenta){
 
         List<VarianteVentaResponseDTO> variantes = new ArrayList<>();
@@ -525,6 +532,13 @@ public class VentaService {
         return variantes;
     }
 
+    /**
+     * Obtiene los datos de una variante junto con su stock cuando está disponible en el canal.
+     *
+     * @param variante variante que se consultará
+     * @param idCanalVenta identificador del canal de venta
+     * @return datos de la variante y su stock, o {@code null} si no hay stock disponible
+     */
     private VarianteVentaResponseDTO obtenerVarianteConStock(VarianteProducto variante, Integer idCanalVenta){
 
         Optional<Stock> stock = stockRepository
