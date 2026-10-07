@@ -7,5 +7,5 @@ import { Component } from '@angular/core';
   styleUrl: './caja.css',
 })
 export class Caja {
-
+  abrirCaja(): void {}
 }

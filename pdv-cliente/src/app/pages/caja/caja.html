@@ -1,1 +1,90 @@
-<p>caja works!</p>
+<div class="page-body">
+  <div class="breadcrumb-custom">Sistema / <span>Caja</span></div>
+  <h1 class="page-title">Caja</h1>
+  <p class="page-desc">
+    Abrí o cerrá la sesión de caja para habilitar las ventas del turno.
+  </p>
+
+  <div class="caja-card">
+    <div class="caja-card-header">
+      <h5>
+        <i class="bi bi-inbox"></i>
+        Caja
+      </h5>
+      <span class="caja-estado-badge cerrada">
+        <span class="dot"></span>
+        <span>Caja cerrada</span>
+      </span>
+    </div>
+
+    <!-- Estado: CERRADA -->
+    <div class="caja-cerrada-body" id="cajaCerradaBody">
+      <div class="caja-cerrada-icon">
+        <i class="bi bi-inbox"></i>
+      </div>
+      <h3>No hay una caja abierta</h3>
+      <p>
+        Para comenzar a realizar ventas primero debés abrir una caja e indicar
+        el monto con el que arranca el turno.
+      </p>
+      <button class="btn-abrir-caja" type="button" (click)="abrirCaja()">
+        <i class="bi bi-plus-circle"></i>
+        Abrir caja
+      </button>
+    </div>
+
+    <!-- Estado: ABIERTA -->
+    <div class="caja-abierta-body" id="cajaAbiertaBody" style="display: none">
+      <div class="caja-datos-grid">
+        <div class="caja-dato">
+          <label>Apertura</label>
+          <div class="valor" id="cajaValorApertura">-</div>
+        </div>
+        <div class="caja-dato">
+          <label>Usuario</label>
+          <div class="valor" id="cajaValorUsuario">-</div>
+        </div>
+        <div class="caja-dato">
+          <label>Monto inicial</label>
+          <div class="valor" id="cajaValorMontoInicial">-</div>
+        </div>
+        <div class="caja-dato">
+          <label>Ventas en efectivo</label>
+          <div class="valor" id="cajaValorVentasEfectivo">$0</div>
+        </div>
+      </div>
+
+      <div class="caja-saldo-box">
+        <span>Saldo esperado</span>
+        <b id="cajaValorSaldoEsperado">$0</b>
+      </div>
+
+      <button
+        class="btn-cerrar-caja"
+        type="button"
+        onclick="abrirModalCerrarCaja()"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        Cerrar caja
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE APERTURA DE CAJA -->
+<app-caja-apertura> </app-caja-apertura>
+
+<!-- MODAL DE CIERRE DE CAJA -->
+<app-caja-cierre> </app-caja-cierre>

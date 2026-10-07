@@ -1,0 +1,223 @@
+.page-body {
+  padding: 32px 24px 60px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.breadcrumb-custom {
+  font-size: 0.78rem;
+  color: #5b6670;
+  margin-bottom: 6px;
+}
+.breadcrumb-custom span {
+  color: #1c5a85;
+  font-weight: 600;
+}
+.page-title {
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  color: #1c5a85;
+  font-size: 1.7rem;
+  margin-bottom: 4px;
+}
+.page-desc {
+  color: #5b6670;
+  font-size: 0.9rem;
+  margin-bottom: 26px;
+}
+
+/* ===== TARJETA CAJA ===== */
+.caja-card {
+  background: #ffffff;
+  border: 1px solid #e4edf3;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px -18px rgba(28, 90, 133, 0.2);
+  overflow: hidden;
+}
+.caja-card-header {
+  padding: 18px 26px;
+  border-bottom: 1px solid #e4edf3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.caja-card-header i {
+  font-size: 1.1rem;
+}
+.caja-card-header h5 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #14181c;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.caja-card-header h5 i {
+  color: #3e93c7;
+}
+
+.caja-estado-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 13px;
+  border-radius: 20px;
+}
+.caja-estado-badge.abierta {
+  background: #e7f7ed;
+  color: #2e9e5b;
+}
+.caja-estado-badge.cerrada {
+  background: #fbeaea;
+  color: #c13b3b;
+}
+.caja-estado-badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.caja-estado-badge.abierta .dot {
+  animation: dotPulse 1.6s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* --- Estado: caja cerrada --- */
+.caja-cerrada-body {
+  padding: 54px 30px 50px;
+  text-align: center;
+}
+.caja-cerrada-icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  background: #fbeaea;
+  color: #c13b3b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.caja-cerrada-icon i {
+  font-size: 1.9rem;
+}
+.caja-cerrada-body h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #14181c;
+  margin-bottom: 10px;
+}
+.caja-cerrada-body p {
+  font-size: 0.86rem;
+  color: #5b6670;
+  max-width: 360px;
+  margin: 0 auto 28px;
+  line-height: 1.5;
+}
+.btn-abrir-caja {
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 13px 28px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #3e93c7, #1c5a85);
+  box-shadow: 0 10px 22px -8px rgba(28, 90, 133, 0.55);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+.btn-abrir-caja:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+.btn-abrir-caja i {
+  font-size: 1.1rem;
+}
+
+/* --- Estado: caja abierta --- */
+.caja-abierta-body {
+  padding: 26px 30px 30px;
+}
+.caja-datos-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 22px;
+  margin-bottom: 30px;
+}
+.caja-dato label {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #5b6670;
+  margin-bottom: 6px;
+}
+.caja-dato .valor {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #14181c;
+}
+.caja-dato.destacado .valor {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1c5a85;
+}
+.caja-dato.full {
+  grid-column: 1 / -1;
+}
+
+.caja-saldo-box {
+  background: linear-gradient(135deg, #3e93c7, #1c5a85);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+.caja-saldo-box span {
+  color: #dceef8;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.caja-saldo-box b {
+  color: #ffffff;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.btn-cerrar-caja {
+  width: 100%;
+  border: 1.5px solid #fbeaea;
+  color: #c13b3b;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 12px;
+  border-radius: 13px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.btn-cerrar-caja:hover {
+  background: #fbeaea;
+}

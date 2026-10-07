@@ -1,0 +1,86 @@
+<div class="cj-overlay" *ngIf="visible" (click)="cerrarModal()">
+  <div class="cj-modal" (click)="detenerPropagacion($event)">
+    <div class="cj-header">
+      <h2>
+        <i class="bi bi-plus-circle"></i>
+        Abrir caja
+      </h2>
+      <button
+        type="button"
+        class="cj-close-btn"
+        (click)="cerrarModalAbrirCaja()"
+        aria-label="Cerrar"
+      >
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+
+    <div class="cj-body">
+      <form id="formAbrirCaja" novalidate>
+        <label class="cj-label" for="cjMontoInicial"
+          >Monto inicial de caja<span class="req">*</span></label
+        >
+        <div class="cj-monto-input-group">
+          <span class="cj-prefix">$</span>
+          <input
+            type="number"
+            id="cjMontoInicial"
+            class="cj-input"
+            placeholder="0"
+            min="0"
+            step="1"
+            required
+            autofocus
+          />
+        </div>
+        <div class="cj-error-msg" id="cjErrorMontoInicial">
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          Ingresá un monto válido (0 o más).
+        </div>
+        <div class="cj-hint">
+          Este monto va a ser tu punto de partida para calcular el saldo
+          esperado al cierre del turno.
+        </div>
+      </form>
+    </div>
+
+    <div class="cj-footer">
+      <button
+        type="button"
+        class="cj-btn-cancelar"
+        onclick="cerrarModalAbrirCaja()"
+      >
+        Cancelar
+      </button>
+      <button type="submit" form="formAbrirCaja" class="cj-btn-confirmar">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        Abrir caja
+      </button>
+    </div>
+  </div>
+</div>
