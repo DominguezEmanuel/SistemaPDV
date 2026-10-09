@@ -11,14 +11,18 @@
         <i class="bi bi-inbox"></i>
         Caja
       </h5>
-      <span class="caja-estado-badge cerrada">
+      <span
+        class="caja-estado-badge"
+        [class.cerrada]="!cajaActual"
+        [class.abierta]="cajaActual"
+      >
         <span class="dot"></span>
-        <span>Caja cerrada</span>
+        <span>{{ cajaActual === null ? 'Caja cerrada' : 'Caja abierta' }}</span>
       </span>
     </div>
 
     <!-- Estado: CERRADA -->
-    <div class="caja-cerrada-body" id="cajaCerradaBody">
+    <div *ngIf="!cajaActual" class="caja-cerrada-body">
       <div class="caja-cerrada-icon">
         <i class="bi bi-inbox"></i>
       </div>
@@ -34,57 +38,112 @@
     </div>
 
     <!-- Estado: ABIERTA -->
-    <div class="caja-abierta-body" id="cajaAbiertaBody" style="display: none">
+    <div *ngIf="cajaActual" class="caja-abierta-body">
       <div class="caja-datos-grid">
         <div class="caja-dato">
           <label>Apertura</label>
-          <div class="valor" id="cajaValorApertura">-</div>
+          <div class="valor">{{ cajaActual.fechaApertura }}</div>
         </div>
         <div class="caja-dato">
           <label>Usuario</label>
-          <div class="valor" id="cajaValorUsuario">-</div>
+          <div class="valor">{{ cajaActual.nombreUsuario }}</div>
         </div>
         <div class="caja-dato">
           <label>Monto inicial</label>
-          <div class="valor" id="cajaValorMontoInicial">-</div>
+          <div class="valor">
+            {{ formatearMoneda(cajaActual.montoInicial) }}
+          </div>
         </div>
         <div class="caja-dato">
           <label>Ventas en efectivo</label>
-          <div class="valor" id="cajaValorVentasEfectivo">$0</div>
+          <div class="valor">
+            {{ formatearMoneda(cajaActual.ventasEfectivo) }}
+          </div>
         </div>
       </div>
 
       <div class="caja-saldo-box">
         <span>Saldo esperado</span>
-        <b id="cajaValorSaldoEsperado">$0</b>
+        <b>{{ formatearMoneda(cajaActual.saldoEsperado) }}</b>
       </div>
 
-      <button
-        class="btn-cerrar-caja"
-        type="button"
-        onclick="abrirModalCerrarCaja()"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
+      <button class="btn-cerrar-caja" type="button" (click)="cerrarCaja()">
+        <i class="bi bi-lock"></i>
         Cerrar caja
       </button>
     </div>
   </div>
-</div>
 
+  <div class="historial-section">
+    <div class="historial-header">
+      <div>
+        <h2 class="historial-title">Últimas sesiones de caja</h2>
+        <p class="historial-sub">Del {{ fechaInicio }} al {{ fechaFin }}:</p>
+      </div>
+    </div>
+    <!--<div class="historial-resumen"></div>-->
+    <div class="hist-dia">
+      <div class="hist-dia-label"></div>
+      <div class="hist-dia-grid">
+        @for (c of cajas; track c.idCaja) {
+        <div class="hist-card">
+          <div class="hist-card-top">
+            <div>
+              <span class="hist-id">{{ c.idCaja }}</span
+              ><!--<span class="hist-turno">' + turno + '</span>-->
+            </div>
+            <span
+              class="hist-estado"
+              [class.abierta]="c.estado === 'ABIERTA'"
+              [class.cerrada]="c.estado === 'CERRADA'"
+              ><span class="dot"></span>{{ c.estado }}</span
+            >
+          </div>
+          <div class="hist-fechas">
+            <div><label>Apertura</label><b>{{ c.fechaApertura }}</b></div>
+            <div *ngIf="c.fechaCierre">
+              <label>Cierre</label><b>{{ c.fechaCierre }}</b>
+            </div>
+            <div *ngIf="!c.fechaCierre">
+              <label>Cierre</label><span class="hist-vacio">En curso</span>
+            </div>
+          </div>
+
+          <div class="hist-montos">
+            <div>
+              <label>Monto inicial</label
+              ><b>{{ formatearMoneda(c.montoInicial) }}</b>
+            </div>
+            <div>
+              <label>Saldo esperado</label
+              ><b>{{ formatearMoneda(c.saldoEsperado) }}</b>
+            </div>
+            <div class="final">
+              <label>Monto final</label
+              ><b
+                >{{ c.montoFinal === null ? '-' : formatearMoneda(c.montoFinal)
+                }}</b
+              >
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
 <!-- MODAL DE APERTURA DE CAJA -->
-<app-caja-apertura> </app-caja-apertura>
+<app-caja-apertura
+  [visible]="modalAperturaCaja"
+  (cerrar)="cerrarModal()"
+  (cajaAbierta)="onCajaAbierta($event)"
+>
+</app-caja-apertura>
 
 <!-- MODAL DE CIERRE DE CAJA -->
-<app-caja-cierre> </app-caja-cierre>
+<app-caja-cierre
+  [caja]="cajaActual"
+  [visible]="modalCierreCaja"
+  (cerrar)="cerrarModal()"
+  (cajaCerrada)="onCajaCerrada($event)"
+></app-caja-cierre>

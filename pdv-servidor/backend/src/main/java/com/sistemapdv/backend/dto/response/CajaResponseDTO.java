@@ -15,11 +15,13 @@ public class CajaResponseDTO {
     private Integer idCaja;
 
     private Integer idUsuario;
+    private String nombreUsuario;
 
     private String fechaApertura;
     private String fechaCierre;
     private BigDecimal montoInicial;
     private BigDecimal saldoEsperado;
     private BigDecimal montoFinal;
+    private BigDecimal ventasEfectivo;
     private EstadoCaja estado;
 }

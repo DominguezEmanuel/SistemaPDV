@@ -854,3 +854,88 @@
     grid-column: 1 / -1;
   }
 }
+
+/* BANNER DE CAJA */
+.caja-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-radius: 16px;
+  padding: 14px 20px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.caja-banner.cerrada {
+  background: #fbeaea;
+  border: 1.5px solid #f3c9c9;
+}
+.caja-banner.abierta {
+  background: #e7f7ed;
+  border: 1.5px solid #c7ebd3;
+}
+
+.caja-banner-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.caja-banner-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.caja-banner.cerrada .caja-banner-icon {
+  background: #ffffff;
+  color: #c13b3b;
+}
+.caja-banner.abierta .caja-banner-icon {
+  background: #ffffff;
+  color: #2e9e5b;
+}
+
+.caja-banner-texto b {
+  display: block;
+  font-size: 0.86rem;
+}
+.caja-banner.cerrada .caja-banner-texto b {
+  color: #a12f2f;
+}
+.caja-banner.abierta .caja-banner-texto b {
+  color: #1f7a44;
+}
+.caja-banner-texto span {
+  font-size: 0.76rem;
+  color: #5b6670;
+}
+
+.btn-ir-a-caja {
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 9px 18px;
+  border-radius: 11px;
+  background: #c13b3b;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  text-decoration: none;
+}
+.btn-ir-a-caja:hover {
+  background: #a12f2f;
+  color: #ffffff;
+}
+
+.venta-bloqueada {
+  opacity: 0.45;
+  pointer-events: none;
+  filter: grayscale(0.3);
+}

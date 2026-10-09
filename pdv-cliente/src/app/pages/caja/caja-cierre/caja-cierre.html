@@ -1,1 +1,93 @@
-<p>caja-cierre works!</p>
+<div class="cj-overlay" *ngIf="visible && caja" (click)="cerrarModal()">
+  <div class="cj-modal" (click)="detenerPropagacion($event)">
+    <div class="cj-header">
+      <h2>
+        <i class="bi bi-lock"></i>
+        Cerrar caja
+      </h2>
+      <button
+        type="button"
+        class="cj-close-btn"
+        (click)="cerrarModal()"
+        aria-label="Cerrar"
+      >
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+
+    <div class="cj-body">
+      <div class="cj-info-mini">
+        <span>Monto inicial</span
+        ><b>{{ formatearMoneda(caja.montoInicial) }}</b>
+      </div>
+      <div class="cj-info-mini">
+        <span>Ventas en efectivo</span
+        ><b>{{ formatearMoneda(caja.ventasEfectivo) }}</b>
+      </div>
+      <div class="cj-info-mini">
+        <span>Saldo esperado</span
+        ><b>{{ formatearMoneda(caja.saldoEsperado) }}</b>
+      </div>
+
+      <form
+        [formGroup]="formCierreCaja"
+        (ngSubmit)="procesarFormulario()"
+        style="margin-top: 18px"
+      >
+        <label class="cj-label" for="montoFinal"
+          >Monto contado en caja<span class="req">*</span></label
+        >
+        <div class="cj-monto-input-group">
+          <span class="cj-prefix">$</span>
+          <input
+            type="number"
+            id="montoFinal"
+            class="cj-input"
+            placeholder="0"
+            formControlName="montoFinal"
+          />
+        </div>
+        <!-- Validación -->
+        <div
+          *ngIf="formCierreCaja.get('montoFinal')?.touched && formCierreCaja.get('montoFinal')?.invalid"
+          class="cj-error-msg"
+        >
+          <i class="bi bi-exclamation-circle"></i>
+          <div *ngIf="formCierreCaja.get('montoFinal')?.errors?.['required']">
+            El monto final es obligatorio.
+          </div>
+          <div *ngIf="formCierreCaja.get('montoFinal')?.errors?.['min']">
+            El monto final no debe ser menor a cero.
+          </div>
+        </div>
+        <!-- Info -->
+        <div class="cj-hint">
+          <i class="bi bi-info-circle"></i>
+          Para poder mostrarte la diferencia contra el monto esperado.
+        </div>
+
+        <!-- Diferencia de montos -->
+        <div class="cj-diferencia-box" [ngClass]="obtenerClaseDiferencia()">
+          <span>Diferencia</span>
+          <b>{{ formatearMoneda(calcularDiferencia()) }}</b>
+        </div>
+
+        <!-- BOTÓN CONFIRMAR CIERRE -->
+        <button
+          [disabled]="formCierreCaja.invalid"
+          type="submit"
+          class="cj-btn-confirmar-cierre"
+        >
+          <i class="bi bi-ban"></i>
+          Confirmar cierre
+        </button>
+      </form>
+    </div>
+
+    <div class="cj-footer">
+      <button type="button" class="cj-btn-cancelar" (click)="cerrarModal()">
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>

@@ -284,6 +284,7 @@
   justify-content: center;
   gap: 7px;
   margin: 20px auto 0;
+  cursor: pointer;
   transition:
     transform 0.15s ease,
     filter 0.15s ease;

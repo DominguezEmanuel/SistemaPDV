@@ -17,12 +17,12 @@ import com.sistemapdv.backend.utils.enums.TipoMovimientoCaja;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,6 +58,7 @@ public class CajaService {
         nuevaCaja.setUsuario(usuarioAutenticado);
         nuevaCaja.setFechaApertura(OffsetDateTime.now());
         nuevaCaja.setMontoInicial(request.getMontoInicial());
+        nuevaCaja.setSaldoEsperado(request.getMontoInicial());
         nuevaCaja.setEstado(EstadoCaja.ABIERTA);
 
         cajaRepository.save(nuevaCaja);
@@ -120,6 +121,18 @@ public class CajaService {
                 .subtract(salidas);
     }
 
+    private BigDecimal calcularVentasEfectivo(Caja caja){
+        BigDecimal efectivo = pagoRepository
+                .sumarPagosPorCajaYMedio(
+                        caja.getIdCaja(),
+                        MedioPago.EFECTIVO
+                );
+
+        logger.info("Ventas en efectivo: {}", efectivo);
+
+        return efectivo;
+    }
+
     @Transactional(readOnly = true)
     public boolean existsOpenCash(){
         return cajaRepository.existsByEstado(EstadoCaja.ABIERTA);
@@ -130,7 +143,17 @@ public class CajaService {
         Caja caja = cajaRepository.findByEstado(EstadoCaja.ABIERTA)
                 .orElseThrow(() -> new BusinessException("No se ha encontrado una caja abierta"));
 
-        return cajaMapper.toResponseDTO(caja);
+        CajaResponseDTO response = cajaMapper.toResponseDTO(caja);
+
+        BigDecimal ventasEfectivo = calcularVentasEfectivo(caja);
+
+        response.setVentasEfectivo(ventasEfectivo);
+
+        response.setSaldoEsperado(
+                caja.getMontoInicial().add(ventasEfectivo)
+        );
+
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -145,8 +168,14 @@ public class CajaService {
 
     @Transactional(readOnly = true)
     public List<CajaResponseDTO> getRecord(){
+        OffsetDateTime ahora = OffsetDateTime.now();
+        OffsetDateTime inicio = ahora.toLocalDate()
+                .minusDays(6)
+                .atStartOfDay(ZoneId.systemDefault())
+                .toOffsetDateTime();
+
         return cajaRepository
-                .findAll(Sort.by(Sort.Direction.DESC, "fechaApertura"))
+                .findByFechaAperturaBetweenOrderByFechaAperturaDesc(inicio, ahora)
                 .stream()
                 .map(cajaMapper::toResponseDTO)
                 .toList();

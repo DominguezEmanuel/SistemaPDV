@@ -29,7 +29,7 @@
   color: #ffffff;
   font-family: "Playfair Display", serif;
   font-style: italic;
-  font-size: 1.1rem;
+  font-size: 1.5rem;
   font-weight: 600;
   margin: 0;
   display: flex;
@@ -82,6 +82,10 @@
   margin-top: 6px;
 }
 
+.cj-hint i {
+  color: #3e93c7;
+}
+
 .cj-monto-input-group {
   position: relative;
 }
@@ -120,25 +124,15 @@
   background: #ffffff;
   box-shadow: 0 0 0 4px #dceef8;
 }
-.cj-input.invalido {
-  border-color: #c13b3b;
-  background: #fbeaea;
-}
-.cj-input.invalido:focus {
-  box-shadow: 0 0 0 4px #fbeaea;
-}
 
 .cj-error-msg {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 5px;
   font-size: 0.74rem;
   color: #c13b3b;
   margin-top: 7px;
   font-weight: 500;
-}
-.cj-error-msg.visible {
-  display: flex;
 }
 
 .cj-info-mini {
@@ -175,7 +169,7 @@
 .cj-btn-confirmar {
   border: none;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
   padding: 10px 22px;
   border-radius: 12px;
@@ -183,15 +177,29 @@
   box-shadow: 0 8px 18px -8px rgba(28, 90, 133, 0.5);
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
+  margin: 20px auto 0;
   cursor: pointer;
   transition:
     transform 0.15s ease,
     filter 0.15s ease;
 }
-.cj-btn-confirmar:hover {
+
+.cj-btn-confirmar:not(:disabled):hover {
   transform: translateY(-1px);
   filter: brightness(1.05);
+  color: #ffffff;
+}
+
+.cj-btn-confirmar:disabled {
+  background: #c7cdd1;
+  color: #f5f6f7;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+  opacity: 1;
 }
 
 .cj-btn-confirmar-cierre {

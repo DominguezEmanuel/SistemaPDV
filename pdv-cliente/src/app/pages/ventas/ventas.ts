@@ -8,12 +8,14 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 // Services
 import { VentaService } from '../../core/services/venta-service';
 import { CanalService } from '../../core/services/canal-service';
 import { ToastrService } from 'ngx-toastr';
 import { Auth } from '../../core/services/auth';
 import { AlertService } from '../../core/services/alert-service';
+import { CajaService } from '../../core/services/caja-service';
 // Models
 import {
   DetalleVentaResponse,
@@ -25,6 +27,7 @@ import { VentaRequest } from '../../models/Venta';
 import { PagoRequest } from '../../models/Venta';
 import { DetalleVentaRequest } from '../../models/Venta';
 import { CalculoPreciosRequest } from '../../models/Venta';
+import { CajaResponse } from '../../models/Caja';
 //Others
 import { VentaInfo } from './venta-info/venta-info';
 import { interval, Subscription, debounceTime } from 'rxjs';
@@ -35,7 +38,13 @@ interface ItemCarrito extends VarianteVentaResponse {
 
 @Component({
   selector: 'app-ventas',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, VentaInfo],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    VentaInfo,
+    RouterLink,
+  ],
   templateUrl: './ventas.html',
   styleUrl: './ventas.css',
 })
@@ -76,6 +85,9 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   vuelto: number = 0;
   saldoPendiente: number = 0;
 
+  cajaAbierta: CajaResponse | null = null;
+  cajaVerificada = false;
+
   // Variable de subscripción
   private intervalSubscription?: Subscription;
 
@@ -89,6 +101,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.busquedaControl.valueChanges.pipe(debounceTime(500)).subscribe(() => {
       this.buscarVariantesParaVenta();
     });
+    this.obtenerCajaAbierta();
   }
 
   ngAfterViewInit(): void {
@@ -107,7 +120,21 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     private toastr: ToastrService,
     private alertService: AlertService,
     private authService: Auth,
+    private cajaService: CajaService,
   ) {}
+
+  obtenerCajaAbierta(): void {
+    this.cajaService.obtenerCajaAbierta().subscribe({
+      next: (response) => {
+        this.cajaAbierta = response;
+        this.cajaVerificada = true;
+      },
+      error: (error) => {
+        this.cajaAbierta = null;
+        this.cajaVerificada = true;
+      },
+    });
+  }
 
   cargarCanalesVenta(): void {
     this.canalService.obtenerCanales().subscribe({
@@ -151,16 +178,16 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   buscarVariantesParaVenta(): void {
     const busqueda = this.busquedaControl.value?.trim() ?? '';
 
-    if (this.idCanalVenta === null || busqueda === '') {
+    // Evita realizar la búsqueda si la longitud de la cadena es menor a 5 caracteres
+    if (busqueda.length < 5) {
+      return;
+    }
+
+    if (this.idCanalVenta === null) {
       this.toastr.error(
         'Seleccioná un canal de venta y escaneá un código de barras',
         'Error',
       );
-      return;
-    }
-
-    // Evita realizar la búsqueda si la longitud de la cadena es menor a 5 caracteres
-    if (busqueda.length < 5) {
       return;
     }
 
@@ -208,8 +235,8 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     }
 
     if (this.medioPago === 'AMBOS') {
-      const sumaPagos = this.montoEfectivo + this.montoTransferencia;
-      if (sumaPagos !== this.totalVenta) {
+      //const sumaPagos = this.montoEfectivo + this.montoTransferencia;
+      if (this.montoRecibido !== this.totalVenta) {
         this.toastr.error(
           'La suma de efectivo + transferencia debe ser igual al total',
           'Error',
@@ -238,12 +265,12 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   }
 
   crearVenta(): void {
-    if (this.idCanalVenta == null) {
+    if (this.idCanalVenta == null || !this.cajaAbierta) {
       return;
     }
 
     this.venta = {
-      idCaja: 1,
+      idCaja: this.cajaAbierta.idCaja,
       idCanalVenta: this.idCanalVenta,
       descuento: this.descuento,
       detalles: this.crearDetalles(),
@@ -495,7 +522,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       this.montoTransferencia = this.totalVenta;
       this.montoRecibido = this.montoTransferencia;
     } else if (this.medioPago === 'EFECTIVO') {
-      this.montoEfectivo = this.totalVenta;
+      //this.montoEfectivo = this.totalVenta;
       this.montoRecibido = this.normalizarMonto(this.montoEfectivo);
     } else if (this.medioPago === 'AMBOS') {
       this.montoEfectivo = this.normalizarMonto(this.montoEfectivo);

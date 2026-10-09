@@ -45,7 +45,7 @@ export class ProductoForm implements OnInit, OnChanges {
   }>();
   @ViewChild('inputImagen')
   inputImagen!: ElementRef<HTMLInputElement>;
-  // Estructuras de datos y variables internas del componente
+  // Estructuras y variables internas del componente
   formProducto!: FormGroup;
   categorias: CategoriaResponse[] = [];
   nuevoProducto: ProductoRequest | null = null;
