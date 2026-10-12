@@ -29,6 +29,7 @@ public class VentaResponseDTO {
     private BigDecimal subtotal;
     private BigDecimal descuento;
     private BigDecimal total;
+    private BigDecimal vuelto;
     private EstadoVenta estado;
 
     private List<DetalleVentaDTO> detalles;

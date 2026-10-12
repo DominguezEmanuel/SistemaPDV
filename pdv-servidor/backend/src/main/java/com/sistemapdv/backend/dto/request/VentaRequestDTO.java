@@ -31,4 +31,6 @@ public class VentaRequestDTO {
 
     @NotEmpty(message = "Debe enviar al menos un pago de la venta")
     private List<PagoDTO> pagos;
+
+    private BigDecimal montoRecibidoEfectivo;
 }

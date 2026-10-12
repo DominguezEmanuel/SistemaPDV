@@ -8,7 +8,7 @@ import lombok.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class MovimientoRequestDTO {
+public class MovimientoStockRequestDTO {
 
     @NotNull(message = "El tipo de movimiento es obligatorio")
     private TipoMovimientoStock tipo;

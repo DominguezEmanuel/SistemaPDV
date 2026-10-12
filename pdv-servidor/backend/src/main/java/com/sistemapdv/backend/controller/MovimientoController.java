@@ -1,6 +1,6 @@
 package com.sistemapdv.backend.controller;
 
-import com.sistemapdv.backend.dto.response.MovimientoResponseDTO;
+import com.sistemapdv.backend.dto.response.MovimientoStockResponseDTO;
 import com.sistemapdv.backend.service.MovimientoStockService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,13 +20,13 @@ public class MovimientoController {
     private final MovimientoStockService movimientoService;
 
     @GetMapping("/{idStock}/listado")
-    public ResponseEntity<List<MovimientoResponseDTO>> getLastRecords(@PathVariable Integer idStock){
+    public ResponseEntity<List<MovimientoStockResponseDTO>> getLastRecords(@PathVariable Integer idStock){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(movimientoService.getLastRecordsByStock(idStock));
     }
 
     @GetMapping("/{idMovimiento}")
-    public ResponseEntity<MovimientoResponseDTO> getRegisterById(@PathVariable Integer idMovimiento){
+    public ResponseEntity<MovimientoStockResponseDTO> getRegisterById(@PathVariable Integer idMovimiento){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(movimientoService.getRegisterById(idMovimiento));
     }

@@ -35,7 +35,8 @@ public class VentaMapper {
 
     public VentaResponseDTO toResponseDTO(Venta venta,
                                           List<DetalleVentaDTO> detalles,
-                                          List<PagoDTO> pagos){
+                                          List<PagoDTO> pagos,
+                                          BigDecimal vuelto){
         VentaResponseDTO responseDTO = VentaResponseDTO.builder()
                 .idVenta(venta.getIdVenta())
                 .fechaHora(FormatterDates.formatearFechaRegistro(venta.getFechaHora()))
@@ -45,6 +46,7 @@ public class VentaMapper {
                 .subtotal(venta.getSubtotal())
                 .descuento(venta.getDescuento())
                 .total(venta.getTotal())
+                .vuelto(vuelto)
                 .estado(venta.getEstado())
                 .detalles(detalles)
                 .pagos(pagos)

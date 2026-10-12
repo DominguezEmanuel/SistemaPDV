@@ -1,7 +1,7 @@
 package com.sistemapdv.backend.mapper;
 
-import com.sistemapdv.backend.dto.request.MovimientoRequestDTO;
-import com.sistemapdv.backend.dto.response.MovimientoResponseDTO;
+import com.sistemapdv.backend.dto.request.MovimientoStockRequestDTO;
+import com.sistemapdv.backend.dto.response.MovimientoStockResponseDTO;
 import com.sistemapdv.backend.entity.MovimientoStock;
 import com.sistemapdv.backend.entity.Stock;
 import com.sistemapdv.backend.entity.Usuario;
@@ -13,10 +13,10 @@ import java.time.OffsetDateTime;
 import static java.lang.Math.abs;
 
 @Component
-public class MovimientoMapper {
+public class MovimientoStockMapper {
 
-    public MovimientoStock toMovimiento(MovimientoRequestDTO request, Usuario usuario, Stock stock,
-                                         int stockAnterior, int cantidadMovimiento){
+    public MovimientoStock toMovimiento(MovimientoStockRequestDTO request, Usuario usuario, Stock stock,
+                                        int stockAnterior, int cantidadMovimiento){
         MovimientoStock movimiento = MovimientoStock.builder()
                 .fechaHora(OffsetDateTime.now())
                 .tipoMovimiento(request.getTipo())
@@ -30,8 +30,8 @@ public class MovimientoMapper {
         return movimiento;
     }
 
-    public MovimientoResponseDTO toResponseDTO(MovimientoStock movimientoStock){
-        MovimientoResponseDTO dto = MovimientoResponseDTO.builder()
+    public MovimientoStockResponseDTO toResponseDTO(MovimientoStock movimientoStock){
+        MovimientoStockResponseDTO dto = MovimientoStockResponseDTO.builder()
                 .idMovimiento(movimientoStock.getIdMovimiento())
                 .fechaHora(FormatterDates.formatearFechaRegistro(movimientoStock.getFechaHora()))
                 .tipo(movimientoStock.getTipoMovimiento())

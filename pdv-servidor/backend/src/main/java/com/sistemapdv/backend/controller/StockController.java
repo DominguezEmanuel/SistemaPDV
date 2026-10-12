@@ -1,8 +1,8 @@
 package com.sistemapdv.backend.controller;
 
-import com.sistemapdv.backend.dto.request.MovimientoRequestDTO;
+import com.sistemapdv.backend.dto.request.MovimientoStockRequestDTO;
 import com.sistemapdv.backend.dto.request.StockRequestDTO;
-import com.sistemapdv.backend.dto.response.MovimientoResponseDTO;
+import com.sistemapdv.backend.dto.response.MovimientoStockResponseDTO;
 import com.sistemapdv.backend.dto.response.StockResponseDTO;
 import com.sistemapdv.backend.service.MovimientoStockService;
 import com.sistemapdv.backend.service.StockService;
@@ -95,8 +95,8 @@ public class StockController {
     }
 
     @PostMapping("{idStock}/movimientos")
-    public ResponseEntity<MovimientoResponseDTO> createMovimientoStock(@PathVariable Integer idStock,
-                                                                       @Valid @RequestBody MovimientoRequestDTO request){
+    public ResponseEntity<MovimientoStockResponseDTO> createMovimientoStock(@PathVariable Integer idStock,
+                                                                            @Valid @RequestBody MovimientoStockRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(movimientoService.registerMovimiento(idStock, request));
     }

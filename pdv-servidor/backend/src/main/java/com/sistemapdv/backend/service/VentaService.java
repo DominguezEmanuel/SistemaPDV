@@ -2,7 +2,8 @@ package com.sistemapdv.backend.service;
 
 import com.sistemapdv.backend.dto.DetalleVentaDTO;
 import com.sistemapdv.backend.dto.PagoDTO;
-import com.sistemapdv.backend.dto.request.MovimientoRequestDTO;
+import com.sistemapdv.backend.dto.request.MovimientoCajaRequestDTO;
+import com.sistemapdv.backend.dto.request.MovimientoStockRequestDTO;
 import com.sistemapdv.backend.dto.request.VentaRequestDTO;
 import com.sistemapdv.backend.dto.response.VarianteVentaResponseDTO;
 import com.sistemapdv.backend.dto.response.VentaResponseDTO;
@@ -18,6 +19,7 @@ import com.sistemapdv.backend.repository.*;
 import com.sistemapdv.backend.repository.specification.ProductoSpecification;
 import com.sistemapdv.backend.utils.enums.EstadoCaja;
 import com.sistemapdv.backend.utils.enums.MedioPago;
+import com.sistemapdv.backend.utils.enums.TipoMovimientoCaja;
 import com.sistemapdv.backend.utils.enums.TipoMovimientoStock;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -36,6 +38,7 @@ public class VentaService {
 
     private final AuthenticationService authenticationService;
     private final MovimientoStockService movimientoStockService;
+    private final MovimientoCajaService movimientoCajaService;
     private final VentaRepository ventaRepository;
     private final CajaRepository cajaRepository;
     private final VarianteProductoRepository varianteProductoRepository;
@@ -101,16 +104,21 @@ public class VentaService {
 
         validarPagos(request.getPagos(), nuevaVenta.getTotal());
 
+        BigDecimal vuelto = calcularVuelto(request.getPagos(), request.getMontoRecibidoEfectivo());
+
         ventaRepository.save(nuevaVenta);
 
         List<DetalleVentaDTO> detallesResponse = crearDetallesVenta(grupos, nuevaVenta);
 
         List<PagoDTO> pagosResponse = crearPagos(request.getPagos(), nuevaVenta);
 
+        registrarMovimientosCaja(nuevaVenta, request.getMontoRecibidoEfectivo(), vuelto);
+
         return ventaMapper.toResponseDTO(
                 nuevaVenta,
                 detallesResponse,
-                pagosResponse
+                pagosResponse,
+                vuelto
         );
     }
 
@@ -415,7 +423,7 @@ public class VentaService {
         logger.info("Variante seleccionada: {}", detalle.getVariante().getNombre());
         logger.info("Stock actual de variante: {}", stock.getCantidadDisponible());
 
-        MovimientoRequestDTO movimientoRequest = new MovimientoRequestDTO(
+        MovimientoStockRequestDTO movimientoRequest = new MovimientoStockRequestDTO(
                 TipoMovimientoStock.VENTA,
                 detalle.getCantidad(),
                 null,
@@ -454,6 +462,36 @@ public class VentaService {
         }
     }
 
+    private BigDecimal calcularVuelto(List<PagoDTO> pagos, BigDecimal montoRecibidoEfectivo){
+        boolean hayPagoEnEfectivo = pagos
+                .stream()
+                .anyMatch(pago -> pago.getMedioPago().equals(MedioPago.EFECTIVO));
+
+        if(!hayPagoEnEfectivo){
+            if(montoRecibidoEfectivo != null
+                    && montoRecibidoEfectivo.compareTo(BigDecimal.ZERO) != 0){
+                throw new InvalidSaleException("No corresponde recibir efectivo dentro de un pago sin efectivo");
+            }
+
+            return BigDecimal.ZERO;
+        }
+
+        BigDecimal importeAplicadoEnEfectivo = pagos.stream()
+                .filter(pago -> pago.getMedioPago().equals(MedioPago.EFECTIVO))
+                .map(PagoDTO::getImporte)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if(montoRecibidoEfectivo == null
+                || montoRecibidoEfectivo.compareTo(importeAplicadoEnEfectivo) < 0){
+            throw new InvalidSaleException("El efectivo recibido no cubre el importe asignado al pago en efectivo");
+        }
+
+        logger.info("Monto recibido: ${}", montoRecibidoEfectivo);
+        logger.info("Importe en efectivo de la venta: ${}", importeAplicadoEnEfectivo);
+
+        return montoRecibidoEfectivo.subtract(importeAplicadoEnEfectivo);
+    }
+
     /**
      * Persiste los pagos de una venta y prepara sus datos de respuesta.
      *
@@ -475,6 +513,33 @@ public class VentaService {
         }
 
         return pagosResponse;
+    }
+
+    private void registrarMovimientosCaja(Venta venta, BigDecimal montoRecibidoEfectivo, BigDecimal vuelto){
+        // Si no hubo pago en efectivo, no se registra movimiento en efectivo
+        if(montoRecibidoEfectivo == null || montoRecibidoEfectivo.compareTo(BigDecimal.ZERO) <= 0){
+            return;
+        }
+
+        // Registrar entrada del efectivo recibido
+        MovimientoCajaRequestDTO entrada = MovimientoCajaRequestDTO.builder()
+                .idCaja(venta.getCaja().getIdCaja())
+                .tipoMovimiento(TipoMovimientoCaja.ENTRADA)
+                .importe(montoRecibidoEfectivo)
+                .build();
+
+        movimientoCajaService.registrarMovimientoCaja(entrada);
+
+        // Registrar salida solamente si existe vuelto
+        if(vuelto != null && vuelto.compareTo(BigDecimal.ZERO) > 0){
+            MovimientoCajaRequestDTO salida = MovimientoCajaRequestDTO.builder()
+                    .idCaja(venta.getCaja().getIdCaja())
+                    .tipoMovimiento(TipoMovimientoCaja.SALIDA)
+                    .importe(vuelto)
+                    .build();
+
+            movimientoCajaService.registrarMovimientoCaja(salida);
+        }
     }
 
     /**
@@ -572,7 +637,7 @@ public class VentaService {
 
         List<DetalleVenta> detalles = detalleVentaRepository.findByVentaIdVenta(venta.getIdVenta());
 
-        List<Pago> pagos =pagoRepository.findByVentaIdVenta(venta.getIdVenta());
+        List<Pago> pagos = pagoRepository.findByVentaIdVenta(venta.getIdVenta());
 
         return ventaMapper.toResponseDTO(
                 venta,
@@ -581,7 +646,8 @@ public class VentaService {
                         .toList(),
                 pagos.stream()
                         .map(pagoMapper::toResponseDTO)
-                        .toList()
+                        .toList(),
+                BigDecimal.ZERO
         );
     }
 }

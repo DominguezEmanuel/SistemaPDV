@@ -8,7 +8,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class MovimientoResponseDTO {
+public class MovimientoStockResponseDTO {
 
     private Integer idMovimiento;
     private String fechaHora;

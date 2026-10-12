@@ -1,14 +1,14 @@
 package com.sistemapdv.backend.service;
 
-import com.sistemapdv.backend.dto.request.MovimientoRequestDTO;
-import com.sistemapdv.backend.dto.response.MovimientoResponseDTO;
+import com.sistemapdv.backend.dto.request.MovimientoStockRequestDTO;
+import com.sistemapdv.backend.dto.response.MovimientoStockResponseDTO;
 import com.sistemapdv.backend.entity.MovimientoStock;
 import com.sistemapdv.backend.entity.Stock;
 import com.sistemapdv.backend.entity.Usuario;
 import com.sistemapdv.backend.exception.BusinessException;
 import com.sistemapdv.backend.exception.InsufficientStockException;
 import com.sistemapdv.backend.exception.ResourceNotFoundException;
-import com.sistemapdv.backend.mapper.MovimientoMapper;
+import com.sistemapdv.backend.mapper.MovimientoStockMapper;
 import com.sistemapdv.backend.mapper.StockMapper;
 import com.sistemapdv.backend.repository.MovimientoStockRepository;
 import com.sistemapdv.backend.repository.StockRepository;
@@ -29,7 +29,7 @@ public class MovimientoStockService {
     private final MovimientoStockRepository movimientoRepository;
     private final StockRepository stockRepository;
     private final StockMapper stockMapper;
-    private final MovimientoMapper movimientoMapper;
+    private final MovimientoStockMapper movimientoMapper;
 
     /**
      * Devuelve un registro de movimiento
@@ -38,7 +38,7 @@ public class MovimientoStockService {
      * @return Datos del movimiento solicitado
      */
     @Transactional(readOnly = true)
-    public MovimientoResponseDTO getRegisterById(Integer idMovimiento){
+    public MovimientoStockResponseDTO getRegisterById(Integer idMovimiento){
 
         MovimientoStock movimiento = movimientoRepository.findById(idMovimiento)
                 .orElseThrow( () -> new ResourceNotFoundException("Movimiento con ID "
@@ -54,7 +54,7 @@ public class MovimientoStockService {
      * @return Listado de los últimos movimientos
      */
     @Transactional(readOnly = true)
-    public List<MovimientoResponseDTO> getLastRecordsByStock(Integer idStock){
+    public List<MovimientoStockResponseDTO> getLastRecordsByStock(Integer idStock){
 
         if(!stockRepository.existsById(idStock)){
             throw new ResourceNotFoundException("Registro con ID " + idStock + " no encontrado");
@@ -74,7 +74,7 @@ public class MovimientoStockService {
      * @return Nuevo registro de movimiento
      */
     @Transactional
-    public MovimientoResponseDTO registerMovimiento(Integer idStock, MovimientoRequestDTO request){
+    public MovimientoStockResponseDTO registerMovimiento(Integer idStock, MovimientoStockRequestDTO request){
 
         Stock stock = stockRepository.findById(idStock)
                 .orElseThrow( () -> new ResourceNotFoundException("Registro con ID " + idStock +
@@ -140,7 +140,7 @@ public class MovimientoStockService {
      *
      * @param request Solicitud con los datos necesarios
      */
-    private void validarCantidades(MovimientoRequestDTO request){
+    private void validarCantidades(MovimientoStockRequestDTO request){
         if(request.getTipo().equals(TipoMovimientoStock.ENTRADA)
                 || request.getTipo().equals(TipoMovimientoStock.SALIDA)
                 || request.getTipo().equals(TipoMovimientoStock.VENTA)){
@@ -159,7 +159,7 @@ public class MovimientoStockService {
      * @param stockAnterior Cantidad disponible del Stock antes de realizar la solicitud
      * @return Cantidad que debe modificar del registro de Stock
      */
-    private int calcularCantidad(MovimientoRequestDTO request, int stockAnterior){
+    private int calcularCantidad(MovimientoStockRequestDTO request, int stockAnterior){
         int cantidad = 0;
         switch (request.getTipo()){
             case ENTRADA:
