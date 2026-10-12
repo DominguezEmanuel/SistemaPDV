@@ -31,6 +31,7 @@ public class ProductoSpecification {
             Join<Producto, VarianteProducto> variante = root.join("variantes", JoinType.LEFT);
 
             String valor = "%" + texto.toLowerCase() + "%";
+            String codigoBarras = texto.trim();
 
             return cb.or(
                     cb.like(
@@ -43,9 +44,9 @@ public class ProductoSpecification {
                             valor
                     ),
 
-                    cb.like(
-                            cb.lower(variante.get("codigoBarras")),
-                            valor
+                    cb.equal(
+                            variante.get("codigoBarras"),
+                            codigoBarras
                     )
             );
         };

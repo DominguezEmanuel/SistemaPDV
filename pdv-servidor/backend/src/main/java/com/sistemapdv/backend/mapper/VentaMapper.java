@@ -55,6 +55,26 @@ public class VentaMapper {
         return responseDTO;
     }
 
+    public VentaResponseDTO toResponseSinVuelto(Venta venta,
+                                          List<DetalleVentaDTO> detalles,
+                                          List<PagoDTO> pagos){
+        VentaResponseDTO responseDTO = VentaResponseDTO.builder()
+                .idVenta(venta.getIdVenta())
+                .fechaHora(FormatterDates.formatearFechaRegistro(venta.getFechaHora()))
+                .idUsuario(venta.getUsuario().getIdUsuario())
+                .nombreUsuario(venta.getUsuario().getNombre() + venta.getUsuario().getApellido())
+                .idCaja(venta.getCaja().getIdCaja())
+                .subtotal(venta.getSubtotal())
+                .descuento(venta.getDescuento())
+                .total(venta.getTotal())
+                .estado(venta.getEstado())
+                .detalles(detalles)
+                .pagos(pagos)
+                .build();
+
+        return responseDTO;
+    }
+
     public VarianteVentaResponseDTO toVarianteVenta(VarianteProducto variante, Stock stock){
         VarianteVentaResponseDTO varianteVenta = VarianteVentaResponseDTO.builder()
                 .idVariante(variante.getIdVariante())

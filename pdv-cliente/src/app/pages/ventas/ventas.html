@@ -1,6 +1,7 @@
 <div class="page-body">
   <div class="breadcrumb-custom">Sistema / <span>Ventas</span></div>
 
+  <!-- Sesión de Caja (abierta/cerrada) -->
   <div
     class="caja-banner"
     [class.cerrada]="!cajaAbierta"
@@ -33,8 +34,9 @@
     </a>
   </div>
 
+  <!-- Sección carrito -->
   <div [class.venta-bloqueada]="cajaVerificada && !cajaAbierta">
-    <!-- 1. Encabezado -->
+    <!-- Encabezado -->
     <div class="venta-header">
       <div class="venta-header-left">
         <h1 class="page-title">Nueva venta</h1>
@@ -43,10 +45,10 @@
         </p>
       </div>
       <div class="venta-header-right">
-        <div class="venta-meta">
+        <!--<div class="venta-meta">
           Cajero: <b>{{ nombreUsuario }}</b><br />
           <span>{{ fechaHora }}</span>
-        </div>
+        </div>-->
         <div class="canal-selector">
           <label>Canal:</label>
           <select
@@ -61,7 +63,7 @@
       </div>
     </div>
 
-    <!-- 2. Buscador / escaneo de codigo de barras -->
+    <!-- Buscador / escaneo de codigo de barras -->
     <div class="scan-box">
       <div class="scan-box-inner">
         <i class="scan-icon bi bi-upc-scan"></i>
@@ -114,23 +116,26 @@
 
     <!-- Layout principal -->
     <div class="venta-layout">
-      <!-- 3. Carrito de productos (tabla) -->
+      <!-- Carrito de productos (tabla) -->
       <div class="venta-card">
         <div class="venta-card-header">
           <h5>
             <i class="bi bi-cart2"></i>
             Productos de la venta
           </h5>
-          <span class="contador-items" id="contadorItems"
-            >{{ contador }} productos</span
-          >
+          <span class="contador-items">{{ contador }} productos</span>
         </div>
 
+        <!-- Mensaje (carrito vacío) -->
         <div *ngIf="carrito.length == 0" class="carrito-vacio">
           <i class="bi bi-cart2"></i>
-          <p>Todavía no agregaste productos.<br />Escaneá un código arriba.</p>
+          <p>
+            Todavía no agregaste productos.<br />Podés realizar la búsqueda por
+            código de barras o por nombre de producto arriba.
+          </p>
         </div>
 
+        <!-- Tabla de productos -->
         <div *ngIf="carrito.length > 0" class="tabla-carrito-wrap">
           <table class="tabla-carrito">
             <thead>
@@ -215,16 +220,21 @@
           </div>
 
           <div style="padding: 16px 20px 4px">
+            <!-- Subtotal -->
             <div class="resumen-row">
               <span>Subtotal</span>
               <b>{{ formatearMoneda(subtotalVenta) }}</b>
             </div>
+
+            <!-- Descuento -->
             <div class="resumen-row">
               <span>Descuento</span>
-              <b style="color: #c13b3b">{{ formatearMoneda(descuento) }}</b>
+              <b style="color: #c13b3b"
+                >{{ formatearMoneda(descuento ?? 0) }}</b
+              >
             </div>
 
-            <!-- 6. Descuento -->
+            <!-- Campo descuento -->
             <div class="descuento-row">
               <div class="monto">
                 <i class="bi bi-currency-dollar"></i>
@@ -239,25 +249,26 @@
 
             <!-- Alertas descuento incorrecto -->
 
-            <!--  1. Descuento mayor a subtotal-->
+            <!--  Descuento mayor a subtotal-->
             <div *ngIf="descuentoMayorATotal" class="descuento-error">
               <i class="bi bi-info-circle"></i>
               El descuento no puede superar el subtotal.
             </div>
 
-            <!-- 2. Descuento menor a cero -->
+            <!-- Descuento menor a cero -->
             <div *ngIf="descuentoMenorACero" class="descuento-error">
               <i class="bi bi-info-circle"></i>
               El descuento no puede ser negativo.
             </div>
 
+            <!-- Total de la venta -->
             <div class="resumen-total-row">
               <span>TOTAL</span>
               <b>{{ formatearMoneda(totalVenta) }}</b>
             </div>
           </div>
 
-          <!-- 7. Medios de pago -->
+          <!-- Medios de pago -->
           <div style="padding: 18px 20px 4px">
             <label
               class="nu-label"
@@ -272,6 +283,7 @@
             >
 
             <div class="medio-pago-grid">
+              <!-- EFECTIVO -->
               <button
                 type="button"
                 class="medio-pago-card"
@@ -282,6 +294,7 @@
                 <i class="bi bi-cash"></i>
                 <span>Efectivo</span>
               </button>
+              <!-- TRANSFERENCIA -->
               <button
                 type="button"
                 class="medio-pago-card"
@@ -292,6 +305,7 @@
                 <i class="bi bi-phone"></i>
                 <span>Transferencia</span>
               </button>
+              <!-- AMBOS -->
               <button
                 type="button"
                 class="medio-pago-card"
@@ -311,10 +325,8 @@
                 <input
                   type="number"
                   placeholder="0"
-                  [ngModel]="montoEfectivo"
+                  [(ngModel)]="montoEfectivo"
                   (ngModelChange)="actualizarMontoEfectivo($event)"
-                  min="0"
-                  step="0.01"
                 />
               </div>
               <div class="pago-vuelto" [class.negativo]="saldoPendiente > 0">
@@ -332,18 +344,18 @@
             <div *ngIf="medioPago === 'TRANSFERENCIA'" class="pago-detalle">
               <div class="pago-detalle-row">
                 <label>Monto por transferencia</label>
-                <b>{{ formatearMoneda(montoTransferencia) }}</b>
+                <b>{{ formatearMoneda(montoTransferencia ?? 0) }}</b>
               </div>
             </div>
 
-            <!-- Detalle Ambos: split efectivo/transferencia -->
+            <!-- Detalle Ambos: efectivo/transferencia -->
             <div *ngIf="medioPago === 'AMBOS'" class="pago-detalle">
               <div class="pago-detalle-row">
                 <label>Monto en efectivo</label>
                 <input
                   type="number"
                   placeholder="0"
-                  [ngModel]="montoEfectivo"
+                  [(ngModel)]="montoEfectivo"
                   (ngModelChange)="actualizarMontoEfectivo($event)"
                 />
               </div>
@@ -352,7 +364,7 @@
                 <input
                   type="number"
                   placeholder="0"
-                  [ngModel]="montoTransferencia"
+                  [(ngModel)]="montoTransferencia"
                   (ngModelChange)="actualizarMontoTransferencia($event)"
                 />
               </div>
@@ -361,19 +373,20 @@
                 Total:
                 <b>{{ formatearMoneda(totalVenta) }}</b>
               </div>
-              <!--<div class="pago-vuelto" [class.negativo]="saldoPendiente > 0">
-              <span
-                >{{ saldoPendiente > 0 ? "Saldo pendiente" : "Vuelto" }}</span
-              >
-              <b
-                >{{ formatearMoneda(saldoPendiente > 0 ? saldoPendiente :
-                vuelto) }}</b
-              >
-            </div>-->
+              <!-- Mensaje (saldo pendiente - vuelto) -->
+              <div class="pago-vuelto" [class.negativo]="saldoPendiente > 0">
+                <span
+                  >{{ saldoPendiente > 0 ? "Saldo pendiente" : "Vuelto" }}</span
+                >
+                <b
+                  >{{ formatearMoneda(saldoPendiente > 0 ? saldoPendiente :
+                  vuelto) }}</b
+                >
+              </div>
             </div>
           </div>
 
-          <!-- 8 / 9. Botones -->
+          <!-- Botones - Registrar venta y Cancelar venta -->
           <div class="venta-acciones">
             <button
               class="btn-registrar-venta"

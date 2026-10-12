@@ -29,6 +29,8 @@ export interface VentaRequest {
   detalles: DetalleVentaRequest[];
 
   pagos: PagoRequest[];
+
+  montoRecibidoEfectivo: number;
 }
 
 export interface DetalleVentaResponse {

@@ -45,7 +45,6 @@ public class VentaService {
     private final DetalleVentaRepository detalleVentaRepository;
     private final CanalVentaRepository canalVentaRepository;
     private final StockRepository stockRepository;
-    private final MovimientoCajaRepository movimientoCajaRepository;
     private final ProductoCanalRepository productoCanalRepository;
     private final ProductoRepository productoRepository;
     private final PagoRepository pagoRepository;
@@ -469,10 +468,9 @@ public class VentaService {
 
         if(!hayPagoEnEfectivo){
             if(montoRecibidoEfectivo != null
-                    && montoRecibidoEfectivo.compareTo(BigDecimal.ZERO) != 0){
-                throw new InvalidSaleException("No corresponde recibir efectivo dentro de un pago sin efectivo");
+                    && montoRecibidoEfectivo.compareTo(BigDecimal.ZERO) > 0){
+                throw new InvalidSaleException("No corresponde recibir efectivo para una venta sin pago en efectivo");
             }
-
             return BigDecimal.ZERO;
         }
 
@@ -481,6 +479,7 @@ public class VentaService {
                 .map(PagoDTO::getImporte)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        // montoRecibidoEnEfectivo < ImporteEfectivoVenta
         if(montoRecibidoEfectivo == null
                 || montoRecibidoEfectivo.compareTo(importeAplicadoEnEfectivo) < 0){
             throw new InvalidSaleException("El efectivo recibido no cubre el importe asignado al pago en efectivo");
@@ -545,7 +544,7 @@ public class VentaService {
     /**
      * Busca productos que concuerden con 'busqueda' para filtrarlos junto con sus variantes
      *
-     * @param busqueda patrón que debe tener el nombre del producto, nombre de la variante o código de barras
+     * @param busqueda patrón que debe tener el nombre del producto y/o nombre o código de barras de variantes
      * @param idCanalVenta identificador del canal de venta
      * @return listado de productos filtrados
      */
@@ -639,15 +638,14 @@ public class VentaService {
 
         List<Pago> pagos = pagoRepository.findByVentaIdVenta(venta.getIdVenta());
 
-        return ventaMapper.toResponseDTO(
+        return ventaMapper.toResponseSinVuelto(
                 venta,
                 detalles.stream()
                         .map(detalleVentaMapper::toResponseDTO)
                         .toList(),
                 pagos.stream()
                         .map(pagoMapper::toResponseDTO)
-                        .toList(),
-                BigDecimal.ZERO
+                        .toList()
         );
     }
 }

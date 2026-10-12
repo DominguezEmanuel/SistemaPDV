@@ -53,22 +53,22 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   canales: CanalResponse[] = [];
   idCanalVenta: number | null = null;
   busquedaControl = new FormControl('');
-  fechaHora!: string;
-  nombreUsuario!: string;
+  //fechaHora!: string;
+  //nombreUsuario!: string;
   carrito: ItemCarrito[] = [];
   sugerencias: VarianteVentaResponse[] = [];
-  venta: VentaRequest | null = null;
-  busquedaVacia: boolean = false;
+  //venta: VentaRequest | null = null;
+  //busquedaVacia: boolean = false;
   // Resumen de venta
   contador: number = 0;
   subtotalVenta: number = 0;
   totalVenta: number = 0;
-  descuento: number = 0;
+  descuento: number | null = null;
   // Variables para mostrar el modal de detalle de venta
   nuevaVenta: VentaResponse | null = null;
   mostrarDetalleVenta: boolean = false;
   // Variable para almacenar la solicitud de cálculo de precios
-  solicitudCalculo: CalculoPreciosRequest | null = null;
+  //solicitudCalculo: CalculoPreciosRequest | null = null;
 
   @ViewChild('busquedaInput')
   private busquedaInput!: ElementRef<HTMLInputElement>;
@@ -79,12 +79,13 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
   // Medios de pago
   medioPago: 'EFECTIVO' | 'TRANSFERENCIA' | 'AMBOS' | '' = '';
-  montoEfectivo: number = 0;
-  montoTransferencia: number = 0;
+  montoEfectivo: number | null = null;
+  montoTransferencia: number | null = null;
   montoRecibido: number = 0;
   vuelto: number = 0;
   saldoPendiente: number = 0;
 
+  // Variables para identificar sesión de Caja
   cajaAbierta: CajaResponse | null = null;
   cajaVerificada = false;
 
@@ -93,15 +94,15 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit(): void {
     this.cargarCanalesVenta();
-    this.obtenerNombreUsuarioLogueado();
-    this.actualizarFechaHora();
-    this.intervalSubscription = interval(30000).subscribe(() => {
+    this.obtenerCajaAbierta();
+    //this.obtenerNombreUsuarioLogueado();
+    //this.actualizarFechaHora();
+    /*this.intervalSubscription = interval(30000).subscribe(() => {
       this.actualizarFechaHora();
-    });
+    });*/
     this.busquedaControl.valueChanges.pipe(debounceTime(500)).subscribe(() => {
       this.buscarVariantesParaVenta();
     });
-    this.obtenerCajaAbierta();
   }
 
   ngAfterViewInit(): void {
@@ -143,7 +144,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         this.idCanalVenta = response[0]?.idCanalVenta ?? null;
       },
       error: (error) => {
-        //console.log('Error: ', error);
         this.toastr.error('Error al cargar los canales de venta', 'Error');
       },
     });
@@ -169,11 +169,11 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  private obtenerNombreUsuarioLogueado(): void {
+  /*private obtenerNombreUsuarioLogueado(): void {
     const nombre = this.authService.getUserLogued()?.nombre ?? '';
     const apellido = this.authService.getUserLogued()?.apellido ?? '';
     this.nombreUsuario = `${nombre} ${apellido}`;
-  }
+  }*/
 
   buscarVariantesParaVenta(): void {
     const busqueda = this.busquedaControl.value?.trim() ?? '';
@@ -185,14 +185,14 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
     if (this.idCanalVenta === null) {
       this.toastr.error(
-        'Seleccioná un canal de venta y escaneá un código de barras',
+        'Seleccioná un canal de venta y buscá un producto',
         'Error',
       );
       return;
     }
 
-    this.sugerencias = [];
-    this.busquedaVacia = false;
+    //this.sugerencias = [];
+    //this.busquedaVacia = false;
 
     this.ventaService
       .obtenerVarianteParaVenta(busqueda, this.idCanalVenta)
@@ -234,7 +234,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    if (this.medioPago === 'AMBOS') {
+    /*if (this.medioPago === 'AMBOS') {
       //const sumaPagos = this.montoEfectivo + this.montoTransferencia;
       if (this.montoRecibido !== this.totalVenta) {
         this.toastr.error(
@@ -243,16 +243,16 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         );
         return;
       }
-    }
+    }*/
 
-    this.crearVenta();
+    const request = this.crearVenta();
 
-    if (this.venta === null) {
+    if (request === null) {
       this.toastr.error('Error al crear la venta', 'Error');
       return;
     }
 
-    this.ventaService.registrarVenta(this.venta).subscribe({
+    this.ventaService.registrarVenta(request).subscribe({
       next: (response) => {
         // Envía la venta registrada a 'VentaInfo' para mostrar el detalle de la venta
         this.nuevaVenta = response;
@@ -264,18 +264,24 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  crearVenta(): void {
+  crearVenta(): VentaRequest | null {
     if (this.idCanalVenta == null || !this.cajaAbierta) {
-      return;
+      return null;
     }
 
-    this.venta = {
+    const requestVenta: VentaRequest = {
       idCaja: this.cajaAbierta.idCaja,
       idCanalVenta: this.idCanalVenta,
-      descuento: this.descuento,
+      descuento: this.descuento ?? 0,
       detalles: this.crearDetalles(),
       pagos: this.crearPagos(),
+      montoRecibidoEfectivo:
+        this.medioPago === 'EFECTIVO' || this.medioPago === 'AMBOS'
+          ? (this.montoEfectivo ?? 0)
+          : 0,
     };
+
+    return requestVenta;
   }
 
   crearDetalles(): DetalleVentaRequest[] {
@@ -297,13 +303,13 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     const pagos: PagoRequest[] = [];
 
     if (this.medioPago === 'EFECTIVO') {
-      pagos.push({ medioPago: this.medioPago, importe: this.montoEfectivo });
+      pagos.push({ medioPago: this.medioPago, importe: this.totalVenta });
     }
 
     if (this.medioPago === 'TRANSFERENCIA') {
       pagos.push({
         medioPago: this.medioPago,
-        importe: this.montoTransferencia,
+        importe: this.montoTransferencia ?? 0,
       });
     }
 
@@ -311,11 +317,11 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       pagos.push(
         {
           medioPago: 'EFECTIVO',
-          importe: this.montoEfectivo,
+          importe: this.montoEfectivo ?? 0,
         },
         {
           medioPago: 'TRANSFERENCIA',
-          importe: this.montoTransferencia,
+          importe: this.montoTransferencia ?? 0,
         },
       );
     }
@@ -341,13 +347,13 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.contador = 0;
     this.subtotalVenta = 0;
     this.totalVenta = 0;
-    this.descuento = 0;
-    this.venta = null;
+    this.descuento = null;
+    //this.venta = null;
     this.medioPago = '';
     this.descuentoMayorATotal = false;
     this.descuentoMenorACero = false;
-    this.montoEfectivo = 0;
-    this.montoTransferencia = 0;
+    this.montoEfectivo = null;
+    this.montoTransferencia = null;
     this.montoRecibido = 0;
     this.vuelto = 0;
     this.saldoPendiente = 0;
@@ -369,12 +375,12 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    this.solicitudCalculo = {
+    const requestCalculoPrecios: CalculoPreciosRequest = {
       idCanalVenta: this.idCanalVenta,
       detalles: this.crearDetalles(),
     };
 
-    this.ventaService.consultarPrecios(this.solicitudCalculo).subscribe({
+    this.ventaService.consultarPrecios(requestCalculoPrecios).subscribe({
       next: (response) => {
         this.actualizarPrecios(response);
       },
@@ -422,7 +428,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.limpiarBusqueda();
     this.enfocarBusqueda();
     this.consultarPrecios();
-    this.actualizarResumenVenta();
+    //this.actualizarResumenVenta();
   }
 
   seleccionarSugerencia(varianteVenta: VarianteVentaResponse): void {
@@ -442,7 +448,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       (item) => item.idVariante !== itemQuitado.idVariante,
     );
     this.consultarPrecios();
-    this.actualizarResumenVenta();
+    //this.actualizarResumenVenta();
   }
 
   aumentarCantidad(item: ItemCarrito): void {
@@ -450,7 +456,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       item.cantidad++;
       this.contador++;
       this.consultarPrecios();
-      this.actualizarResumenVenta();
+      //this.actualizarResumenVenta();
     }
   }
 
@@ -459,7 +465,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       item.cantidad--;
       this.contador--;
       this.consultarPrecios();
-      this.actualizarResumenVenta();
+      //this.actualizarResumenVenta();
     }
   }
 
@@ -490,20 +496,20 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
   actualizarResumenVenta(): void {
     this.calcularSubtotalVenta();
-    this.totalVenta = this.subtotalVenta - this.descuento;
+    this.totalVenta = this.subtotalVenta - (this.descuento ?? 0);
     this.actualizarPago();
   }
 
   seleccionarMedioPago(medio: 'EFECTIVO' | 'TRANSFERENCIA' | 'AMBOS'): void {
     this.medioPago = medio;
-    if (medio === 'TRANSFERENCIA') {
+    /*if (medio === 'TRANSFERENCIA') {
       this.montoTransferencia = this.totalVenta;
-    }
+    }*/
 
-    if (medio === 'AMBOS' || medio === 'EFECTIVO') {
+    /*if (medio === 'AMBOS' || medio === 'EFECTIVO') {
       this.montoEfectivo = 0;
       this.montoTransferencia = 0;
-    }
+    }*/
     this.actualizarPago();
   }
 
@@ -523,10 +529,12 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       this.montoRecibido = this.montoTransferencia;
     } else if (this.medioPago === 'EFECTIVO') {
       //this.montoEfectivo = this.totalVenta;
-      this.montoRecibido = this.normalizarMonto(this.montoEfectivo);
+      this.montoRecibido = this.normalizarMonto(this.montoEfectivo ?? 0);
     } else if (this.medioPago === 'AMBOS') {
-      this.montoEfectivo = this.normalizarMonto(this.montoEfectivo);
-      this.montoTransferencia = this.normalizarMonto(this.montoTransferencia);
+      this.montoEfectivo = this.normalizarMonto(this.montoEfectivo ?? 0);
+      this.montoTransferencia = this.normalizarMonto(
+        this.montoTransferencia ?? 0,
+      );
       this.montoRecibido = this.montoEfectivo + this.montoTransferencia;
     } else {
       this.montoRecibido = 0;
@@ -548,7 +556,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.cancelarVenta();
   }
 
-  actualizarFechaHora(): void {
+  /*actualizarFechaHora(): void {
     const ahora = new Date();
     const fecha = ahora.toLocaleDateString('es-AR');
     const hora = ahora.toLocaleTimeString('es-AR', {
@@ -556,7 +564,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       minute: '2-digit',
     });
     this.fechaHora = `${fecha} - ${hora}`;
-  }
+  }*/
 
   formatearMoneda(valor: number): string {
     return valor.toLocaleString('es-AR', {
