@@ -57,8 +57,6 @@ export class CajaApertura {
       montoInicial: this.formCaja.value.montoInicial,
     };
 
-    console.log('Request: ', request);
-
     this.cajaService.abrirCaja(request).subscribe({
       next: (response) => {
         this.cajaAbierta.emit({ caja: response, accion: 'abierta' });

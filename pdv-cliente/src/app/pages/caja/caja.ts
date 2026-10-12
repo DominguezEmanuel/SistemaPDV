@@ -15,12 +15,12 @@ import { CajaCierre } from './caja-cierre/caja-cierre';
   styleUrl: './caja.css',
 })
 export class Caja implements OnInit {
-  // Variables para visibiidad de Modal
+  // Variables para visibiidad de Modales
   modalAperturaCaja = false;
   modalCierreCaja = false;
   cajaActual: CajaResponse | null = null;
   cajas: CajaResponse[] = [];
-  // Fechas para el listado de cajas
+  // Fechas para el historial de sesiones de cajas
   fechaInicio!: string;
   fechaFin!: string;
 
@@ -76,7 +76,6 @@ export class Caja implements OnInit {
     if (event.accion === 'cerrada') {
       this.toastr.success('Caja cerrada correctamente', 'Éxito');
     }
-    //this.obtenerCajaAbierta();
     this.cajaActual = null;
   }
 
@@ -99,5 +98,9 @@ export class Caja implements OnInit {
       style: 'currency',
       currency: 'ARS',
     });
+  }
+
+  formatearIdRegistro(id: number): string {
+    return `CAJ-${id.toString().padStart(4, '0')}`;
   }
 }

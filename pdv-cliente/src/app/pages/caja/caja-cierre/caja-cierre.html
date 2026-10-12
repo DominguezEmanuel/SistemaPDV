@@ -67,8 +67,12 @@
         </div>
 
         <!-- Diferencia de montos -->
-        <div class="cj-diferencia-box" [ngClass]="obtenerClaseDiferencia()">
-          <span>Diferencia</span>
+        <div
+          *ngIf="caja && formCierreCaja.get('montoFinal')?.value != null"
+          class="cj-diferencia-box"
+          [ngClass]="obtenerClaseDiferencia()"
+        >
+          <span>{{ obtenerTextoDiferencia() }}</span>
           <b>{{ formatearMoneda(calcularDiferencia()) }}</b>
         </div>
 

@@ -1,96 +1,104 @@
 <div class="page-body">
-  <div class="breadcrumb-custom">Sistema / <span>Caja</span></div>
-  <h1 class="page-title">Caja</h1>
-  <p class="page-desc">
-    Abrí o cerrá la sesión de caja para habilitar las ventas del turno.
-  </p>
+  <div class="caja-top">
+    <div class="breadcrumb-custom">Sistema / <span>Caja</span></div>
+    <h1 class="page-title">Caja</h1>
+    <p class="page-desc">
+      Abrí o cerrá la sesión de caja para habilitar las ventas del turno.
+    </p>
 
-  <div class="caja-card">
-    <div class="caja-card-header">
-      <h5>
-        <i class="bi bi-inbox"></i>
-        Caja
-      </h5>
-      <span
-        class="caja-estado-badge"
-        [class.cerrada]="!cajaActual"
-        [class.abierta]="cajaActual"
-      >
-        <span class="dot"></span>
-        <span>{{ cajaActual === null ? 'Caja cerrada' : 'Caja abierta' }}</span>
-      </span>
-    </div>
-
-    <!-- Estado: CERRADA -->
-    <div *ngIf="!cajaActual" class="caja-cerrada-body">
-      <div class="caja-cerrada-icon">
-        <i class="bi bi-inbox"></i>
+    <div class="caja-card">
+      <div class="caja-card-header">
+        <h5>
+          <i class="bi bi-inbox"></i>
+          Caja
+        </h5>
+        <span
+          class="caja-estado-badge"
+          [class.cerrada]="!cajaActual"
+          [class.abierta]="cajaActual"
+        >
+          <span class="dot"></span>
+          <span
+            >{{ cajaActual === null ? 'Caja cerrada' : 'Caja abierta' }}</span
+          >
+        </span>
       </div>
-      <h3>No hay una caja abierta</h3>
-      <p>
-        Para comenzar a realizar ventas primero debés abrir una caja e indicar
-        el monto con el que arranca el turno.
-      </p>
-      <button class="btn-abrir-caja" type="button" (click)="abrirCaja()">
-        <i class="bi bi-plus-circle"></i>
-        Abrir caja
-      </button>
-    </div>
 
-    <!-- Estado: ABIERTA -->
-    <div *ngIf="cajaActual" class="caja-abierta-body">
-      <div class="caja-datos-grid">
-        <div class="caja-dato">
-          <label>Apertura</label>
-          <div class="valor">{{ cajaActual.fechaApertura }}</div>
+      <!-- Estado: CERRADA -->
+      <div *ngIf="!cajaActual" class="caja-cerrada-body">
+        <div class="caja-cerrada-icon">
+          <i class="bi bi-inbox"></i>
         </div>
-        <div class="caja-dato">
-          <label>Usuario</label>
-          <div class="valor">{{ cajaActual.nombreUsuario }}</div>
-        </div>
-        <div class="caja-dato">
-          <label>Monto inicial</label>
-          <div class="valor">
-            {{ formatearMoneda(cajaActual.montoInicial) }}
+        <h3>No hay una caja abierta</h3>
+        <p>
+          Para comenzar a realizar ventas primero debés abrir una caja e indicar
+          el monto con el que arranca el turno.
+        </p>
+        <button class="btn-abrir-caja" type="button" (click)="abrirCaja()">
+          <i class="bi bi-plus-circle"></i>
+          Abrir caja
+        </button>
+      </div>
+
+      <!-- Estado: ABIERTA -->
+      <div *ngIf="cajaActual" class="caja-abierta-body">
+        <div class="caja-datos-grid">
+          <div class="caja-dato">
+            <label>Apertura</label>
+            <div class="valor">{{ cajaActual.fechaApertura }}</div>
+          </div>
+          <div class="caja-dato">
+            <label>Usuario</label>
+            <div class="valor">{{ cajaActual.nombreUsuario }}</div>
+          </div>
+          <div class="caja-dato">
+            <label>Monto inicial</label>
+            <div class="valor">
+              {{ formatearMoneda(cajaActual.montoInicial) }}
+            </div>
+          </div>
+          <div class="caja-dato">
+            <label>Ventas en efectivo</label>
+            <div class="valor">
+              {{ formatearMoneda(cajaActual.ventasEfectivo) }}
+            </div>
           </div>
         </div>
-        <div class="caja-dato">
-          <label>Ventas en efectivo</label>
-          <div class="valor">
-            {{ formatearMoneda(cajaActual.ventasEfectivo) }}
-          </div>
+
+        <div class="caja-saldo-box">
+          <span>Saldo esperado</span>
+          <b>{{ formatearMoneda(cajaActual.saldoEsperado) }}</b>
         </div>
-      </div>
 
-      <div class="caja-saldo-box">
-        <span>Saldo esperado</span>
-        <b>{{ formatearMoneda(cajaActual.saldoEsperado) }}</b>
+        <button class="btn-cerrar-caja" type="button" (click)="cerrarCaja()">
+          <i class="bi bi-lock"></i>
+          Cerrar caja
+        </button>
       </div>
-
-      <button class="btn-cerrar-caja" type="button" (click)="cerrarCaja()">
-        <i class="bi bi-lock"></i>
-        Cerrar caja
-      </button>
     </div>
   </div>
 
+  <!-- Historial de sesiones de caja -->
   <div class="historial-section">
     <div class="historial-header">
       <div>
         <h2 class="historial-title">Últimas sesiones de caja</h2>
         <p class="historial-sub">Del {{ fechaInicio }} al {{ fechaFin }}:</p>
       </div>
+      <!-- Resumen -->
+      <div class="historial-resumen">
+        <span class="hist-chip">{{ cajas.length }} sesiones</span>
+      </div>
     </div>
-    <!--<div class="historial-resumen"></div>-->
+    <!-- Historial de cajas -->
     <div class="hist-dia">
       <div class="hist-dia-label"></div>
       <div class="hist-dia-grid">
         @for (c of cajas; track c.idCaja) {
-        <div class="hist-card">
+        <div class="hist-card" [class.es-abierta]="c.estado === 'ABIERTA'">
           <div class="hist-card-top">
             <div>
-              <span class="hist-id">{{ c.idCaja }}</span
-              ><!--<span class="hist-turno">' + turno + '</span>-->
+              <span class="hist-id">{{ formatearIdRegistro(c.idCaja) }}</span>
             </div>
             <span
               class="hist-estado"
@@ -132,6 +140,7 @@
     </div>
   </div>
 </div>
+
 <!-- MODAL DE APERTURA DE CAJA -->
 <app-caja-apertura
   [visible]="modalAperturaCaja"

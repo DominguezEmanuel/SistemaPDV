@@ -76,8 +76,6 @@ export class CajaCierre {
 
     this.formCierreCaja.markAsPristine();
     this.formCierreCaja.markAsUntouched();
-
-    //this.caja = null;
   }
 
   formatearMoneda(valor: number): string {
@@ -85,6 +83,16 @@ export class CajaCierre {
       style: 'currency',
       currency: 'ARS',
     });
+  }
+
+  obtenerTextoDiferencia(): string {
+    const diferencia = this.calcularDiferencia();
+
+    return diferencia === 0
+      ? 'Caja cuadrada'
+      : diferencia < 0
+        ? 'Falta en caja'
+        : 'Sobra en caja';
   }
 
   calcularDiferencia(): number {

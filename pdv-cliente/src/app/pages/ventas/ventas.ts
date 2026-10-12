@@ -143,7 +143,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         this.idCanalVenta = response[0]?.idCanalVenta ?? null;
       },
       error: (error) => {
-        console.log('Error: ', error);
+        //console.log('Error: ', error);
         this.toastr.error('Error al cargar los canales de venta', 'Error');
       },
     });
