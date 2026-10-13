@@ -54,7 +54,6 @@ public class VentaService {
 
     private static final Logger logger = LoggerFactory.getLogger(VentaService.class);
 
-    private final int MINIMO_VARIANTES_DIFERENTES = 3;
     private final BigDecimal MONTO_MINIMO = BigDecimal.valueOf(15000);
 
     /**
@@ -250,7 +249,7 @@ public class VentaService {
 
                 List<DetalleVentaProcesado> detalles = entry.getValue();
 
-                ProductoCanal productoCanal = detalles.get(0).getProductoCanal();
+                ProductoCanal productoCanal = detalles.getFirst().getProductoCanal();
 
                 CanalVenta canalVenta = productoCanal.getCanalVenta();
 
@@ -306,6 +305,7 @@ public class VentaService {
 
             logger.info("Cantidad de variantes diferentes: {}", cantidadVariantesDiferentes);
 
+            int MINIMO_VARIANTES_DIFERENTES = 3;
             if(cantidadTotal >= producto.getMinimoMayorista() &&
                     cantidadVariantesDiferentes >= MINIMO_VARIANTES_DIFERENTES){
                 // Se aplica precio mayorista para todos los detalles del producto
@@ -438,6 +438,7 @@ public class VentaService {
      * @param totalVenta importe total que deben cubrir los pagos
      */
     private void validarPagos(List<PagoDTO> pagos, BigDecimal totalVenta){
+        logger.info("Validando pagos...");
         for (PagoDTO pago : pagos){
 
             if(!(pago.getMedioPago().equals(MedioPago.EFECTIVO) ||
@@ -453,8 +454,11 @@ public class VentaService {
 
         BigDecimal sumaImportePagos = pagos
                 .stream()
-                .map(pago -> pago.getImporte())
+                .map(PagoDTO::getImporte)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        logger.info("Importe de la venta: ${}", sumaImportePagos);
+        logger.info("Total de la venta: ${}", totalVenta);
 
         if(sumaImportePagos.compareTo(totalVenta) != 0){
             throw new InvalidSaleException("La suma de los pagos es distinta al total de la venta");
@@ -521,13 +525,13 @@ public class VentaService {
         }
 
         // Registrar entrada del efectivo recibido
-        MovimientoCajaRequestDTO entrada = MovimientoCajaRequestDTO.builder()
+        /*MovimientoCajaRequestDTO entrada = MovimientoCajaRequestDTO.builder()
                 .idCaja(venta.getCaja().getIdCaja())
                 .tipoMovimiento(TipoMovimientoCaja.ENTRADA)
                 .importe(montoRecibidoEfectivo)
                 .build();
 
-        movimientoCajaService.registrarMovimientoCaja(entrada);
+        movimientoCajaService.registrarMovimientoCaja(entrada);*/
 
         // Registrar salida solamente si existe vuelto
         if(vuelto != null && vuelto.compareTo(BigDecimal.ZERO) > 0){
