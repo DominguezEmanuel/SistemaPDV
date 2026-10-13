@@ -525,13 +525,13 @@ public class VentaService {
         }
 
         // Registrar entrada del efectivo recibido
-        /*MovimientoCajaRequestDTO entrada = MovimientoCajaRequestDTO.builder()
+        MovimientoCajaRequestDTO entrada = MovimientoCajaRequestDTO.builder()
                 .idCaja(venta.getCaja().getIdCaja())
                 .tipoMovimiento(TipoMovimientoCaja.ENTRADA)
                 .importe(montoRecibidoEfectivo)
                 .build();
 
-        movimientoCajaService.registrarMovimientoCaja(entrada);*/
+        movimientoCajaService.registrarMovimientoCaja(entrada);
 
         // Registrar salida solamente si existe vuelto
         if(vuelto != null && vuelto.compareTo(BigDecimal.ZERO) > 0){

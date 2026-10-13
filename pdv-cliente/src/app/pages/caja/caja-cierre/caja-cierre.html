@@ -21,11 +21,15 @@
         ><b>{{ formatearMoneda(caja.montoInicial) }}</b>
       </div>
       <div class="cj-info-mini">
-        <span>Ventas en efectivo</span
-        ><b>{{ formatearMoneda(caja.ventasEfectivo) }}</b>
+        <span>Ventas en efectivo</span>
+        <b>{{ formatearMoneda(caja.ventasEfectivo) }}</b>
       </div>
       <div class="cj-info-mini">
-        <span>Saldo esperado</span
+        <span>Ventas por transferencia</span>
+        <b>{{ formatearMoneda(caja.ventasTransferencia ) }}</b>
+      </div>
+      <div class="cj-info-mini">
+        <span>Monto esperado en caja</span
         ><b>{{ formatearMoneda(caja.saldoEsperado) }}</b>
       </div>
 

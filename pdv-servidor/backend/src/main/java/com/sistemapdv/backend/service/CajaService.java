@@ -93,11 +93,11 @@ public class CajaService {
 
     private BigDecimal calcularSaldoEsperado(Caja caja){
 
-        BigDecimal efectivo = pagoRepository
+        /*BigDecimal efectivo = pagoRepository
                 .sumarPagosPorCajaYMedio(
                         caja.getIdCaja(),
                         MedioPago.EFECTIVO
-                );
+                );*/
 
         BigDecimal entradas = movimientoCajaRepository
                 .sumarMovimientos(
@@ -111,12 +111,11 @@ public class CajaService {
                         TipoMovimientoCaja.SALIDA
                 );
 
-        logger.info("Monto pagos en efectivo: ${}", efectivo);
+        //logger.info("Monto pagos en efectivo: ${}", efectivo);
         logger.info("Monto entradas de caja: ${}", entradas);
         logger.info("Monto salidas de caja: ${}", salidas);
 
         return caja.getMontoInicial()
-                .add(efectivo)
                 .add(entradas)
                 .subtract(salidas);
     }
@@ -128,9 +127,21 @@ public class CajaService {
                         MedioPago.EFECTIVO
                 );
 
-        logger.info("Ventas en efectivo: {}", efectivo);
+        logger.info("Ventas en efectivo: ${}", efectivo);
 
         return efectivo;
+    }
+
+    private BigDecimal calcularVentasTransferencia(Caja caja){
+        BigDecimal transferencia = pagoRepository
+                .sumarPagosPorCajaYMedio(
+                        caja.getIdCaja(),
+                        MedioPago.TRANSFERENCIA
+                );
+
+        logger.info("Ventas por transferencia: ${}", transferencia);
+
+        return transferencia;
     }
 
     @Transactional(readOnly = true)
@@ -145,13 +156,11 @@ public class CajaService {
 
         CajaResponseDTO response = cajaMapper.toResponseDTO(caja);
 
-        BigDecimal ventasEfectivo = calcularVentasEfectivo(caja);
+        response.setVentasEfectivo(calcularVentasEfectivo(caja));
 
-        response.setVentasEfectivo(ventasEfectivo);
+        response.setVentasTransferencia(calcularVentasTransferencia(caja));
 
-        response.setSaldoEsperado(
-                caja.getMontoInicial().add(ventasEfectivo)
-        );
+        response.setSaldoEsperado(calcularSaldoEsperado(caja));
 
         return response;
     }

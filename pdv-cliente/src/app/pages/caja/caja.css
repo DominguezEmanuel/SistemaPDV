@@ -193,7 +193,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 26px;
+  margin-bottom: 16px;
 }
 .caja-saldo-box span {
   color: #ffffff;

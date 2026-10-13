@@ -23,5 +23,6 @@ public class CajaResponseDTO {
     private BigDecimal saldoEsperado;
     private BigDecimal montoFinal;
     private BigDecimal ventasEfectivo;
+    private BigDecimal ventasTransferencia;
     private EstadoCaja estado;
 }

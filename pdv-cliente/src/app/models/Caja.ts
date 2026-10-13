@@ -18,5 +18,6 @@ export interface CajaResponse {
   saldoEsperado: number;
   montoFinal: number;
   ventasEfectivo: number;
+  ventasTransferencia: number;
   estado: string;
 }

@@ -63,10 +63,16 @@
               {{ formatearMoneda(cajaActual.ventasEfectivo) }}
             </div>
           </div>
+          <div class="caja-dato">
+            <label>Ventas por transferencia</label>
+            <div class="valor">
+              {{ formatearMoneda(cajaActual.ventasTransferencia) }}
+            </div>
+          </div>
         </div>
 
         <div class="caja-saldo-box">
-          <span>Saldo esperado</span>
+          <span>Monto esperado en caja</span>
           <b>{{ formatearMoneda(cajaActual.saldoEsperado) }}</b>
         </div>
 
