@@ -19,6 +19,7 @@ import java.util.List;
 public class VentaMapper {
 
     private final DetalleVentaMapper detalleVentaMapper;
+    private final PagoMapper pagoMapper;
 
     public Venta toVenta(Caja caja, Usuario usuario, BigDecimal subtotal, BigDecimal descuento){
         Venta venta = Venta.builder()
@@ -50,6 +51,28 @@ public class VentaMapper {
                 .estado(venta.getEstado())
                 .detalles(detalles)
                 .pagos(pagos)
+                .build();
+
+        return responseDTO;
+    }
+
+    public VentaResponseDTO toResponseDTO(Venta venta){
+        VentaResponseDTO responseDTO = VentaResponseDTO.builder()
+                .idVenta(venta.getIdVenta())
+                .fechaHora(FormatterDates.obtenerSoloHora(venta.getFechaHora()))
+                .idUsuario(venta.getUsuario().getIdUsuario())
+                .nombreUsuario(venta.getUsuario().getNombre() + venta.getUsuario().getApellido())
+                .idCaja(venta.getCaja().getIdCaja())
+                .subtotal(venta.getSubtotal())
+                .descuento(venta.getDescuento())
+                .total(venta.getTotal())
+                .estado(venta.getEstado())
+                .detalles(venta.getDetalles().stream()
+                        .map(detalleVentaMapper::toResponseDTO)
+                        .toList())
+                .pagos(venta.getPagos().stream()
+                        .map(pagoMapper::toResponseDTO)
+                        .toList())
                 .build();
 
         return responseDTO;

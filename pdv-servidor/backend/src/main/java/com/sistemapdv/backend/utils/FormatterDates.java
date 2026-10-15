@@ -42,4 +42,18 @@ public final class FormatterDates {
 
         return fechaLocal.format(formatter);
     }
+
+    public static String obtenerSoloHora(OffsetDateTime fechaOriginal){
+        if (fechaOriginal == null) {
+            return null;
+        }
+
+        OffsetDateTime fechaLocal = fechaOriginal
+                .atZoneSameInstant(ZoneId.systemDefault())
+                .toOffsetDateTime();
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a", new Locale("es", "ES"));
+
+        return fechaLocal.format(formatter);
+    }
 }

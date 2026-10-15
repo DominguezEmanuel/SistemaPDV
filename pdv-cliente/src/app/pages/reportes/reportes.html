@@ -1,1 +1,278 @@
-<p>reportes works!</p>
+<div class="page-body">
+  <div class="breadcrumb-custom">Dashboard / <span>Reportes</span></div>
+  <h1 class="page-title">Reportes</h1>
+  <p class="page-desc">
+    Consultá las ventas, el rendimiento de los productos y las alertas de stock.
+  </p>
+
+  <!-- Navegacion entre reportes -->
+  <div class="rp-tabs">
+    <!-- Bóton reporte de ventas -->
+    <button
+      type="button"
+      class="rp-tab"
+      [class.active]="esTabActiva('reporteVentas')"
+      (click)="seleccionarTab('reporteVentas')"
+    >
+      <i class="bi bi-bar-chart-line-fill"></i>
+      Reporte de ventas
+    </button>
+    <!-- Botón productos más/menos vendidos -->
+    <button
+      type="button"
+      class="rp-tab"
+      [class.active]="esTabActiva('rankingProductos')"
+      (click)="seleccionarTab('rankingProductos')"
+    >
+      <i class="bi bi-graph-up-arrow"></i>
+      Más y menos vendidos
+    </button>
+    <!-- Botón productos con stock bajo/sin stock -->
+    <button
+      type="button"
+      class="rp-tab"
+      [class.active]="esTabActiva('alertaStock')"
+      (click)="seleccionarTab('alertaStock')"
+    >
+      <i class="bi bi-exclamation-triangle"></i>
+      Stock bajo y sin stock
+      <!--<span class="rp-tab-badge" id="rpTabBadgeStock">0</span>-->
+    </button>
+  </div>
+
+  <!-- ============ REPORTE DE VENTAS ============ -->
+  <div class="rp-panel" *ngIf="esTabActiva('reporteVentas')">
+    <!-- Elección de fechas -->
+    <div class="rp-toolbar">
+      <div class="rp-segmented">
+        <!-- Hoy -->
+        <button
+          type="button"
+          [class.active]="modoVentas === 'hoy'"
+          (click)="seleccionarModoVentas('hoy')"
+        >
+          Ventas de hoy
+        </button>
+        <!-- Otro día -->
+        <button
+          type="button"
+          [class.active]="modoVentas === 'dia'"
+          (click)="seleccionarModoVentas('dia')"
+        >
+          Ventas de otro día
+        </button>
+      </div>
+      <!-- Elección de fecha -->
+      <div class="rp-fecha-wrap" id="rpFechaWrap" *ngIf="modoVentas === 'dia'">
+        <label for="rpFecha">Fecha</label>
+        <input
+          type="date"
+          id="rpFecha"
+          [value]="fechaStr"
+          [max]="fechaMaxima"
+          (change)="seleccionarFecha($event)"
+        />
+      </div>
+    </div>
+
+    <!-- Título (ventas en fecha seleccionada) -->
+    <div class="rp-head">
+      <h3>Ventas del día: {{ fechaCompleta }}</h3>
+      <!--<span class="rp-badge vivo" id="rpVentasBadge">En curso</span>-->
+    </div>
+
+    <div *ngIf="reporteVentas && ventas.length > 0; else sinVentas">
+      <!-- Resumen del día -->
+      <div class="rp-kpis">
+        <!-- Total vendido -->
+        <div class="rp-kpi">
+          <div class="rp-kpi-icon azul">
+            <i class="bi bi-currency-dollar"></i>
+          </div>
+          <div>
+            <div class="rp-kpi-num">
+              {{ formatearMoneda(reporteVentas.montoTotalVendido) }}
+            </div>
+            <div class="rp-kpi-label">Total vendido</div>
+          </div>
+        </div>
+        <!-- Cantidad de ventas -->
+        <div class="rp-kpi">
+          <div class="rp-kpi-icon verde">
+            <i class="bi bi-receipt"></i>
+          </div>
+          <div>
+            <div class="rp-kpi-num">
+              {{ reporteVentas !== null ? reporteVentas.cantidadVentas : 0 }}
+            </div>
+            <div class="rp-kpi-label">Cantidad de ventas</div>
+          </div>
+        </div>
+        <!-- Promedio de ventas -->
+        <div class="rp-kpi">
+          <div class="rp-kpi-icon violeta">
+            <i class="bi bi-puzzle"></i>
+          </div>
+          <div>
+            <div class="rp-kpi-num">
+              {{ formatearMoneda(reporteVentas.promedioVentas) }}
+            </div>
+            <div class="rp-kpi-label">Promedio de ventas</div>
+          </div>
+        </div>
+        <!-- Unidades vendidas -->
+        <div class="rp-kpi">
+          <div class="rp-kpi-icon ambar">
+            <i class="bi bi-box-seam"></i>
+          </div>
+          <div>
+            <div class="rp-kpi-num">
+              {{ reporteVentas !== null ? reporteVentas.totalUnidadesVendidas :
+              0 }}
+            </div>
+            <div class="rp-kpi-label">Unidades vendidas</div>
+          </div>
+        </div>
+      </div>
+      <!-- Tabla ventas del día -->
+      <div class="rp-card">
+        <div class="rp-card-header">
+          <h5>Detalle de ventas</h5>
+        </div>
+        <div class="rp-table-wrap">
+          <table class="rp-table">
+            <thead>
+              <tr>
+                <th>N° venta</th>
+                <th>Hora</th>
+                <th>Medio de pago</th>
+                <th>Unidades</th>
+                <th>Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let v of ventas" class="rp-fila">
+                <td class="rp-num">{{ formatearIdRegistro(v.idVenta) }}</td>
+                <td class="rp-mono">{{ v.fechaHora }}</td>
+                <td>
+                  <span
+                    class="rp-pill"
+                    [class.efectivo]="obtenerMedioPago(v.pagos) === 'Efectivo'"
+                    [class.transferencia]="obtenerMedioPago(v.pagos) === 'Transferencia'"
+                    [class.ambos]="obtenerMedioPago(v.pagos) === 'Efectivo + Transferencia'"
+                    >{{ obtenerMedioPago(v.pagos) }}</span
+                  >
+                </td>
+                <td>{{ obtenerCantidadUnidades(v.detalles) }} unidades</td>
+                <td class="rp-num">{{ formatearMoneda(v.total) }}</td>
+                <td>
+                  <button
+                    class="btn-ver-detalles"
+                    title="Ver detalle"
+                    (click)="verDetallesVenta(v.detalles)"
+                  >
+                    <i class="bi bi-receipt"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cartel "Sin ventas realizadas" -->
+    <ng-template #sinVentas>
+      <div class="rp-card">
+        <div class="rp-empty">
+          <i class="bi bi-bag"></i>
+          <b>No hay ventas registradas</b>
+          <p>No se registraron ventas el día seleccionado.</p>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- ============ PRODUCTOS MAS Y MENOS VENDIDOS ============ -->
+  <div class="rp-panel" *ngIf="esTabActiva('rankingProductos')">
+    <div class="rp-toolbar">
+      <div class="rp-segmented" id="rpPeriodoRanking">
+        <button type="button" class="active" data-dias="7">
+          Últimos 7 días
+        </button>
+        <button type="button" data-dias="30">Últimos 30 días</button>
+        <button type="button" data-dias="mes">Este mes</button>
+      </div>
+    </div>
+
+    <div class="rp-two-cols" style="margin-bottom: 0">
+      <div class="rp-card">
+        <div class="rp-card-header">
+          <h5>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+            Más vendidos
+          </h5>
+          <span class="rp-pill efectivo">Top 5</span>
+        </div>
+        <div class="rp-card-body" id="rpMasVendidos"></div>
+      </div>
+
+      <div class="rp-card">
+        <div class="rp-card-header">
+          <h5>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+              <polyline points="17 18 23 18 23 12"></polyline>
+            </svg>
+            Menos vendidos
+          </h5>
+          <span class="rp-pill bajo">Bottom 5</span>
+        </div>
+        <div class="rp-card-body" id="rpMenosVendidos"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PRODUCTOS CON STOCK BAJO / SIN STOCK ============ -->
+  <div class="rp-panel" *ngIf="esTabActiva('alertaStock')">
+    <div class="rp-kpis" id="rpStockKpis"></div>
+
+    <div class="rp-chips" id="rpStockChips">
+      <button type="button" class="rp-chip active" data-filtro="todos">
+        Todos<b id="chipTodos">0</b>
+      </button>
+      <button type="button" class="rp-chip" data-filtro="bajo">
+        Stock bajo<b id="chipBajo">0</b>
+      </button>
+      <button type="button" class="rp-chip" data-filtro="sin">
+        Sin stock<b id="chipSin">0</b>
+      </button>
+    </div>
+
+    <div class="rp-card">
+      <div class="rp-table-wrap" id="rpStockTabla"></div>
+    </div>
+  </div>
+</div>
