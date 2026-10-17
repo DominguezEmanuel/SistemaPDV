@@ -1,0 +1,102 @@
+<div class="vd-overlay" *ngIf="visible && detalleVenta" (click)="cerrarModal()">
+  <div class="vd-modal" (click)="detenerPropagacion($event)">
+    <!-- HEADER -->
+    <div class="vd-header">
+      <h2><i class="bi bi-receipt"></i>Detalle de la venta</h2>
+      <!--<div class="vd-sub">
+          <span class="vd-chip"
+            >{{ formatearIdRegistro(detalleVenta.idVenta) }}</span
+          >
+          span id="vdFechaHora">-</span>
+          <span id="vdCanal"></span>
+        </div>-->
+
+      <button
+        type="button"
+        class="vd-close-btn"
+        (click)="cerrarModal()"
+        aria-label="Cerrar"
+      >
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+    <!-- CUERPO DEL MODAL -->
+    <div class="vd-body">
+      <div class="vd-section-title">
+        <i class="bi bi-bag"></i>
+        Detalle de la venta
+      </div>
+      <div class="vd-table-wrap">
+        <table class="vd-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Variante</th>
+              <th class="num">Cantidad</th>
+              <th class="num">Precio unitario</th>
+              <th class="num">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="vdLineas">
+            <tr *ngFor="let d of detalleVenta.detalles">
+              <td class="vd-prod">{{ d.nombreProducto }}</td>
+              <td class="text-center">
+                {{ d.nombreVariante === 'Unica' ? '-' : d.nombreVariante }}
+              </td>
+              <td class="num">{{ d.cantidad }}</td>
+              <td class="num">{{ formatearMoneda(d.precioUnitario) }}</td>
+              <td class="num rp-num">{{ formatearMoneda(d.subtotal) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Totales -->
+      <div class="vd-totales">
+        <!-- Subtotal -->
+        <div class="vd-total-row">
+          <span>Subtotal</span
+          ><b>{{ formatearMoneda(detalleVenta.subtotal) }}</b>
+        </div>
+        <!-- Descuento -->
+        <div *ngIf="detalleVenta.descuento > 0" class="vd-total-row">
+          <span>Descuento</span>
+          <b style="color: #c13b3b"
+            >-{{ formatearMoneda(detalleVenta.descuento) }}</b
+          >
+        </div>
+        <!-- Total -->
+        <div class="vd-total-row final">
+          <span>Total de la venta</span>
+          <b>{{ formatearMoneda(detalleVenta.total) }}</b>
+        </div>
+      </div>
+
+      <!-- PAGOS REALIZADOS -->
+      <div class="vd-section-title sep">
+        <i class="bi bi-cash-stack"></i>
+        Informe de pagos
+      </div>
+      <div class="vd-pagos" id="vdPagos">
+        <div *ngFor="let p of detalleVenta.pagos" class="vd-pago-row">
+          <span
+            class="rp-pill"
+            [class.efectivo]="p.medioPago === 'EFECTIVO'"
+            [class.transferencia]="p.medioPago === 'TRANSFERENCIA'"
+            >{{ capitalizar(p.medioPago) }}</span
+          ><b>{{ formatearMoneda(p.importe) }}</b>
+        </div>
+        <div class="vd-pago-total">
+          <span><i class="bi bi-check-circle"></i>Total pagado</span
+          ><b>{{ formatearMoneda(detalleVenta.total) }}</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="vd-footer">
+      <button type="button" class="vd-btn-cerrar" (click)="cerrarModal()">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>

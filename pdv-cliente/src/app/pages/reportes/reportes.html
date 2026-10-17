@@ -164,13 +164,13 @@
                     >{{ obtenerMedioPago(v.pagos) }}</span
                   >
                 </td>
-                <td>{{ obtenerCantidadUnidades(v.detalles) }} unidades</td>
+                <td>{{ obtenerCantidadUnidades(v.detalles) }}</td>
                 <td class="rp-num">{{ formatearMoneda(v.total) }}</td>
                 <td>
                   <button
                     class="btn-ver-detalles"
                     title="Ver detalle"
-                    (click)="verDetallesVenta(v.detalles)"
+                    (click)="verDetallesVenta(v)"
                   >
                     <i class="bi bi-receipt"></i>
                   </button>
@@ -276,3 +276,10 @@
     </div>
   </div>
 </div>
+
+<app-reporte-info
+  [detalleVenta]="detalleVenta"
+  [visible]="detalleVentaVisible"
+  (cerrar)="cerrarModal()"
+>
+</app-reporte-info>

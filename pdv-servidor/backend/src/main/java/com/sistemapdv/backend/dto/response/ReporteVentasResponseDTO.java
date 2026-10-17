@@ -12,7 +12,6 @@ import java.util.List;
 @Builder
 public class ReporteVentasResponseDTO {
 
-    //String hora;
     private BigDecimal montoTotalVendido;
     private long cantidadVentas;
     private BigDecimal promedioVentas;

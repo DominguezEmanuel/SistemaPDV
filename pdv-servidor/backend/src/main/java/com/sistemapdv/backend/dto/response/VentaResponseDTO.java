@@ -24,8 +24,6 @@ public class VentaResponseDTO {
 
     private Integer idCaja;
 
-    //private String canalVenta;
-
     private BigDecimal subtotal;
     private BigDecimal descuento;
     private BigDecimal total;

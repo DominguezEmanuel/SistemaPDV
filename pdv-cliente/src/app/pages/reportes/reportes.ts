@@ -10,10 +10,12 @@ import {
   PagoResponse,
   VentaResponse,
 } from '../../models/Venta';
+// Components
+import { ReporteInfo } from './reporte-info/reporte-info';
 
 @Component({
   selector: 'app-reportes',
-  imports: [CommonModule],
+  imports: [CommonModule, ReporteInfo],
   templateUrl: './reportes.html',
   styleUrl: './reportes.css',
 })
@@ -28,6 +30,9 @@ export class Reportes implements OnInit {
   fechaCompleta = this.obtenerFechaLarga(this.hoy);
   reporteVentas: ReporteVentasResponse | null = null;
   ventas: VentaResponse[] = [];
+  // Variables : modal de detalle de venta
+  detalleVentaVisible: boolean = false;
+  detalleVenta: VentaResponse | null = null;
 
   ngOnInit(): void {
     this.obtenerVentasDia();
@@ -38,6 +43,9 @@ export class Reportes implements OnInit {
     private toastr: ToastrService,
   ) {}
 
+  /**
+   * Sección Reporte de Ventas realizadas
+   */
   obtenerVentasDia(fecha: string = this.fechaStr): void {
     this.fechaStr = fecha;
     this.fechaCompleta = this.obtenerFechaLarga(new Date(`${fecha}T00:00:00`));
@@ -48,7 +56,6 @@ export class Reportes implements OnInit {
       next: (response) => {
         this.reporteVentas = response;
         this.ventas = response.ventas;
-        //console.log('Resumen: ', this.reporteVentas);
       },
       error: (error) => {
         this.toastr.error('Error al obtener las ventas del día', 'Error');
@@ -56,42 +63,14 @@ export class Reportes implements OnInit {
     });
   }
 
-  verDetallesVenta(detalles: DetalleVentaResponse[]): void {
-    let numeroDetalle = 1;
-    detalles.forEach((d) => {
-      console.log(`Detalle N°${numeroDetalle}: `, d);
-      numeroDetalle += 1;
-    });
+  verDetallesVenta(detalleVenta: VentaResponse): void {
+    this.detalleVentaVisible = true;
+    this.detalleVenta = detalleVenta;
   }
 
-  capitalizar(t: string): string {
-    return t.charAt(0).toUpperCase() + t.slice(1);
-  }
-
-  obtenerFechaLarga(d: Date): string {
-    return this.capitalizar(
-      d.toLocaleDateString('es-AR', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }),
-    );
-  }
-
-  // Devuelve la fecha en formato yyyy-MM-dd
-  formatearFecha(d: Date): string {
-    return (
-      d.getFullYear() +
-      '-' +
-      String(d.getMonth() + 1).padStart(2, '0') +
-      '-' +
-      String(d.getDate()).padStart(2, '0')
-    );
-  }
-
-  esTabActiva(tab: string): boolean {
-    return this.tabActiva === tab;
+  cerrarModal(): void {
+    this.detalleVentaVisible = false;
+    this.detalleVenta = null;
   }
 
   seleccionarModoVentas(modo: 'hoy' | 'dia'): void {
@@ -125,26 +104,6 @@ export class Reportes implements OnInit {
     this.obtenerVentasDia(input.value);
   }
 
-  seleccionarTab(
-    tabSeleccionada: 'reporteVentas' | 'rankingProductos' | 'alertaStock',
-  ): void {
-    this.tabActiva = tabSeleccionada;
-  }
-
-  formatearIdRegistro(id: number): string {
-    return `V-${id.toString().padStart(6, '0')}`;
-  }
-
-  formatearMoneda(valor: number | null): string {
-    if (!valor) {
-      return '0';
-    }
-    return valor.toLocaleString('es-AR', {
-      style: 'currency',
-      currency: 'ARS',
-    });
-  }
-
   obtenerCantidadUnidades(detalles: DetalleVentaResponse[]): number {
     let suma = 0;
     detalles.forEach((d) => {
@@ -171,5 +130,58 @@ export class Reportes implements OnInit {
     }
 
     return '-';
+  }
+
+  /**
+   * Utilidades
+   */
+  capitalizar(t: string): string {
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  obtenerFechaLarga(d: Date): string {
+    return this.capitalizar(
+      d.toLocaleDateString('es-AR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
+    );
+  }
+
+  // Devuelve la fecha en formato yyyy-MM-dd
+  formatearFecha(d: Date): string {
+    return (
+      d.getFullYear() +
+      '-' +
+      String(d.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(d.getDate()).padStart(2, '0')
+    );
+  }
+
+  esTabActiva(tab: string): boolean {
+    return this.tabActiva === tab;
+  }
+
+  seleccionarTab(
+    tabSeleccionada: 'reporteVentas' | 'rankingProductos' | 'alertaStock',
+  ): void {
+    this.tabActiva = tabSeleccionada;
+  }
+
+  formatearIdRegistro(id: number): string {
+    return `V-${id.toString().padStart(6, '0')}`;
+  }
+
+  formatearMoneda(valor: number | null): string {
+    if (!valor) {
+      return '0';
+    }
+    return valor.toLocaleString('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+    });
   }
 }
