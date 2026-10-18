@@ -1,7 +1,10 @@
 package com.sistemapdv.backend.controller;
 
+import com.sistemapdv.backend.dto.response.RankingResponseDTO;
 import com.sistemapdv.backend.dto.response.ReporteVentasResponseDTO;
+import com.sistemapdv.backend.dto.response.StockResponseDTO;
 import com.sistemapdv.backend.service.ReporteService;
+import com.sistemapdv.backend.utils.enums.PeriodoReporte;
 import lombok.AllArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -12,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @AllArgsConstructor
 @RestController
@@ -25,5 +29,17 @@ public class ReporteController {
                                                                        LocalDate fecha){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(reporteService.consultarVentasDelDia(fecha));
+    }
+
+    @GetMapping("/ranking-productos")
+    public ResponseEntity<RankingResponseDTO> consultarRankingProductos(@RequestParam PeriodoReporte periodo){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(reporteService.consultarRankingProductos(periodo));
+    }
+
+    @GetMapping("/alertas-stock")
+    public ResponseEntity<List<StockResponseDTO>> consultarAlertasStock(){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(reporteService.consultarAlertasStock());
     }
 }

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 // Models
-import { ReporteVentasResponse } from '../../models/Reporte';
+import { RankingResponse, ReporteVentasResponse } from '../../models/Reporte';
 // Services
 import { ReporteService } from '../../core/services/reporte-service';
 import { ToastrService } from 'ngx-toastr';
@@ -12,6 +12,7 @@ import {
 } from '../../models/Venta';
 // Components
 import { ReporteInfo } from './reporte-info/reporte-info';
+import { StockResponse } from '../../models/Stock';
 
 @Component({
   selector: 'app-reportes',
@@ -33,6 +34,26 @@ export class Reportes implements OnInit {
   // Variables : modal de detalle de venta
   detalleVentaVisible: boolean = false;
   detalleVenta: VentaResponse | null = null;
+  // Sección ranking
+  rankingProductos: RankingResponse | null = null;
+  periodo: 'SIETE_DIAS' | 'DOS_SEMANAS' | 'ULTIMO_MES' = 'SIETE_DIAS';
+  // Los inicializa en null
+  private periodoRankingConsultado:
+    | 'SIETE_DIAS'
+    | 'DOS_SEMANAS'
+    | 'ULTIMO_MES'
+    | null = null;
+  private periodoRankingPendiente:
+    | 'SIETE_DIAS'
+    | 'DOS_SEMANAS'
+    | 'ULTIMO_MES'
+    | null = null;
+  // Sección alertas de stock
+  alertasStock: StockResponse[] | null = null;
+  registrosConStockBajo: number = 0;
+  registrosSinStock: number = 0;
+  filtroStock: 'todos' | 'sin' | 'bajo' = 'todos';
+  alertasCargando = false;
 
   ngOnInit(): void {
     this.obtenerVentasDia();
@@ -133,10 +154,108 @@ export class Reportes implements OnInit {
   }
 
   /**
+   * Sección Ranking de Productos
+   */
+  consultarRanking(): void {
+    const periodoSolicitado = this.periodo;
+    this.periodoRankingPendiente = periodoSolicitado;
+
+    this.reporteService.consultarRankingProductos(this.periodo).subscribe({
+      next: (response) => {
+        console.log('Ranking: ', response);
+        if (this.periodoRankingPendiente === periodoSolicitado) {
+          this.periodoRankingPendiente = null;
+        }
+        if (this.periodo === periodoSolicitado) {
+          this.rankingProductos = response;
+          this.periodoRankingConsultado = periodoSolicitado;
+        }
+      },
+      error: (error) => {
+        if (this.periodoRankingPendiente === periodoSolicitado) {
+          this.periodoRankingPendiente = null;
+        }
+        if (this.periodo === periodoSolicitado) {
+          this.toastr.error(
+            'Error al obtener el ranking de productos',
+            'Error',
+          );
+        }
+      },
+    });
+  }
+
+  seleccionarPeriodo(
+    periodo: 'SIETE_DIAS' | 'DOS_SEMANAS' | 'ULTIMO_MES',
+  ): void {
+    this.periodo = periodo;
+    if (
+      (this.periodoRankingConsultado !== periodo ||
+        this.rankingProductos === null) &&
+      this.periodoRankingPendiente !== periodo
+    ) {
+      this.rankingProductos = null;
+      this.consultarRanking();
+    }
+  }
+
+  /**
+   * Sección Alertas de Stock
+   */
+  consultarAlertasStock(): void {
+    if (this.alertasStock !== null || this.alertasCargando) {
+      return;
+    }
+
+    this.alertasCargando = true;
+    this.reporteService.consultarAlertasStock().subscribe({
+      next: (response) => {
+        console.log('Alertas: ', response);
+        this.alertasStock = response;
+        this.registrosConStockBajo = response.filter(
+          (a) => a.estado === 'STOCK_BAJO',
+        ).length;
+        this.registrosSinStock = response.filter(
+          (a) => a.estado === 'SIN_STOCK',
+        ).length;
+        this.alertasCargando = false;
+      },
+      error: (error) => {
+        this.alertasCargando = false;
+        this.toastr.error('Error al obtener los registros de stock', 'Error');
+      },
+    });
+  }
+
+  cambiarFiltro(filtro: 'todos' | 'sin' | 'bajo'): void {
+    this.filtroStock = filtro;
+  }
+
+  get alertasFiltradas(): StockResponse[] {
+    const alertas = this.alertasStock ?? [];
+    if (this.filtroStock === 'bajo') {
+      return alertas.filter((a) => a.estado === 'STOCK_BAJO');
+    }
+
+    if (this.filtroStock === 'sin') {
+      return alertas.filter((a) => a.estado === 'SIN_STOCK');
+    }
+
+    return alertas;
+  }
+
+  get cantidadAlertas(): number {
+    return this.alertasStock?.length ?? 0;
+  }
+
+  /**
    * Utilidades
    */
   capitalizar(t: string): string {
-    return t.charAt(0).toUpperCase() + t.slice(1);
+    if (!t) {
+      return '';
+    }
+    return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
   }
 
   obtenerFechaLarga(d: Date): string {
@@ -161,14 +280,22 @@ export class Reportes implements OnInit {
     );
   }
 
-  esTabActiva(tab: string): boolean {
-    return this.tabActiva === tab;
-  }
-
   seleccionarTab(
     tabSeleccionada: 'reporteVentas' | 'rankingProductos' | 'alertaStock',
   ): void {
     this.tabActiva = tabSeleccionada;
+
+    if (
+      tabSeleccionada === 'rankingProductos' &&
+      this.periodoRankingConsultado !== this.periodo &&
+      this.periodoRankingPendiente !== this.periodo
+    ) {
+      this.consultarRanking();
+    }
+
+    if (tabSeleccionada === 'alertaStock') {
+      this.consultarAlertasStock();
+    }
   }
 
   formatearIdRegistro(id: number): string {

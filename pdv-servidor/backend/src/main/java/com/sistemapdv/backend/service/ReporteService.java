@@ -1,14 +1,19 @@
 package com.sistemapdv.backend.service;
 
-import com.sistemapdv.backend.dto.response.ReporteVentasResponseDTO;
-import com.sistemapdv.backend.dto.response.VentaResponseDTO;
+import com.sistemapdv.backend.dto.response.*;
 import com.sistemapdv.backend.entity.DetalleVenta;
+import com.sistemapdv.backend.entity.Stock;
 import com.sistemapdv.backend.entity.Venta;
+import com.sistemapdv.backend.mapper.StockMapper;
 import com.sistemapdv.backend.mapper.VentaMapper;
+import com.sistemapdv.backend.repository.StockRepository;
 import com.sistemapdv.backend.repository.VentaRepository;
+import com.sistemapdv.backend.utils.enums.PeriodoReporte;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +29,9 @@ import java.util.List;
 public class ReporteService {
 
     private final VentaRepository ventaRepository;
+    private final StockRepository stockRepository;
     private final VentaMapper ventaMapper;
+    private final StockMapper stockMapper;
 
     private static final Logger logger = LoggerFactory.getLogger(ReporteService.class);
 
@@ -41,8 +48,7 @@ public class ReporteService {
                 .toOffsetDateTime();
 
         List<Venta> ventas =
-                ventaRepository
-                        .findByFechaHoraGreaterThanEqualAndFechaHoraLessThan(desde, hasta);
+                ventaRepository.findByFechaHoraGreaterThanEqualAndFechaHoraLessThan(desde, hasta);
 
         BigDecimal montoTotal = calcularMontoTotal(ventas);
         long cantidadVentas = ventas.size();
@@ -84,5 +90,58 @@ public class ReporteService {
                 .flatMap(v -> v.getDetalles().stream())
                 .mapToLong(DetalleVenta::getCantidad)
                 .sum();
+    }
+
+    @Transactional(readOnly = true)
+    public RankingResponseDTO consultarRankingProductos(PeriodoReporte periodo){
+        if(periodo == null){
+            throw new IllegalArgumentException("El período de consulta es obligatorio");
+        }
+
+        ZoneId zona = ZoneId.of("America/Argentina/Jujuy");
+        LocalDate hasta = LocalDate.now(zona);
+        LocalDate desde = obtenerFechaDesde(periodo, hasta);
+
+        OffsetDateTime fechaDesde = desde.atStartOfDay(zona).toOffsetDateTime();
+        OffsetDateTime fechaHasta = hasta.plusDays(1).atStartOfDay(zona).toOffsetDateTime();
+
+        Pageable limite = PageRequest.of(0, 10);
+
+        List<RkgProductoDTO> masVendidos =
+                ventaRepository.buscarMasVendidos(fechaDesde, fechaHasta, limite);
+
+        List<RkgProductoDTO> menosVendidos =
+                ventaRepository.buscarMenosVendidos(fechaDesde, fechaHasta, limite);
+
+        return new RankingResponseDTO(
+                masVendidos,
+                menosVendidos
+        );
+    }
+
+    private LocalDate obtenerFechaDesde(PeriodoReporte periodo, LocalDate hasta){
+        switch (periodo){
+            case SIETE_DIAS -> {
+                return hasta.minusDays(6);
+            }
+
+            case DOS_SEMANAS -> {
+                return hasta.minusDays(13);
+            }
+
+            case ULTIMO_MES -> {
+                return hasta.minusMonths(1);
+            }
+
+            default -> throw new IllegalArgumentException("Período de consulta inválido");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<StockResponseDTO> consultarAlertasStock(){
+        List<Stock> alertas = stockRepository.findAllSinStockOrStockBajo();
+        return alertas.stream()
+                .map(stockMapper::toResponseDTO)
+                .toList();
     }
 }

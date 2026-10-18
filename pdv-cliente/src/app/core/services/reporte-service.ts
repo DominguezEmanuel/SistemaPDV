@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environment/environment';
 import { Observable } from 'rxjs';
-import { ReporteVentasResponse } from '../../models/Reporte';
+import { RankingResponse, ReporteVentasResponse } from '../../models/Reporte';
+import { StockResponse } from '../../models/Stock';
 @Injectable({
   providedIn: 'root',
 })
@@ -19,5 +20,17 @@ export class ReporteService {
     return this.http.get<ReporteVentasResponse>(`${this.hostBase}ventas-dia`, {
       params,
     });
+  }
+
+  consultarRankingProductos(periodo: string): Observable<RankingResponse> {
+    const params = new HttpParams().set('periodo', periodo);
+
+    return this.http.get<RankingResponse>(`${this.hostBase}ranking-productos`, {
+      params,
+    });
+  }
+
+  consultarAlertasStock(): Observable<StockResponse[]> {
+    return this.http.get<StockResponse[]>(`${this.hostBase}alertas-stock`);
   }
 }

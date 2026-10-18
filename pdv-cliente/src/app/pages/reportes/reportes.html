@@ -11,7 +11,7 @@
     <button
       type="button"
       class="rp-tab"
-      [class.active]="esTabActiva('reporteVentas')"
+      [class.active]="tabActiva === 'reporteVentas'"
       (click)="seleccionarTab('reporteVentas')"
     >
       <i class="bi bi-bar-chart-line-fill"></i>
@@ -21,7 +21,7 @@
     <button
       type="button"
       class="rp-tab"
-      [class.active]="esTabActiva('rankingProductos')"
+      [class.active]="tabActiva === 'rankingProductos'"
       (click)="seleccionarTab('rankingProductos')"
     >
       <i class="bi bi-graph-up-arrow"></i>
@@ -31,7 +31,7 @@
     <button
       type="button"
       class="rp-tab"
-      [class.active]="esTabActiva('alertaStock')"
+      [class.active]="tabActiva === 'alertaStock'"
       (click)="seleccionarTab('alertaStock')"
     >
       <i class="bi bi-exclamation-triangle"></i>
@@ -41,7 +41,7 @@
   </div>
 
   <!-- ============ REPORTE DE VENTAS ============ -->
-  <div class="rp-panel" *ngIf="esTabActiva('reporteVentas')">
+  <div class="rp-panel" *ngIf="tabActiva === 'reporteVentas'">
     <!-- Elección de fechas -->
     <div class="rp-toolbar">
       <div class="rp-segmented">
@@ -195,84 +195,187 @@
   </div>
 
   <!-- ============ PRODUCTOS MAS Y MENOS VENDIDOS ============ -->
-  <div class="rp-panel" *ngIf="esTabActiva('rankingProductos')">
+  <div class="rp-panel" *ngIf="tabActiva === 'rankingProductos'">
+    <!-- Botones para seleccionar el periodo -->
     <div class="rp-toolbar">
-      <div class="rp-segmented" id="rpPeriodoRanking">
-        <button type="button" class="active" data-dias="7">
+      <div class="rp-segmented">
+        <button
+          type="button"
+          [class.active]="periodo === 'SIETE_DIAS'"
+          (click)="seleccionarPeriodo('SIETE_DIAS')"
+        >
           Últimos 7 días
         </button>
-        <button type="button" data-dias="30">Últimos 30 días</button>
-        <button type="button" data-dias="mes">Este mes</button>
+        <button
+          type="button"
+          [class.active]="periodo === 'DOS_SEMANAS'"
+          (click)="seleccionarPeriodo('DOS_SEMANAS')"
+        >
+          Últimas 2 semanas
+        </button>
+        <button
+          type="button"
+          [class.active]="periodo === 'ULTIMO_MES'"
+          (click)="seleccionarPeriodo('ULTIMO_MES')"
+        >
+          Último mes
+        </button>
       </div>
     </div>
-
+    <!-- Listado de productos más/menos vendidos -->
     <div class="rp-two-cols" style="margin-bottom: 0">
+      <!-- Productos más vendidos -->
       <div class="rp-card">
         <div class="rp-card-header">
           <h5>
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-              <polyline points="17 6 23 6 23 12"></polyline>
-            </svg>
+            <i class="bi bi-graph-up-arrow"></i>
             Más vendidos
           </h5>
-          <span class="rp-pill efectivo">Top 5</span>
+          <span class="rp-pill efectivo">Primeros 10</span>
         </div>
-        <div class="rp-card-body" id="rpMasVendidos"></div>
+        <div class="rp-card-body">
+          <div
+            *ngFor="let r of rankingProductos?.masVendidos ?? []; let i = index"
+            class="rk-item"
+          >
+            <div class="rk-pos">{{ i + 1 }}</div>
+            <div class="rk-info">
+              <b>{{ r.nombreProducto }}</b>
+              <span>{{ r.nombreVariante }}</span>
+            </div>
+            <div class="rk-num">
+              <b>{{ r.unidadesVendidas }} uds</b>
+              <span>{{ formatearMoneda(r.montoAcumulado) }}</span>
+            </div>
+          </div>
+        </div>
       </div>
-
+      <!-- Productos menos vendidos -->
       <div class="rp-card">
         <div class="rp-card-header">
           <h5>
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
-              <polyline points="17 18 23 18 23 12"></polyline>
-            </svg>
+            <i class="bi bi-graph-down-arrow"></i>
             Menos vendidos
           </h5>
-          <span class="rp-pill bajo">Bottom 5</span>
+          <span class="rp-pill bajo">Últimos 10</span>
         </div>
-        <div class="rp-card-body" id="rpMenosVendidos"></div>
+        <div class="rp-card-body">
+          <div
+            *ngFor="let r of rankingProductos?.menosVendidos ?? []; let i = index"
+            class="rk-item menos"
+          >
+            <div class="rk-pos">{{ i + 1 }}</div>
+            <div class="rk-info">
+              <b>{{ r.nombreProducto }}</b>
+              <span>{{ r.nombreVariante }}</span>
+            </div>
+            <div class="rk-num">
+              <b>{{ r.unidadesVendidas }} uds</b>
+              <span>{{ formatearMoneda(r.montoAcumulado) }}</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ============ PRODUCTOS CON STOCK BAJO / SIN STOCK ============ -->
-  <div class="rp-panel" *ngIf="esTabActiva('alertaStock')">
-    <div class="rp-kpis" id="rpStockKpis"></div>
+  <div class="rp-panel" *ngIf="tabActiva === 'alertaStock'">
+    <div class="rp-kpis">
+      <!-- Registros con stock bajo -->
+      <div class="rp-kpi">
+        <div class="rp-kpi-icon ambar">
+          <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <div>
+          <div class="rp-kpi-num">{{ registrosConStockBajo }}</div>
+          <div class="rp-kpi-label">Registros con stock bajo</div>
+        </div>
+      </div>
+      <!-- Registros sin stock -->
+      <div class="rp-kpi">
+        <div class="rp-kpi-icon rojo">
+          <i class="bi bi-ban"></i>
+        </div>
+        <div>
+          <div class="rp-kpi-num">{{ registrosSinStock }}</div>
+          <div class="rp-kpi-label">Registros sin stock</div>
+        </div>
+      </div>
+    </div>
 
-    <div class="rp-chips" id="rpStockChips">
-      <button type="button" class="rp-chip active" data-filtro="todos">
-        Todos<b id="chipTodos">0</b>
+    <div class="rp-chips">
+      <button
+        type="button"
+        class="rp-chip"
+        [class.active]="filtroStock === 'todos'"
+        (click)="cambiarFiltro('todos')"
+      >
+        Todos<b>{{ cantidadAlertas }}</b>
       </button>
-      <button type="button" class="rp-chip" data-filtro="bajo">
-        Stock bajo<b id="chipBajo">0</b>
+      <button
+        type="button"
+        class="rp-chip"
+        [class.active]="filtroStock === 'bajo'"
+        (click)="cambiarFiltro('bajo')"
+      >
+        Stock bajo<b>{{ registrosConStockBajo }}</b>
       </button>
-      <button type="button" class="rp-chip" data-filtro="sin">
-        Sin stock<b id="chipSin">0</b>
+      <button
+        type="button"
+        class="rp-chip"
+        [class.active]="filtroStock === 'sin'"
+        (click)="cambiarFiltro('sin')"
+      >
+        Sin stock<b>{{ registrosSinStock }}</b>
       </button>
     </div>
 
     <div class="rp-card">
-      <div class="rp-table-wrap" id="rpStockTabla"></div>
+      <div class="rp-table-wrap">
+        <table class="rp-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Variante</th>
+              <th>Canal</th>
+              <th>Disponible</th>
+              <th>Mínimo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of alertasFiltradas">
+              <td class="rp-num">{{ a.nombreProducto }}</td>
+              <td>
+                {{ a.nombreVariante === 'Unica' ? '-' : a.nombreVariante }}
+              </td>
+              <td>
+                <span
+                  class="rp-pill"
+                  [class.tienda]="a.nombreCanalVenta === 'Local Fisico'"
+                  [class.tiktok]="a.nombreCanalVenta === 'Lives Tik Tok'"
+                  >{{ a.nombreCanalVenta }}</span
+                >
+              </td>
+              <td class="rp-num">{{ a.cantidadDisponible }} u.</td>
+              <td class="rp-mono">{{ a.stockMinimo }} u.</td>
+              <td>
+                <span
+                  class="rp-pill"
+                  [class.bajo]="a.estado === 'STOCK_BAJO'"
+                  [class.sin]="a.estado === 'SIN_STOCK'"
+                  ><span class="dot"></span>{{ a.estado === 'SIN_STOCK' ? 'Sin
+                  stock' : 'Stock bajo' }}</span
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="rp-empty" *ngIf="alertasFiltradas.length === 0">
+          <b>No hay registros para este filtro</b>
+        </div>
+      </div>
     </div>
   </div>
 </div>

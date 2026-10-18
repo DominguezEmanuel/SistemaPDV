@@ -30,21 +30,31 @@ public interface StockRepository extends JpaRepository<Stock, Integer>,
     );
 
     @Query("""
-    SELECT s
-    FROM Stock s
-    JOIN FETCH s.varianteProducto v
-    JOIN FETCH s.canalVenta c
-    WHERE v.producto.idProducto = :idProducto
+        SELECT s
+        FROM Stock s
+        JOIN FETCH s.varianteProducto v
+        JOIN FETCH s.canalVenta c
+        WHERE v.producto.idProducto = :idProducto
     """)
     List<Stock> findByProductoId(Integer idProducto);
 
     Page<Stock> findAllByOrderByCantidadDisponibleAsc(Pageable pageable);
 
     @Query("""
-    SELECT COALESCE(SUM(s.cantidadDisponible), 0)
-    FROM Stock s
-    WHERE s.varianteProducto.producto.idProducto = :idProducto
-      AND s.canalVenta.idCanalVenta = :idCanal
+        SELECT s
+        FROM Stock s
+        WHERE s.estado IN (
+            com.sistemapdv.backend.utils.enums.EstadoStock.SIN_STOCK,
+            com.sistemapdv.backend.utils.enums.EstadoStock.STOCK_BAJO
+        )
+    """)
+    List<Stock> findAllSinStockOrStockBajo();
+
+    @Query("""
+        SELECT COALESCE(SUM(s.cantidadDisponible), 0)
+        FROM Stock s
+        WHERE s.varianteProducto.producto.idProducto = :idProducto
+          AND s.canalVenta.idCanalVenta = :idCanal
     """)
     Integer findStockTotalByProductoIdAndCanalVentaId(
             Integer idProducto,
