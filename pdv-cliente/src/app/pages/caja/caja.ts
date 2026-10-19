@@ -36,11 +36,12 @@ export class Caja implements OnInit {
 
   obtenerCajaAbierta(): void {
     this.cajaService.obtenerCajaAbierta().subscribe({
-      next: (caja) => {
-        this.cajaActual = caja;
+      next: (response) => {
+        console.log('Sesión de caja: ', response);
+        this.cajaActual = response;
       },
       error: () => {
-        this.cajaActual = null;
+        this.toastr.error('Error al consultar la caja', 'Error');
       },
     });
   }
@@ -65,24 +66,19 @@ export class Caja implements OnInit {
   }
 
   onCajaAbierta(event: { caja: CajaResponse; accion: string }): void {
-    if (event.accion === 'abierta') {
-      this.toastr.success('Caja abierta correctamente', 'Éxito');
-    }
+    this.toastr.success(event.accion, 'Éxito');
     this.obtenerCajaAbierta();
     this.obtenerHistorialCajas();
   }
 
   onCajaCerrada(event: { caja: CajaResponse; accion: string }): void {
-    if (event.accion === 'cerrada') {
-      this.toastr.success('Caja cerrada correctamente', 'Éxito');
-    }
+    this.toastr.success(event.accion, 'Éxito');
     this.cajaActual = null;
+    this.obtenerHistorialCajas();
   }
 
   cerrarCaja(): void {
     this.modalCierreCaja = true;
-    console.log(this.modalCierreCaja);
-    console.log(this.cajaActual);
   }
 
   cerrarModal(): void {

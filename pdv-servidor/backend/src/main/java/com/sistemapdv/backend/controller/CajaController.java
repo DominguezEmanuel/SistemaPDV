@@ -5,21 +5,19 @@ import com.sistemapdv.backend.dto.request.CierreCajaRequestDTO;
 import com.sistemapdv.backend.dto.response.CajaResponseDTO;
 import com.sistemapdv.backend.service.CajaService;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@AllArgsConstructor
 @RestController
 @RequestMapping("/api/cajas")
 public class CajaController {
 
     private final CajaService cajaService;
-
-    public CajaController(CajaService cajaService) {
-        this.cajaService = cajaService;
-    }
 
     @PostMapping("/abrir")
     public ResponseEntity<CajaResponseDTO> abrirCaja(@Valid @RequestBody AperturaCajaRequestDTO request){
@@ -35,8 +33,7 @@ public class CajaController {
 
     @GetMapping("/abierta")
     public ResponseEntity<CajaResponseDTO> consultarCajaAbierta(){
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(cajaService.findCashOpen());
+        return ResponseEntity.of(cajaService.findCashOpen());
     }
 
     @GetMapping("/{idCaja}")

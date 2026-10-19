@@ -26,7 +26,11 @@
         <i class="bi bi-bag"></i>
         Detalle de la venta
       </div>
-      <div class="vd-table-wrap">
+      <div
+        class="vd-table-wrap"
+        [class.vd-table-wrap-scrollable]="detalleVenta.detalles.length > 5"
+      >
+        <!-- Tabla detalles de venta -->
         <table class="vd-table">
           <thead>
             <tr>
@@ -37,7 +41,7 @@
               <th class="num">Subtotal</th>
             </tr>
           </thead>
-          <tbody id="vdLineas">
+          <tbody>
             <tr *ngFor="let d of detalleVenta.detalles">
               <td class="vd-prod">{{ d.nombreProducto }}</td>
               <td class="text-center">

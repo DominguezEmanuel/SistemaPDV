@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../environment/environment';
-import { Observable } from 'rxjs';
+import { Observable, of, throwError, catchError } from 'rxjs';
 import {
   CajaResponse,
   AperturaCajaRequest,
@@ -26,8 +26,16 @@ export class CajaService {
     return this.http.put<CajaResponse>(`${this.hostBase}cerrar`, request);
   }
 
-  obtenerCajaAbierta(): Observable<CajaResponse> {
-    return this.http.get<CajaResponse>(`${this.hostBase}abierta`);
+  obtenerCajaAbierta(): Observable<CajaResponse | null> {
+    return this.http.get<CajaResponse>(`${this.hostBase}abierta`).pipe(
+      catchError((error: HttpErrorResponse) => {
+        if (error.status === 404) {
+          return of(null);
+        }
+
+        return throwError(() => error);
+      }),
+    );
   }
 
   obtenerHistorial(): Observable<CajaResponse[]> {

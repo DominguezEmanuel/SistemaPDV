@@ -93,12 +93,6 @@ public class CajaService {
 
     private BigDecimal calcularSaldoEsperado(Caja caja){
 
-        /*BigDecimal efectivo = pagoRepository
-                .sumarPagosPorCajaYMedio(
-                        caja.getIdCaja(),
-                        MedioPago.EFECTIVO
-                );*/
-
         BigDecimal entradas = movimientoCajaRepository
                 .sumarMovimientos(
                         caja.getIdCaja(),
@@ -145,24 +139,26 @@ public class CajaService {
     }
 
     @Transactional(readOnly = true)
-    public boolean existsOpenCash(){
-        return cajaRepository.existsByEstado(EstadoCaja.ABIERTA);
-    }
+    public Optional<CajaResponseDTO> findCashOpen(){
+        return cajaRepository.findByEstado(EstadoCaja.ABIERTA)
+                .map(caja -> {
+                    CajaResponseDTO response =
+                            cajaMapper.toResponseDTO(caja);
 
-    @Transactional(readOnly = true)
-    public CajaResponseDTO findCashOpen(){
-        Caja caja = cajaRepository.findByEstado(EstadoCaja.ABIERTA)
-                .orElseThrow(() -> new BusinessException("No se ha encontrado una caja abierta"));
+                    response.setVentasEfectivo(
+                            calcularVentasEfectivo(caja)
+                    );
 
-        CajaResponseDTO response = cajaMapper.toResponseDTO(caja);
+                    response.setVentasTransferencia(
+                            calcularVentasTransferencia(caja)
+                    );
 
-        response.setVentasEfectivo(calcularVentasEfectivo(caja));
+                    response.setSaldoEsperado(
+                            calcularSaldoEsperado(caja)
+                    );
 
-        response.setVentasTransferencia(calcularVentasTransferencia(caja));
-
-        response.setSaldoEsperado(calcularSaldoEsperado(caja));
-
-        return response;
+                    return response;
+                });
     }
 
     @Transactional(readOnly = true)

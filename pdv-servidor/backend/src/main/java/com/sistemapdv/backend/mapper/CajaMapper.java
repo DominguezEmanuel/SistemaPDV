@@ -5,13 +5,11 @@ import com.sistemapdv.backend.entity.Caja;
 import com.sistemapdv.backend.utils.FormatterDates;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-
 @Component
 public class CajaMapper {
 
     public CajaResponseDTO toResponseDTO(Caja caja){
-        CajaResponseDTO dto = CajaResponseDTO.builder()
+        return CajaResponseDTO.builder()
                 .idCaja(caja.getIdCaja())
                 .idUsuario(caja.getUsuario().getIdUsuario())
                 .nombreUsuario(caja.getUsuario().getNombre() + " " + caja.getUsuario().getApellido())
@@ -22,6 +20,5 @@ public class CajaMapper {
                 .saldoEsperado(caja.getSaldoEsperado())
                 .estado(caja.getEstado())
                 .build();
-        return dto;
     }
 }

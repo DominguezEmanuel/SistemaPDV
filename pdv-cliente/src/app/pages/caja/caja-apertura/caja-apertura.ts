@@ -59,7 +59,10 @@ export class CajaApertura {
 
     this.cajaService.abrirCaja(request).subscribe({
       next: (response) => {
-        this.cajaAbierta.emit({ caja: response, accion: 'abierta' });
+        this.cajaAbierta.emit({
+          caja: response,
+          accion: 'Caja abierta correctamente',
+        });
         this.cerrarModal();
       },
       error: (error) => {

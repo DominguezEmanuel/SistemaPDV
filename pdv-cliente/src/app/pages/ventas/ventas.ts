@@ -30,7 +30,7 @@ import { CalculoPreciosRequest } from '../../models/Venta';
 import { CajaResponse } from '../../models/Caja';
 //Others
 import { VentaInfo } from './venta-info/venta-info';
-import { interval, Subscription, debounceTime } from 'rxjs';
+import { Subscription, debounceTime } from 'rxjs';
 
 interface ItemCarrito extends VarianteVentaResponse {
   cantidad: number;
@@ -49,16 +49,13 @@ interface ItemCarrito extends VarianteVentaResponse {
   styleUrl: './ventas.css',
 })
 export class Ventas implements OnInit, OnDestroy, AfterViewInit {
-  // Estructuras utilizadas del componente
+  // Estructuras/variables utilizadas del componente
   canales: CanalResponse[] = [];
   idCanalVenta: number | null = null;
   busquedaControl = new FormControl('');
-  //fechaHora!: string;
-  //nombreUsuario!: string;
   carrito: ItemCarrito[] = [];
   sugerencias: VarianteVentaResponse[] = [];
-  //venta: VentaRequest | null = null;
-  //busquedaVacia: boolean = false;
+  ventaValidada: boolean = false;
   // Resumen de venta
   contador: number = 0;
   subtotalVenta: number = 0;
@@ -67,8 +64,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   // Variables para mostrar el modal de detalle de venta
   nuevaVenta: VentaResponse | null = null;
   mostrarDetalleVenta: boolean = false;
-  // Variable para almacenar la solicitud de cálculo de precios
-  //solicitudCalculo: CalculoPreciosRequest | null = null;
 
   @ViewChild('busquedaInput')
   private busquedaInput!: ElementRef<HTMLInputElement>;
@@ -131,8 +126,9 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         this.cajaVerificada = true;
       },
       error: (error) => {
-        this.cajaAbierta = null;
-        this.cajaVerificada = true;
+        //this.cajaAbierta = null;
+        //this.cajaVerificada = true;
+        this.toastr.error('Error al consultar la caja', 'Error');
       },
     });
   }
@@ -184,7 +180,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     }
 
     if (this.idCanalVenta === null) {
-      this.toastr.error(
+      this.toastr.warning(
         'Seleccioná un canal de venta y buscá un producto',
         'Error',
       );
@@ -200,7 +196,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         next: (response) => {
           if (response.length === 0) {
             this.toastr.info(
-              'No se encontraron productos que coincidan con la búsqueda.',
+              'No se encontraron productos que coincidan con la búsqueda',
               'Sin resultados',
             );
           } else if (response.length === 1) {
@@ -218,6 +214,11 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   registrarVenta(): void {
     this.validarVenta();
 
+    // Si la venta no es válida, termina la ejecución
+    if (!this.ventaValidada) {
+      return;
+    }
+
     const request = this.crearVenta();
 
     if (request === null) {
@@ -230,29 +231,31 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         // Envía la venta registrada a 'VentaInfo' para mostrar el detalle de la venta
         this.nuevaVenta = response;
         this.mostrarDetalleVenta = true;
+        this.ventaValidada = false;
       },
       error: (error) => {
         this.toastr.error(error.error.mensaje, 'Error');
+        this.ventaValidada = false;
       },
     });
   }
 
   validarVenta(): void {
     if (this.carrito.length === 0) {
-      this.toastr.error('Agregá al menos un producto a la venta', 'Error');
+      this.toastr.warning('Agregá al menos un producto a la venta', 'Atención');
       return;
     }
 
     if (this.medioPago === '') {
-      this.toastr.error('Seleccioná un medio de pago', 'Error');
+      this.toastr.warning('Seleccioná un medio de pago', 'Atención');
       return;
     }
 
     // Si el total de la venta es mayor al monto recibido
     if (this.totalVenta > this.montoRecibido) {
-      this.toastr.error(
+      this.toastr.warning(
         'El monto recibido es menor al total de la venta',
-        'Error',
+        'Atención',
       );
       return;
     }
@@ -260,23 +263,26 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     if (this.medioPago === 'EFECTIVO') {
       // Si no se proporciona monto en efectivo
       if (this.montoEfectivo == null) {
-        this.toastr.error('El monto en efectivo es inválido', 'Error');
+        this.toastr.warning('El monto en efectivo es inválido', 'Atención');
         return;
       }
     }
 
     if (this.medioPago === 'AMBOS') {
       const sumaPagos =
-        ((this.montoEfectivo ?? 0) - this.vuelto) +
+        (this.montoEfectivo ?? 0) -
+        this.vuelto +
         (this.montoTransferencia ?? 0);
       if (sumaPagos !== this.totalVenta) {
-        this.toastr.error(
+        this.toastr.warning(
           'La suma de efectivo + transferencia debe ser igual al total',
-          'Error',
+          'Atención',
         );
         return;
       }
     }
+
+    this.ventaValidada = true;
   }
 
   crearVenta(): VentaRequest | null {
@@ -331,9 +337,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     }
 
     if (this.medioPago === 'AMBOS') {
-      console.log('Vuelto: $', this.vuelto);
-      console.log('Efectivo: $', this.montoEfectivo);
-      console.log('Transferencia: $', this.montoTransferencia);
       pagos.push(
         {
           medioPago: 'EFECTIVO',
@@ -368,7 +371,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.subtotalVenta = 0;
     this.totalVenta = 0;
     this.descuento = null;
-    //this.venta = null;
     this.medioPago = '';
     this.descuentoMayorATotal = false;
     this.descuentoMenorACero = false;
@@ -437,7 +439,10 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         itemExistente.cantidad++;
         this.contador++;
       } else {
-        this.toastr.info('Alcanzaste el limite de stock', 'Limite alcanzado');
+        this.toastr.warning(
+          'Alcanzaste el limite de stock',
+          'Limite alcanzado',
+        );
         return;
       }
     } else {

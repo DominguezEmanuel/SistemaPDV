@@ -60,7 +60,10 @@ export class CajaCierre {
 
     this.cajaService.cerrarCaja(request).subscribe({
       next: (response) => {
-        this.cajaCerrada.emit({ caja: response, accion: 'cerrada' });
+        this.cajaCerrada.emit({
+          caja: response,
+          accion: 'Caja cerrada correctamente',
+        });
         this.cerrarModal();
       },
       error: (error) => {

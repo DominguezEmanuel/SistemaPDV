@@ -127,6 +127,18 @@
   border: 1.5px solid #e4edf3;
   border-radius: 14px;
 }
+.vd-table-wrap-scrollable {
+  max-height: 245px;
+  overflow-y: auto;
+}
+.vd-table-wrap-scrollable .vd-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.vd-table-wrap-scrollable .vd-table tbody td {
+  white-space: nowrap;
+}
 .vd-table {
   width: 100%;
   border-collapse: separate;
