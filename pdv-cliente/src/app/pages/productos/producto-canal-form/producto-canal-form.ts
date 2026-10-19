@@ -27,7 +27,6 @@ import { ProductoResponse } from '../../../models/Producto';
 import { CanalService } from '../../../core/services/canal-service';
 import { ProductoCanalService } from '../../../core/services/producto-canal-service';
 import { ToastrService } from 'ngx-toastr';
-import { AlertService } from '../../../core/services/alert-service';
 // Others
 import { finalize } from 'rxjs/operators';
 @Component({
@@ -49,7 +48,6 @@ export class ProductoCanalForm implements OnInit, OnChanges {
 
   // Variables del formulario
   formConfiguracion!: FormGroup;
-  configuracionForm: ProductoCanalRequest | null = null;
   modo: 'crear' | 'editar' = 'crear';
   guardando = false;
   canales: CanalResponse[] = [];
@@ -77,7 +75,6 @@ export class ProductoCanalForm implements OnInit, OnChanges {
     private canalService: CanalService,
     private configuracionService: ProductoCanalService,
     private toastr: ToastrService,
-    private alertService: AlertService,
   ) {
     this.formConfiguracion = this.fb.group(this.getControlesFormulario());
   }
@@ -131,22 +128,23 @@ export class ProductoCanalForm implements OnInit, OnChanges {
 
     this.guardando = true;
 
-    this.asignarValores();
+    const request = this.asignarValores();
 
-    if (this.modo === 'crear') {
-      this.guardarConfiguracion();
-    } else {
-      this.editarConfiguracion();
-    }
-  }
-
-  guardarConfiguracion(): void {
-    if (!this.configuracionForm) {
+    if (!request) {
+      this.toastr.error('Error al crear la configuración', 'Error');
       return;
     }
 
+    if (this.modo === 'crear') {
+      this.guardarConfiguracion(request);
+    } else {
+      this.editarConfiguracion(request);
+    }
+  }
+
+  guardarConfiguracion(request: ProductoCanalRequest): void {
     this.configuracionService
-      .crearConfiguracionProductoCanal(this.configuracionForm)
+      .crearConfiguracionProductoCanal(request)
       .pipe(finalize(() => (this.guardando = false)))
       .subscribe({
         next: (response) => {
@@ -162,15 +160,15 @@ export class ProductoCanalForm implements OnInit, OnChanges {
       });
   }
 
-  editarConfiguracion(): void {
-    if (!this.configuracion || !this.configuracionForm) {
+  editarConfiguracion(request: ProductoCanalRequest): void {
+    if (!this.configuracion || !request) {
       return;
     }
 
     this.configuracionService
       .editarLimiteMayoristaConfiguracion(
         this.configuracion.idProductoCanal,
-        this.configuracionForm.limiteMayorista,
+        request.limiteMayorista,
       )
       .pipe(finalize(() => (this.guardando = false)))
       .subscribe({
@@ -187,18 +185,20 @@ export class ProductoCanalForm implements OnInit, OnChanges {
       });
   }
 
-  private asignarValores(): void {
+  private asignarValores(): ProductoCanalRequest | null {
     if (!this.producto) {
-      return;
+      return null;
     }
 
     const valores = this.formConfiguracion.getRawValue();
 
-    this.configuracionForm = {
+    const request: ProductoCanalRequest = {
       idProducto: this.producto.idProducto,
       idCanalVenta: valores.canal,
       limiteMayorista: valores.limiteMayorista,
     };
+
+    return request;
   }
 
   private resetearFormulario(): void {
@@ -207,12 +207,11 @@ export class ProductoCanalForm implements OnInit, OnChanges {
       limiteMayorista: null,
     });
 
+    this.formConfiguracion.get('canal')?.enable();
+
     this.formConfiguracion.markAsPristine();
     this.formConfiguracion.markAsUntouched();
 
-    this.formConfiguracion.get('canal')?.enable();
-
-    this.configuracionForm = null;
     this.modo = 'crear';
     this.guardando = false;
   }

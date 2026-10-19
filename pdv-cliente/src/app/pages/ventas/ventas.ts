@@ -302,8 +302,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
           : 0,
     };
 
-    console.log('Request venta: ', requestVenta);
-
     return requestVenta;
   }
 
@@ -453,7 +451,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.limpiarBusqueda();
     this.enfocarBusqueda();
     this.consultarPrecios();
-    //this.actualizarResumenVenta();
   }
 
   seleccionarSugerencia(varianteVenta: VarianteVentaResponse): void {
@@ -473,7 +470,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       (item) => item.idVariante !== itemQuitado.idVariante,
     );
     this.consultarPrecios();
-    //this.actualizarResumenVenta();
   }
 
   aumentarCantidad(item: ItemCarrito): void {
@@ -481,7 +477,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       item.cantidad++;
       this.contador++;
       this.consultarPrecios();
-      //this.actualizarResumenVenta();
     }
   }
 
@@ -490,12 +485,10 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       item.cantidad--;
       this.contador--;
       this.consultarPrecios();
-      //this.actualizarResumenVenta();
     }
   }
 
   verificarDescuento(valor: number): void {
-    //this.calcularSubtotalVenta();
     if (valor < 0) {
       this.descuento = 0;
       this.descuentoMenorACero = true;
@@ -528,11 +521,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   seleccionarMedioPago(medio: 'EFECTIVO' | 'TRANSFERENCIA' | 'AMBOS'): void {
     this.medioPago = medio;
 
-    /*if (medio === 'AMBOS' || medio === 'EFECTIVO') {
-      this.montoEfectivo = null;
-      this.montoTransferencia = null;
-    }*/
-
     this.actualizarPago();
   }
 
@@ -551,13 +539,8 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       this.montoTransferencia = this.totalVenta;
       this.montoRecibido = this.montoTransferencia;
     } else if (this.medioPago === 'EFECTIVO') {
-      //this.montoEfectivo = this.totalVenta;
       this.montoRecibido = this.normalizarMonto(this.montoEfectivo ?? 0);
     } else if (this.medioPago === 'AMBOS') {
-      //this.montoEfectivo = this.montoEfectivo;
-      /*this.montoTransferencia = this.normalizarMonto(
-        this.montoTransferencia ?? 0,
-      );*/
       this.montoRecibido =
         (this.montoEfectivo ?? 0) + (this.montoTransferencia ?? 0);
     } else {

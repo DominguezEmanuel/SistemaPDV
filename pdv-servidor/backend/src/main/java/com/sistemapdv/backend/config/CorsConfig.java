@@ -5,17 +5,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
 /**
  * Configuración global de CORS
- *
  * Permite que el frontend Angular se comunique con el backend
  * durante el desarrollo.
- *
  * En producción deberá modificarse el origen permitido
  * según dónde se encuentre desplegado el frontend.
  */

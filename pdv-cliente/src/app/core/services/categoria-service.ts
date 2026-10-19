@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environment/environment';
 import { CategoriaResponse } from '../../models/Categoria';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +14,7 @@ export class CategoriaService {
     this.hostBase = environment.apiUrl + '/categorias/';
   }
 
-  obtenerCategorias() {
+  obtenerCategorias(): Observable<CategoriaResponse[]> {
     return this.http.get<CategoriaResponse[]>(this.hostBase);
   }
 }

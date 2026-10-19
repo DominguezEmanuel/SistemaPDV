@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-
 import { environment } from '../../../environment/environment';
-
 import { UsuarioRequest, UsuarioResponse } from '../../models/Usuario';
 import { Observable } from 'rxjs';
 
@@ -16,11 +14,14 @@ export class UsuarioService {
     this.hostBase = environment.apiUrl + '/usuarios/';
   }
 
-  getAllUsers() {
+  getAllUsers(): Observable<UsuarioResponse[]> {
     return this.http.get<UsuarioResponse[]>(`${this.hostBase}`);
   }
 
-  changeUserStatus(username: string, activo: boolean) {
+  changeUserStatus(
+    username: string,
+    activo: boolean,
+  ): Observable<UsuarioResponse> {
     const params = { activo: activo };
 
     return this.http.patch<UsuarioResponse>(
@@ -32,12 +33,5 @@ export class UsuarioService {
 
   createUser(request: UsuarioRequest | null): Observable<UsuarioResponse> {
     return this.http.post<UsuarioResponse>(`${this.hostBase}`, request);
-  }
-
-  updateUser(
-    idUsuario: number,
-    usuario: Partial<UsuarioResponse> & { password?: string },
-  ) {
-    return this.http.put<any>(`${this.hostBase}${idUsuario}`, usuario);
   }
 }

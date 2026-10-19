@@ -31,7 +31,10 @@ export class StockService {
     return this.http.post<StockResponse>(`${this.hostBase}`, request);
   }
 
-  obtenerStockPorCanalYVariante(idCanal: number, idVariante: number) {
+  obtenerStockPorCanalYVariante(
+    idCanal: number,
+    idVariante: number,
+  ): Observable<StockResponse> {
     return this.http.get<StockResponse>(
       `${this.hostBase}canal/${idCanal}/variante/${idVariante}`,
     );

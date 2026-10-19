@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Auth } from '../../core/services/auth';
-import { LoginRequest } from '../../models/LoginRequest';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+// Services
+import { Auth } from '../../core/services/auth';
+// Models
+import { LoginRequest } from '../../models/LoginRequest';
 import { LoginResponse } from '../../models/LoginResponse';
 
 @Component({
@@ -40,7 +42,6 @@ export class Login {
 
     this.authService.login(request).subscribe({
       next: (response: LoginResponse) => {
-        //console.log('Login exitoso', response);
         this.saveUserSession(response);
         this.isLoading = false;
         // Redirige hacia a la sección del Dashboard
@@ -58,6 +59,5 @@ export class Login {
   saveUserSession(response: LoginResponse): void {
     localStorage.setItem('token', response.token);
     localStorage.setItem('usuario', JSON.stringify(response.usuario));
-    //console.log('Usuario guardado', localStorage.getItem('usuario'));
   }
 }

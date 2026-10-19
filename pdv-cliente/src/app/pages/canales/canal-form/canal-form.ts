@@ -7,10 +7,6 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { finalize } from 'rxjs';
-import { CanalRequest, CanalResponse } from '../../../models/Canal';
-import { CanalService } from '../../../core/services/canal-service';
-import { ToastrService } from 'ngx-toastr';
 import {
   FormBuilder,
   FormControl,
@@ -19,6 +15,13 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+// Models
+import { CanalRequest, CanalResponse } from '../../../models/Canal';
+// Services
+import { CanalService } from '../../../core/services/canal-service';
+import { ToastrService } from 'ngx-toastr';
+// Others
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-canal-form',
@@ -27,6 +30,7 @@ import {
   styleUrl: './canal-form.css',
 })
 export class CanalForm implements OnChanges {
+  // Variables de entrada/salida del componente
   @Input() canal: CanalResponse | null = null;
   @Input() visible = false;
   @Output() cerrar = new EventEmitter<void>();
@@ -35,8 +39,8 @@ export class CanalForm implements OnChanges {
     accion: 'crear' | 'editar';
   }>();
 
+  // Variables/estructuras del componente
   formCanal!: FormGroup;
-  canalForm: CanalRequest | null = null;
   modo: 'crear' | 'editar' = 'crear';
   guardando = false;
 
@@ -108,18 +112,18 @@ export class CanalForm implements OnChanges {
 
     this.guardando = true;
 
-    this.asignarValores();
+    const request = this.asignarValores();
 
     if (this.modo === 'crear') {
-      this.crearCanal();
+      this.crearCanal(request);
     } else {
-      this.actualizarCanal();
+      this.actualizarCanal(request);
     }
   }
 
-  crearCanal(): void {
+  crearCanal(request: CanalRequest): void {
     this.canalService
-      .crearCanal(this.canalForm)
+      .crearCanal(request)
       .pipe(
         finalize(() => {
           this.guardando = false;
@@ -136,12 +140,12 @@ export class CanalForm implements OnChanges {
       });
   }
 
-  actualizarCanal(): void {
+  actualizarCanal(request: CanalRequest): void {
+    if (!this.canal) {
+      return;
+    }
     this.canalService
-      .actualizarCanal(
-        this.canal?.idCanalVenta ? this.canal.idCanalVenta : 0,
-        this.canalForm,
-      )
+      .actualizarCanal(this.canal.idCanalVenta, request)
       .pipe(
         finalize(() => {
           this.guardando = false;
@@ -158,12 +162,14 @@ export class CanalForm implements OnChanges {
       });
   }
 
-  asignarValores(): void {
+  asignarValores(): CanalRequest {
     const valores = this.formCanal.getRawValue();
 
-    this.canalForm = {
+    const request: CanalRequest = {
       nombre: valores.nombre,
     };
+
+    return request;
   }
 
   private cambiosEnFormulario(): boolean {
@@ -188,7 +194,6 @@ export class CanalForm implements OnChanges {
 
     this.formCanal.markAsPristine();
     this.formCanal.markAsUntouched();
-    this.canalForm = null;
     this.guardando = false;
     this.modo = 'crear';
   }

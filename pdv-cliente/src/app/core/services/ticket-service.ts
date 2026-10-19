@@ -203,8 +203,6 @@ export class TicketService {
   }
 
   private generarEncabezado(venta: VentaResponse): string {
-    //const fecha = new Date(venta.fechaHora);
-
     return `
       <div class="centrado">
 

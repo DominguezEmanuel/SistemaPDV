@@ -160,7 +160,7 @@ public class PdfService {
             return "-";
         }
 
-        return "$ " + pryce.toString();
+        return "$ " + pryce;
     }
 
 

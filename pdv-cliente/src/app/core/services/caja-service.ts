@@ -12,7 +12,6 @@ import {
 })
 export class CajaService {
   private hostBase!: string;
-  private cajaActual: CajaResponse | null = null;
 
   constructor(private http: HttpClient) {
     this.hostBase = environment.apiUrl + '/cajas/';
@@ -40,9 +39,5 @@ export class CajaService {
 
   obtenerHistorial(): Observable<CajaResponse[]> {
     return this.http.get<CajaResponse[]>(`${this.hostBase}historial`);
-  }
-
-  obtenerCajaActual(): CajaResponse | null {
-    return this.cajaActual;
   }
 }

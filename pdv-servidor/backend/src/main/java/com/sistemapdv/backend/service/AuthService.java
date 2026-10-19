@@ -8,13 +8,13 @@ import com.sistemapdv.backend.exception.InvalidCredentialsException;
 import com.sistemapdv.backend.mapper.UsuarioMapper;
 import com.sistemapdv.backend.repository.UsuarioRepository;
 import com.sistemapdv.backend.security.JwtService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.AllArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
 
+@AllArgsConstructor
 @Service
 public class AuthService {
 
@@ -23,21 +23,8 @@ public class AuthService {
     private final UsuarioMapper usuarioMapper;
     private final JwtService jwtService;
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(AuthService.class);
-
-    public AuthService(UsuarioRepository usuarioRepository, UsuarioMapper usuarioMapper,
-                       AuthenticationManager authenticationManager, UsuarioMapper usuarioMapper1,
-                       JwtService jwtService) {
-        this.usuarioRepository = usuarioRepository;
-        this.authenticationManager = authenticationManager;
-        this.usuarioMapper = usuarioMapper1;
-        this.jwtService = jwtService;
-    }
-
     /**
      * Autentica un usuario mediante sus credenciales (username y password)
-     * 
      * Proceso de validación:
      * 1. Verifica que el usuario exista en la base de datos
      * 2. Valida que la contraseña sea correcta usando PasswordEncoder (BCrypt)

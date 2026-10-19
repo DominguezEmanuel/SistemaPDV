@@ -5,9 +5,7 @@
 
   <!-- Hero del perfil -->
   <div class="profile-hero">
-    <div class="profile-avatar-lg">
-      {{ rol === 'ADMINISTRADOR' ? 'AD' : 'CJ' }}
-    </div>
+    <div class="profile-avatar-lg">{{ getInitials(nombre, apellido) }}</div>
     <div class="profile-hero-info">
       <h2>{{ nombre }} {{ apellido }}</h2>
       <div class="profile-username">{{ username }}</div>
@@ -18,7 +16,7 @@
         </span>
         <span *ngIf="activo == true" class="badge-pill activo">
           <i class="bi bi-record-fill"></i>
-          ACTIVO
+          Activo
         </span>
       </div>
     </div>
@@ -38,14 +36,14 @@
   <div class="info-card">
     <h5>
       <i class="bi bi-person"></i>
-      Cuenta
+      Información de la cuenta
     </h5>
     <div class="info-grid">
       <div class="info-field">
-        <label>ID usuario</label>
+        <label>Identificador</label>
         <div class="info-value">
           <i class="bi bi-person-video2"></i>
-          # {{ idUsuario }}
+          {{ formatearIdRegistro(idUsuario) }}
         </div>
       </div>
       <div class="info-field">
@@ -89,7 +87,7 @@
   </div>
 
   <!-- Datos de contacto -->
-  <div class="info-card">
+  <!--<div class="info-card">
     <h5>
       <i class="bi bi-envelope"></i>
       Contacto
@@ -110,5 +108,5 @@
         </div>
       </div>
     </div>
-  </div>
+  </div>-->
 </div>

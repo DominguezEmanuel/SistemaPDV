@@ -25,7 +25,7 @@ export class VentaInfo {
     }
 
     this.ticketService.imprimirVenta(this.venta);
-    this.cerrar.emit();
+    this.cerrarModal();
   }
 
   cerrarModal(): void {

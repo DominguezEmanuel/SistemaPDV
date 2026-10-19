@@ -9,12 +9,14 @@ import com.sistemapdv.backend.exception.ResourceNotFoundException;
 import com.sistemapdv.backend.mapper.VarianteProductoMapper;
 import com.sistemapdv.backend.repository.ProductoRepository;
 import com.sistemapdv.backend.repository.VarianteProductoRepository;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@AllArgsConstructor
 @Slf4j
 @Service
 public class VarianteProductoService {
@@ -22,12 +24,6 @@ public class VarianteProductoService {
     private final VarianteProductoRepository varianteProductoRepository;
     private final ProductoRepository productoRepository;
     private final VarianteProductoMapper varianteMapper;
-
-    public VarianteProductoService(VarianteProductoRepository varianteProductoRepository, ProductoRepository productoRepository, VarianteProductoMapper varianteMapper) {
-        this.varianteProductoRepository = varianteProductoRepository;
-        this.productoRepository = productoRepository;
-        this.varianteMapper = varianteMapper;
-    }
 
     @Transactional(readOnly = true)
     public List<VarianteProductoResponseDTO> getAllVariants(){

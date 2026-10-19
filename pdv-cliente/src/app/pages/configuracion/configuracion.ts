@@ -101,12 +101,12 @@ export class Configuracion implements OnInit {
   }
 
   // Devuelve el username del usuario logueado, o null si no hay usuario logueado
-  userLogged(): string | null {
+  userLogged(): string {
     const usuario = this.authService.getUserLogued();
     if (usuario) {
       this.usuarioLogueado = usuario;
     }
-    return this.usuarioLogueado ? this.usuarioLogueado.username : null;
+    return this.usuarioLogueado ? this.usuarioLogueado.username : '';
   }
 
   onUsuarioCreado(usuario: UsuarioResponse): void {

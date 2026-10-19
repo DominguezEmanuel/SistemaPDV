@@ -20,7 +20,6 @@ import org.springframework.security.config.Customizer;
 
 /**
  * Configuración de seguridad con JWT para la aplicación.
- * 
  * Esta configuración:
  * - Habilita autenticación basada en JWT
  * - Permite endpoints públicos para login

@@ -1,9 +1,9 @@
 package com.sistemapdv.backend.service;
 
 import com.sistemapdv.backend.dto.StockAlertDTO;
-import com.sistemapdv.backend.entity.Stock;
 import com.sistemapdv.backend.exception.EmailException;
 import com.sistemapdv.backend.utils.enums.EstadoStock;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,29 +25,9 @@ public class StockAlertService {
         this.emailService = emailService;
     }
 
-    public void verificarStock(Stock stock){
-
-        /*if(mismoEstado(stock)){
-            return;
-        }*/
-
-        if(stock.getCantidadDisponible() == 0){
-
-            // Enviar alerta sin stock
-            //enviarAlertaSinStock(stock);
-
-        }else if(stock.getCantidadDisponible() <= stock.getStockMinimo()){
-
-            // Enviar alerta de stock bajo
-            //enviarAlertaStockBajo(stock);
-
-        }
-    }
-
     /**
      * Verifica que el registro haya cambiado de estado a 'STOCK_BAJO' o 'SIN_STOCK' y
      * solicita a emailService enviar una notificación de alerta de stock al propietario
-     *
      * Esta función es asíncrona para no retrasar la respuesta de la solicitud de movimientoStock
      *
      * @param stock Registro de Stock

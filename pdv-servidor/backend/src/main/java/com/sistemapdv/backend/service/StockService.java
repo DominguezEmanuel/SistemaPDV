@@ -15,6 +15,7 @@ import com.sistemapdv.backend.repository.StockRepository;
 import com.sistemapdv.backend.repository.VarianteProductoRepository;
 import com.sistemapdv.backend.repository.specification.StockSpecification;
 import com.sistemapdv.backend.utils.enums.EstadoStock;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@AllArgsConstructor
 @Service
 public class StockService {
 
@@ -34,16 +36,6 @@ public class StockService {
     private final CanalVentaRepository canalVentaRepository;
     private final ProductoCanalRepository productoCanalRepository;
     private final StockMapper stockMapper;
-
-    public StockService(StockRepository stockRepository, VarianteProductoRepository varianteRepository,
-                        CanalVentaRepository canalVentaRepository, StockMapper stockMapper, StockAlertService stockAlertService, ProductoCanalRepository productoCanalRepository) {
-        this.stockRepository = stockRepository;
-        this.varianteRepository = varianteRepository;
-        this.canalVentaRepository = canalVentaRepository;
-        this.stockMapper = stockMapper;
-        this.stockAlertService = stockAlertService;
-        this.productoCanalRepository = productoCanalRepository;
-    }
 
     /**
      * Devuelve un registro de Stock
@@ -265,7 +257,7 @@ public class StockService {
      * @param nombre Texto que filtra por coincidencia parcial
      * @param idCanal Filtra por canal de venta
      * @param estado Filtra por estado de stock (DISPONIBLE, STOCK_BAJO o SIN_STOCK)
-     * @param pageable
+     * @param pageable Parámetros para size y page para paginación
      * @return Listado de stocks filtrados
      */
     @Transactional(readOnly = true)

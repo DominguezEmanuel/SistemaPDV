@@ -186,7 +186,7 @@
   <!-- ===== 3. CANALES DE VENTA ===== -->
   <div class="section-label">
     <span class="step-num">3</span>
-    Canales de Venta
+    Canales de venta
   </div>
 
   <div class="section-card">
@@ -220,7 +220,15 @@
             <td class="id-cell text-center">
               {{ formatearIdRegistro(canal.idCanalVenta) }}
             </td>
-            <td class="text-center canal-nombre">{{ canal.nombre }}</td>
+            <td class="text-center">
+              <span
+                class="canal-badge"
+                [class.tienda]="canal.nombre === 'Local Fisico'"
+                [class.tiktok]="canal.nombre === 'Lives Tik Tok'"
+              >
+                {{ canal.nombre }}</span
+              >
+            </td>
             <td class="text-center">
               <div class="acciones-cell">
                 <button

@@ -1,7 +1,6 @@
 package com.sistemapdv.backend.service;
 
 import com.sistemapdv.backend.dto.request.ProductoRequestDTO;
-import com.sistemapdv.backend.dto.request.VarianteProductoRequestDTO;
 import com.sistemapdv.backend.dto.response.ProductoCanalResponseDTO;
 import com.sistemapdv.backend.dto.response.ProductoResponseDTO;
 import com.sistemapdv.backend.dto.response.StockProductoResponseDTO;
@@ -14,19 +13,19 @@ import com.sistemapdv.backend.mapper.ProductoMapper;
 import com.sistemapdv.backend.mapper.VarianteProductoMapper;
 import com.sistemapdv.backend.repository.*;
 import com.sistemapdv.backend.repository.specification.ProductoSpecification;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import jakarta.persistence.criteria.Predicate;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@AllArgsConstructor
 @Service
 public class ProductoService {
 
@@ -40,19 +39,6 @@ public class ProductoService {
     private final ProductoMapper productoMapper;
     private final VarianteProductoMapper varianteMapper;
     private final ProductoCanalMapper productoCanalMapper;
-
-    public ProductoService(CloudinaryService cloudinaryService, VarianteProductoService varianteService, ProductoRepository productoRepository, CategoriaRepository categoriaRepository, StockRepository stockRepository, VarianteProductoRepository varianteRepository, ProductoCanalRepository productoCanalRepository, ProductoMapper productoMapper, VarianteProductoMapper varianteMapper, ProductoCanalMapper productoCanalMapper) {
-        this.cloudinaryService = cloudinaryService;
-        this.varianteService = varianteService;
-        this.productoRepository = productoRepository;
-        this.categoriaRepository = categoriaRepository;
-        this.stockRepository = stockRepository;
-        this.varianteRepository = varianteRepository;
-        this.productoCanalRepository = productoCanalRepository;
-        this.productoMapper = productoMapper;
-        this.varianteMapper = varianteMapper;
-        this.productoCanalMapper = productoCanalMapper;
-    }
 
     @Transactional(readOnly = true)
     public ProductoResponseDTO findById(Integer id){
@@ -231,7 +217,7 @@ public class ProductoService {
     private void crearVarianteUnica(Producto producto, String codigoBarras){
         VarianteProducto varianteUnica = VarianteProducto.builder()
                 .nombre("Unica")
-                .codigoBarras(codigoBarras.isEmpty() || codigoBarras == null ? null : codigoBarras)
+                .codigoBarras(!codigoBarras.isEmpty() ? codigoBarras : null)
                 .codigoInterno(" ")
                 .activo(true)
                 .producto(producto)

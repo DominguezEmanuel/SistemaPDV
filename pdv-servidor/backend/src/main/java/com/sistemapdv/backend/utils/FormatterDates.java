@@ -21,7 +21,7 @@ public final class FormatterDates {
                 .atZoneSameInstant(ZoneId.systemDefault())
                 .toOffsetDateTime();
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM - hh:mm a", new Locale("es", "ES"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM - hh:mm a", Locale.of("es", "ES"));
 
         return fechaLocal.format(formatter);
     }
@@ -38,7 +38,7 @@ public final class FormatterDates {
 
         // d/M/yyyy para día y mes sin ceros iniciales, hh:mm para 12 horas,
         // y Locale español para obtener "a. m." / "p. m." con puntos.
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy hh:mm a", new Locale("es", "ES"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy hh:mm a", Locale.of("es", "ES"));
 
         return fechaLocal.format(formatter);
     }
@@ -52,7 +52,7 @@ public final class FormatterDates {
                 .atZoneSameInstant(ZoneId.systemDefault())
                 .toOffsetDateTime();
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a", new Locale("es", "ES"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a", Locale.of("es", "ES"));
 
         return fechaLocal.format(formatter);
     }

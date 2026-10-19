@@ -1,7 +1,6 @@
 package com.sistemapdv.backend.service;
 
 import com.sistemapdv.backend.dto.request.MovimientoCajaRequestDTO;
-import com.sistemapdv.backend.dto.response.MovimientoCajaResponseDTO;
 import com.sistemapdv.backend.entity.Caja;
 import com.sistemapdv.backend.entity.MovimientoCaja;
 import com.sistemapdv.backend.exception.InvalidSaleException;
@@ -25,7 +24,7 @@ public class MovimientoCajaService {
     private final MovimientoCajaMapper movimientoCajaMapper;
 
     @Transactional
-    public MovimientoCajaResponseDTO registrarMovimientoCaja(MovimientoCajaRequestDTO request){
+    public void registrarMovimientoCaja(MovimientoCajaRequestDTO request){
 
         Caja caja = cajaRepository.findById(request.getIdCaja())
                 .orElseThrow(() -> new ResourceNotFoundException("Caja con ID "
@@ -43,7 +42,5 @@ public class MovimientoCajaService {
         MovimientoCaja movimientoCaja = movimientoCajaMapper.toMovimientoCaja(request, caja);
 
         movimientoCajaRepository.save(movimientoCaja);
-
-        return movimientoCajaMapper.toResponseDTO(movimientoCaja);
     }
 }

@@ -8,6 +8,7 @@ import com.sistemapdv.backend.service.MovimientoStockService;
 import com.sistemapdv.backend.service.StockService;
 import com.sistemapdv.backend.utils.enums.EstadoStock;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
@@ -17,17 +18,13 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@AllArgsConstructor
 @RestController
 @RequestMapping("/api/stock")
 public class StockController {
 
     private final StockService stockService;
     private final MovimientoStockService movimientoService;
-
-    public StockController(StockService stockService, MovimientoStockService movimientoService) {
-        this.stockService = stockService;
-        this.movimientoService = movimientoService;
-    }
 
     @GetMapping("/{id}")
     public ResponseEntity<StockResponseDTO> getStockById(@PathVariable Integer id) {

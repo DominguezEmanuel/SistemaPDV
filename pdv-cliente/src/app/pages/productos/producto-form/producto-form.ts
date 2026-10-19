@@ -48,7 +48,7 @@ export class ProductoForm implements OnInit, OnChanges {
   // Estructuras y variables internas del componente
   formProducto!: FormGroup;
   categorias: CategoriaResponse[] = [];
-  nuevoProducto: ProductoRequest | null = null;
+  //nuevoProducto: ProductoRequest | null = null;
   imagenSeleccionada: File | null = null;
   previewImagen: string | null = null;
   imagenOriginal: string | null = null;
@@ -133,7 +133,7 @@ export class ProductoForm implements OnInit, OnChanges {
     this.imagenSeleccionada = null;
     this.previewImagen = null;
     this.imagenOriginal = null;
-    this.nuevoProducto = null;
+    //this.nuevoProducto = null;
     this.guardando = false;
     this.modo = 'crear';
 
@@ -285,7 +285,7 @@ export class ProductoForm implements OnInit, OnChanges {
         this.categorias = response;
       },
       error: (error) => {
-        console.error('Error al obtener categorías:', error);
+        this.toastr.error('Error al cargar las categorías', 'Error');
       },
     });
   }

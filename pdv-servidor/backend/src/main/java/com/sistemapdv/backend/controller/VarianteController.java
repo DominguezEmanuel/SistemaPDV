@@ -1,25 +1,22 @@
 package com.sistemapdv.backend.controller;
 
 import com.sistemapdv.backend.dto.request.VarianteProductoRequestDTO;
-import com.sistemapdv.backend.dto.response.ProductoResponseDTO;
 import com.sistemapdv.backend.dto.response.VarianteProductoResponseDTO;
 import com.sistemapdv.backend.service.VarianteProductoService;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@AllArgsConstructor
 @RestController
 @RequestMapping("/api/variantes")
 public class VarianteController {
 
     private final VarianteProductoService varianteService;
-
-    public VarianteController(VarianteProductoService varianteService) {
-        this.varianteService = varianteService;
-    }
 
     @GetMapping("/{id}")
     public ResponseEntity<VarianteProductoResponseDTO> getVariantById(@PathVariable Integer id){
@@ -29,10 +26,9 @@ public class VarianteController {
     }
 
     @GetMapping("/")
-    @ResponseBody
-    public List<VarianteProductoResponseDTO> getAllVariants(){
-        List<VarianteProductoResponseDTO> variantes = varianteService.getAllVariants();
-        return variantes;
+    public ResponseEntity<List<VarianteProductoResponseDTO>> getAllVariants(){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(varianteService.getAllVariants());
     }
 
     @GetMapping("/codigo-barras/{codigoBarras}")

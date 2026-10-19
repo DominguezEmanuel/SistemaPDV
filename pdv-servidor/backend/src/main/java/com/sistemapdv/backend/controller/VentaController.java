@@ -9,25 +9,19 @@ import com.sistemapdv.backend.service.PrecioVentaService;
 import com.sistemapdv.backend.service.VentaService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.apache.coyote.Response;
-import org.springframework.boot.autoconfigure.graphql.GraphQlProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@AllArgsConstructor
 @RestController
 @RequestMapping("/api/ventas")
 public class VentaController {
 
     private final VentaService ventaService;
     private final PrecioVentaService precioVentaService;
-
-    public VentaController(VentaService ventaService, PrecioVentaService precioVentaService) {
-        this.ventaService = ventaService;
-        this.precioVentaService = precioVentaService;
-    }
 
     @PostMapping("/")
     public ResponseEntity<VentaResponseDTO> registerSale(@Valid @RequestBody VentaRequestDTO request){

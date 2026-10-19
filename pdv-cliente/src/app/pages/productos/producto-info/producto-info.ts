@@ -12,9 +12,7 @@ import {
   ProductoResponse,
   StockProductoResponse,
 } from '../../../models/Producto';
-import { CanalResponse } from '../../../models/Canal';
 import { VarianteResponse } from '../../../models/Variante';
-import { StockResponse } from '../../../models/Stock';
 import { ProductoCanalResponse } from '../../../models/ProductoCanal';
 // Services
 import { ProductoService } from '../../../core/services/producto-service';
@@ -22,7 +20,7 @@ import { VarianteService } from '../../../core/services/variante-service';
 import { ProductoCanalService } from '../../../core/services/producto-canal-service';
 import { ToastrService } from 'ngx-toastr';
 import { AlertService } from '../../../core/services/alert-service';
-// Others
+// Others components
 import { VarianteForm } from '../../variantes/variante-form/variante-form';
 import { ProductoCanalForm } from '../../productos/producto-canal-form/producto-canal-form';
 

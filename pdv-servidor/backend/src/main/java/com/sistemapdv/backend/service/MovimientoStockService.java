@@ -112,9 +112,7 @@ public class MovimientoStockService {
 
     /**
      * Verifica que 'motivo' se encuentre dentro de la request
-     *
      * Para 'SALIDA' y 'AJUSTE': 'motivo' es obligatorio
-     *
      * Para 'ENTRADA': 'motivo' es opcional
      *
      * @param tipoMovimiento Tipo de movimiento de la request
@@ -133,9 +131,7 @@ public class MovimientoStockService {
 
     /**
      * Verifica que las cantidades enviadas sean válidas
-     *
      * Para 'ENTRADA', 'SALIDA' o 'VENTA'-> se debe enviar 'cantidad' en la request y debe ser > 0
-     *
      * Para 'AJUSTE'-> se debe enviar 'stockFisico' en la request y debe ser >= 0
      *
      * @param request Solicitud con los datos necesarios
@@ -160,7 +156,7 @@ public class MovimientoStockService {
      * @return Cantidad que debe modificar del registro de Stock
      */
     private int calcularCantidad(MovimientoStockRequestDTO request, int stockAnterior){
-        int cantidad = 0;
+        int cantidad;
         switch (request.getTipo()){
             case ENTRADA:
                 cantidad = request.getCantidad();

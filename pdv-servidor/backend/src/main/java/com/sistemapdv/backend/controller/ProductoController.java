@@ -5,6 +5,7 @@ import com.sistemapdv.backend.dto.response.*;
 import com.sistemapdv.backend.service.PdfService;
 import com.sistemapdv.backend.service.ProductoService;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -19,17 +20,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+@AllArgsConstructor
 @RestController
 @RequestMapping("/api/productos")
 public class ProductoController {
 
     private final ProductoService productoService;
     private final PdfService pdfService;
-
-    public ProductoController(ProductoService productoService, PdfService pdfService) {
-        this.productoService = productoService;
-        this.pdfService = pdfService;
-    }
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductoResponseDTO> findById(@PathVariable Integer id){
@@ -70,10 +67,9 @@ public class ProductoController {
     }
 
     @GetMapping("{id}/variantes")
-    @ResponseBody
-    public List<VarianteProductoResponseDTO> getVariantsByProduct(@PathVariable Integer id){
-        List<VarianteProductoResponseDTO> variantes = productoService.getVariantsByProduct(id);
-        return variantes;
+    public ResponseEntity<List<VarianteProductoResponseDTO>> getVariantsByProduct(@PathVariable Integer id){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(productoService.getVariantsByProduct(id));
     }
 
     @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

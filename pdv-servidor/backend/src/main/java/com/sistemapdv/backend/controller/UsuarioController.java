@@ -4,6 +4,7 @@ import com.sistemapdv.backend.dto.request.UsuarioRequestDTO;
 import com.sistemapdv.backend.dto.response.UsuarioResponseDTO;
 import com.sistemapdv.backend.service.UsuarioService;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -12,16 +13,14 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@AllArgsConstructor
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioController {
 
-    private static final Logger logger = LoggerFactory.getLogger(UsuarioController.class);
     private final UsuarioService usuarioService;
 
-    public UsuarioController(UsuarioService usuarioService) {
-        this.usuarioService = usuarioService;
-    }
+    private static final Logger logger = LoggerFactory.getLogger(UsuarioController.class);
 
     @GetMapping("/buscar/{username}")
     public ResponseEntity<UsuarioResponseDTO> findByUsername(@PathVariable String username) {

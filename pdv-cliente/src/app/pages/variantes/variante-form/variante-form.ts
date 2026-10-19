@@ -31,7 +31,7 @@ import { finalize } from 'rxjs';
   styleUrl: './variante-form.css',
 })
 export class VarianteForm implements OnChanges {
-  // Variables de entrada y salida del componente
+  // Variables de entrada/salida del componente
   @Input() producto: ProductoResponse | null = null;
   @Input() variante: VarianteResponse | null = null;
   @Input() visible = false;
@@ -145,7 +145,6 @@ export class VarianteForm implements OnChanges {
       )
       .subscribe({
         next: (response) => {
-          console.log('Variante guardada: ', response);
           this.varianteGuardada.emit({ variante: response, accion: 'crear' });
           this.cerrarModal();
         },

@@ -27,7 +27,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
   styleUrl: './productos.css',
 })
 export class Productos implements OnInit {
-  // Estructuras utilizadas
+  // Estructuras/variables utilizadas
   categorias: CategoriaResponse[] = [];
   productos: ProductoResponse[] = [];
   idCategoria: number | null = null;
@@ -121,8 +121,6 @@ export class Productos implements OnInit {
           // Limpieza de memoria y DOM
           document.body.removeChild(a);
           window.URL.revokeObjectURL(url);
-
-          //window.open(url, '_blank');
         },
 
         error: (error) => {
@@ -171,7 +169,6 @@ export class Productos implements OnInit {
       .obtenerProductos(this.paginaActual, this.tamanioPagina)
       .subscribe({
         next: (response) => {
-          //console.log('Page Response: ', response);
           this.totalProductos = response.page.totalElements;
           this.totalPaginas = response.page.totalPages;
           this.paginaActual = response.page.number;

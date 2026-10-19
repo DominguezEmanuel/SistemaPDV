@@ -247,6 +247,7 @@
             </div>
           </div>
         </div>
+        @if (productoForm === null){
         <!-- Variantes del Producto -->
         <div class="nu-section-title">
           <i class="bi bi-box"></i>
@@ -254,6 +255,7 @@
         </div>
         <div class="nu-row">
           <!-- TIENE VARIANTES -->
+
           <div class="nu-field">
             <label class="nu-label"
               >¿El producto tiene variantes?<span class="req">*</span></label
@@ -296,6 +298,7 @@
               Esta configuración no podrá modificarse posteriormente
             </div>
           </div>
+
           <!-- CÓDIGO DE BARRAS -->
           @if (formProducto.get('tieneVariantes')?.value === false && modo ===
           'crear'){
@@ -329,6 +332,7 @@
           </div>
           }
         </div>
+        }
         <!-- BOTÓN GUARDAR -->
         <button
           [disabled]="formProducto.invalid || guardando"

@@ -1,4 +1,3 @@
-/* ===== PAGE ===== */
 .page-body {
   padding: 32px 28px 60px;
   max-width: 1080px;
@@ -97,7 +96,6 @@
 .badge-pill.rol {
   background: #dceef8;
   color: #1c5a85;
-  text-transform: uppercase;
 }
 .badge-pill.activo {
   background: #e7f7ed;
