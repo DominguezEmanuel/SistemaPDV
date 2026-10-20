@@ -1,14 +1,17 @@
-import { AfterViewInit, Component, OnDestroy } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 // Models
 import { DashboardVentas } from '../../models/Dashboard';
 import { VentaResponse, PagoResponse } from '../../models/Venta';
-import {
-  ReporteVentasResponse,
-  RankingResponse,
-  RankingProducto,
-} from '../../models/Reporte';
+import { ReporteVentasResponse, RankingProducto } from '../../models/Reporte';
 // Services
 import { DashboardService } from '../../core/services/dashboard-service';
 import { ReporteService } from '../../core/services/reporte-service';
@@ -23,7 +26,7 @@ import { StockResponse } from '../../models/Stock';
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class Dashboard implements AfterViewInit, OnDestroy {
+export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   // Estructuras/variables utilizadas en el componente
   resumenDiario: DashboardVentas | null = null;
   hoy = new Date();
@@ -32,14 +35,26 @@ export class Dashboard implements AfterViewInit, OnDestroy {
   // Reporte del día de hoy
   reporteVentas: ReporteVentasResponse | null = null;
   ventas: VentaResponse[] = [];
+  ventasCargando = true;
+  ventasError = false;
   // Ranking
   masVendidos: RankingProducto[] | [] = [];
+  rankingCargando = false;
+  rankingError = false;
   // Alertas de stock
   alertas: StockResponse[] = [];
   registrosConStockBajo: number = 0;
   registrosSinStock: number = 0;
-  // Gráfico
+  alertasCargando = true;
+  alertasError = false;
+  // Gráficos
   public chart?: Chart;
+  resumenDiarioCargando = true;
+  resumenDiarioError = false;
+  private vistaLista = false;
+
+  @ViewChild('chartCanvas')
+  private chartCanvas!: ElementRef<HTMLCanvasElement>;
 
   constructor(
     private dashboardService: DashboardService,
@@ -47,11 +62,17 @@ export class Dashboard implements AfterViewInit, OnDestroy {
     private toastr: ToastrService,
   ) {}
 
-  ngAfterViewInit(): void {
+  ngOnInit(): void {
     this.obtenerVentasDiarias();
     this.obtenerVentasDia();
-    this.consultarRanking();
     this.consultarAlertasStock();
+  }
+
+  ngAfterViewInit(): void {
+    this.vistaLista = true;
+    if (this.resumenDiario) {
+      this.crearGrafico(this.resumenDiario);
+    }
   }
 
   ngOnDestroy(): void {
@@ -59,13 +80,19 @@ export class Dashboard implements AfterViewInit, OnDestroy {
   }
 
   obtenerVentasDiarias(): void {
+    this.resumenDiarioCargando = true;
+    this.resumenDiarioError = false;
     this.dashboardService.obtenerVentasDiarias().subscribe({
       next: (response) => {
-        //console.log('Ventas últimos 7 días: ', response);
         this.resumenDiario = response;
-        this.crearGrafico(response);
+        this.resumenDiarioCargando = false;
+        if (this.vistaLista) {
+          this.crearGrafico(response);
+        }
       },
-      error: (error) => {
+      error: () => {
+        this.resumenDiarioCargando = false;
+        this.resumenDiarioError = true;
         this.toastr.error('Error al obtener las ventas diarias', 'Error');
       },
     });
@@ -73,14 +100,25 @@ export class Dashboard implements AfterViewInit, OnDestroy {
 
   obtenerVentasDia(fecha: string = this.fechaStr): void {
     this.fechaStr = fecha;
+    this.ventasCargando = true;
+    this.ventasError = false;
+    this.masVendidos = [];
+    this.rankingCargando = false;
+    this.rankingError = false;
 
     this.reporteService.consultarVentasDia(fecha).subscribe({
       next: (response) => {
-        //console.log('Ventas de hoy: ', response.ventas);
         this.reporteVentas = response;
         this.ventas = response.ventas;
+        this.ventasCargando = false;
+        this.ventasError = false;
+        if (this.ventas.length > 0) {
+          this.consultarRanking();
+        }
       },
-      error: (error) => {
+      error: () => {
+        this.ventasCargando = false;
+        this.ventasError = true;
         this.toastr.error('Error al obtener las ventas del día', 'Error');
       },
     });
@@ -88,21 +126,28 @@ export class Dashboard implements AfterViewInit, OnDestroy {
 
   consultarRanking(): void {
     const periodo = 'HOY';
+    this.rankingCargando = true;
+    this.rankingError = false;
     this.reporteService.consultarRankingProductos(periodo).subscribe({
       next: (response) => {
         this.masVendidos = response.masVendidos;
+        this.rankingCargando = false;
       },
-      error: (error) => {
+      error: () => {
+        this.rankingCargando = false;
+        this.rankingError = true;
         this.toastr.error('Error al obtener el ranking de productos', 'Error');
       },
     });
   }
 
   consultarAlertasStock(): void {
+    this.alertasCargando = true;
+    this.alertasError = false;
     this.reporteService.consultarAlertasStock().subscribe({
       next: (response) => {
-        console.log('Alertas: ', response);
         this.alertas = response;
+        this.alertasCargando = false;
         this.registrosConStockBajo = response.filter(
           (a) => a.estado === 'STOCK_BAJO',
         ).length;
@@ -110,7 +155,9 @@ export class Dashboard implements AfterViewInit, OnDestroy {
           (a) => a.estado === 'SIN_STOCK',
         ).length;
       },
-      error: (error) => {
+      error: () => {
+        this.alertasCargando = false;
+        this.alertasError = true;
         this.toastr.error('Error al obtener los registros de stock', 'Error');
       },
     });
@@ -131,7 +178,7 @@ export class Dashboard implements AfterViewInit, OnDestroy {
 
     const importes = resumen.ventasDiarias.map((venta) => venta.totalVentas);
 
-    this.chart = new Chart('chart', {
+    this.chart = new Chart(this.chartCanvas.nativeElement, {
       type: 'line',
 
       data: {

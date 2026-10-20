@@ -84,6 +84,9 @@
   align-items: center;
   justify-content: center;
 }
+.stock-stat-icon i {
+  font-size: 1.5rem;
+}
 .stock-stat-icon.total {
   background: #dceef8;
   color: #1c5a85;

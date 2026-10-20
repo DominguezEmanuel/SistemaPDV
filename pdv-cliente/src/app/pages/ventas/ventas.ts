@@ -83,6 +83,8 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   // Variables para identificar sesión de Caja
   cajaAbierta: CajaResponse | null = null;
   cajaVerificada = false;
+  cajaCargando = true;
+  cajaError = false;
 
   // Variable de subscripción
   private intervalSubscription?: Subscription;
@@ -120,14 +122,20 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   ) {}
 
   obtenerCajaAbierta(): void {
+    this.cajaCargando = true;
+    this.cajaError = false;
+    this.cajaVerificada = false;
+    this.cajaAbierta = null;
+
     this.cajaService.obtenerCajaAbierta().subscribe({
       next: (response) => {
         this.cajaAbierta = response;
         this.cajaVerificada = true;
+        this.cajaCargando = false;
       },
-      error: (error) => {
-        //this.cajaAbierta = null;
-        //this.cajaVerificada = true;
+      error: () => {
+        this.cajaCargando = false;
+        this.cajaError = true;
         this.toastr.error('Error al consultar la caja', 'Error');
       },
     });

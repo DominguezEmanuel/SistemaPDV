@@ -10,7 +10,11 @@
   </div>
 
   <!-- Cartel de inicio de jornada (aparece mientras no haya ventas hoy) -->
-  <div *ngIf="ventas.length === 0" class="db-banner info" id="dbBanner">
+  <div
+    *ngIf="!ventasCargando && !ventasError && ventas.length === 0"
+    class="db-banner info"
+    id="dbBanner"
+  >
     <div class="db-banner-info">
       <div class="db-banner-icon" id="dbBannerIcon">
         <i class="bi bi-sun"></i>
@@ -32,7 +36,11 @@
 
   <!-- 1. TARJETAS RESUMEN -->
   <div class="db-kpis">
-    @if (reporteVentas){
+    @if (ventasCargando) {
+    <p role="status">Cargando el resumen de ventas...</p>
+    } @else if (ventasError) {
+    <p role="alert">No se pudo cargar el resumen de ventas.</p>
+    } @else if (reporteVentas) {
     <!-- Total acumulado hoy -->
     <div class="db-kpi">
       <div class="db-kpi-icon azul">
@@ -91,11 +99,20 @@
       <div class="db-card-body">
         <div class="db-chart-wrap" id="dbChartWrap">
           <div>
-            <canvas id="chart">{{ chart }}</canvas>
+            <canvas #chartCanvas id="chart"></canvas>
           </div>
           <!--<div class="db-tooltip" id="dbTooltip"></div>-->
         </div>
-        <div *ngIf="ventas.length === 0" class="db-chart-note">
+        <p *ngIf="resumenDiarioCargando" role="status">
+          Cargando el gráfico de ventas...
+        </p>
+        <p *ngIf="resumenDiarioError" role="alert">
+          No se pudo cargar el gráfico de ventas.
+        </p>
+        <div
+          *ngIf="!ventasCargando && !ventasError && ventas.length === 0"
+          class="db-chart-note"
+        >
           <i class="bi bi-exclamation-circle"></i>
           Hoy todavía no hay ventas: el último punto del gráfico se va a
           completar con la primera venta.
@@ -153,11 +170,29 @@
         </div>-->
       </div>
       <div class="db-card-body" id="dbRanking">
-        @if (ventas.length > 0) {
-        <div
-          *ngFor="let r of masVendidos ?? []; let i = index"
-          class="db-rk-item"
-        >
+        @if (ventasCargando) {
+        <p role="status">Cargando las ventas del día...</p>
+        } @else if (ventasError) {
+        <p role="alert">
+          No se pudo cargar el ranking porque falló la consulta de ventas.
+        </p>
+        } @else if (ventas.length === 0) {
+        <div class="db-empty">
+          <div class="ico">
+            <i class="bi bi-info-circle"></i>
+          </div>
+          <b>Todavía no hay productos vendidos</b>
+          <p>
+            El ranking se arma con las unidades vendidas del día. Va a aparecer
+            apenas se registre la primera venta.
+          </p>
+        </div>
+        } @else if (rankingCargando) {
+        <p role="status">Cargando el ranking de productos...</p>
+        } @else if (rankingError) {
+        <p role="alert">No se pudo cargar el ranking de productos.</p>
+        } @else if (masVendidos.length > 0) {
+        <div *ngFor="let r of masVendidos; let i = index" class="db-rk-item">
           <div class="db-rk-pos">{{ i + 1 }}</div>
           <div class="db-rk-info">
             <b>{{ r.nombreProducto }}</b>
@@ -173,11 +208,7 @@
           <div class="ico">
             <i class="bi bi-info-circle"></i>
           </div>
-          <b>Todavía no hay productos vendidos</b>
-          <p>
-            El ranking se arma con las unidades vendidas del día. Va a aparecer
-            apenas se registre la primera venta.
-          </p>
+          <b>No hay productos para mostrar en el ranking</b>
         </div>
         }
       </div>
@@ -195,6 +226,11 @@
         </div>
       </div>
       <div class="db-card-body">
+        @if (alertasCargando) {
+        <p role="status">Cargando las alertas de stock...</p>
+        } @else if (alertasError) {
+        <p role="alert">No se pudieron cargar las alertas de stock.</p>
+        } @else {
         <div class="db-stock-grid" id="dbStockGrid">
           <div class="db-stock-box bajo">
             <b>{{ registrosConStockBajo }}</b>
@@ -222,10 +258,12 @@
           Todo el stock está en orden.
         </div>-->
         <div class="db-stock-msg">
-          Hay {{ alertas.length === 1 ? ' 1 registro ' : (alertas.length + '
-          registros ') }} de stock para revisar. Conviene reponerlos para no
-          perder ventas.
+          @if (alertas.length === 0) { No hay registros de stock para revisar. }
+          @else { Hay {{ alertas.length === 1 ? '1 registro' : alertas.length +
+          ' registros' }} de stock para revisar. Conviene reponerlos para no
+          perder ventas. }
         </div>
+        }
         <a class="db-btn-inventario" routerLink="/pdv/inventario">
           Ir a Inventario
           <i class="bi bi-arrow-right-circle"></i>

@@ -4,38 +4,66 @@
   <!-- Sesión de Caja (abierta/cerrada) -->
   <div
     class="caja-banner"
-    [class.cerrada]="!cajaAbierta"
-    [class.abierta]="cajaAbierta"
+    [class.verificando]="cajaCargando"
+    [class.error]="cajaError"
+    [class.cerrada]="cajaVerificada && !cajaAbierta"
+    [class.abierta]="!!cajaAbierta"
   >
     <div class="caja-banner-info">
       <div class="caja-banner-icon">
-        <i
-          class="bi"
-          [ngClass]="cajaAbierta === null ? 'bi-exclamation-circle' : 'bi-check-circle'"
-        ></i>
+        <i class="bi"
+          [ngClass]="cajaCargando
+            ? 'bi-hourglass-split'
+            : cajaError
+              ? 'bi-exclamation-triangle'
+              : cajaAbierta
+                ? 'bi-check-circle'
+                : 'bi-exclamation-circle'"></i>
       </div>
       <div class="caja-banner-texto">
-        <b
-          >{{ cajaAbierta === null ? 'No hay una caja abierta' : 'Caja abierta'
-          }}</b
-        >
-        <span *ngIf="!cajaAbierta"
-          >Abrí una caja para poder empezar a vender.</span
-        >
-        <span *ngIf="cajaAbierta"
-          >Turno de {{ cajaAbierta.nombreUsuario }} - Monto inicial {{
-          formatearMoneda(cajaAbierta.montoInicial) }}</span
-        >
+        @if (cajaCargando) {
+        <b>Verificando estado de caja...</b>
+        <span>Esperá mientras se consulta si hay una caja abierta.</span>
+        } @else if (cajaError) {
+        <b>No se pudo verificar la caja</b>
+        <span>Reintentá la consulta antes de realizar una venta.</span>
+        } @else if (cajaAbierta) {
+        <b>Caja abierta</b>
+        <span>
+          Turno de {{ cajaAbierta.nombreUsuario }} - Monto inicial
+          {{ formatearMoneda(cajaAbierta.montoInicial) }}
+        </span>
+        } @else {
+        <b>No hay una caja abierta</b>
+        <span>Abrí una caja para poder empezar a vender.</span>
+        }
       </div>
     </div>
-    <a *ngIf="!cajaAbierta" class="btn-ir-a-caja" routerLink="/pdv/caja">
+    <button
+      *ngIf="cajaError"
+      type="button"
+      class="btn-ir-a-caja"
+      (click)="obtenerCajaAbierta()"
+    >
+      <i class="bi bi-arrow-clockwise"></i>
+      Reintentar
+    </button>
+    <a
+      *ngIf="cajaVerificada && !cajaAbierta"
+      class="btn-ir-a-caja"
+      routerLink="/pdv/caja"
+    >
       <i class="bi bi-arrow-right-square"></i>
       Ir a abrir caja
     </a>
   </div>
 
   <!-- Sección carrito -->
-  <div [class.venta-bloqueada]="cajaVerificada && !cajaAbierta">
+  <div
+    [class.venta-bloqueada]="
+      cajaCargando || cajaError || (cajaVerificada && !cajaAbierta)
+    "
+  >
     <!-- Encabezado -->
     <div class="venta-header">
       <div class="venta-header-left">
