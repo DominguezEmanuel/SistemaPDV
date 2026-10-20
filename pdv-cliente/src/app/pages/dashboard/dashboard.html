@@ -1,13 +1,236 @@
-<!-- ===== CONTENIDO DE EJEMPLO ===== -->
 <div class="page-body">
   <div class="breadcrumb-custom">Sistema / <span>Dashboard</span></div>
-  <h1 class="page-title">Dashboard</h1>
-  <p class="page-desc">
-    Resumen general del sistema. Reemplazá esta sección con tus widgets,
-    gráficos y tablas.
-  </p>
-  <div class="stub-card">
-    Contenido de la página — acá va el cuerpo de cada sección (Ventas,
-    Productos, Inventario, Reportes, Configuración).
+
+  <!-- Saludo al ingresar al sistema -->
+  <div class="db-head">
+    <div>
+      <h1 class="page-title">{{ getSaludo() }}</h1>
+      <p class="page-desc">{{ fechaCompleta }} - Resumen del día</p>
+    </div>
+  </div>
+
+  <!-- Cartel de inicio de jornada (aparece mientras no haya ventas hoy) -->
+  <div *ngIf="ventas.length === 0" class="db-banner info" id="dbBanner">
+    <div class="db-banner-info">
+      <div class="db-banner-icon" id="dbBannerIcon">
+        <i class="bi bi-sun"></i>
+      </div>
+      <div class="db-banner-texto">
+        <b id="dbBannerTitulo">
+          ¡Jornada iniciada! Todavía no hay ventas hoy
+        </b>
+        <span id="dbBannerTexto"
+          >Algunas estadísticas (productos más vendidos, medios de pago y
+          promedio por venta) van a aparecer con la primera venta del día.</span
+        >
+      </div>
+    </div>
+    <a class="db-banner-btn" routerLink="/pdv/ventas"
+      ><i class="bi bi-arrow-right-square"></i>Ir a ventas
+    </a>
+  </div>
+
+  <!-- 1. TARJETAS RESUMEN -->
+  <div class="db-kpis">
+    @if (reporteVentas){
+    <!-- Total acumulado hoy -->
+    <div class="db-kpi">
+      <div class="db-kpi-icon azul">
+        <i class="bi bi-currency-dollar"></i>
+      </div>
+      <div>
+        <div class="db-kpi-label">Ventas de hoy</div>
+        <div class="db-kpi-num">
+          {{ formatearMoneda(reporteVentas.montoTotalVendido) }}
+        </div>
+        <!--<div class="db-kpi-hint" id="kpiTotalHint">-</div>-->
+      </div>
+    </div>
+
+    <!-- Cantidad de ventas -->
+    <div class="db-kpi">
+      <div class="db-kpi-icon verde">
+        <i class="bi bi-receipt"></i>
+      </div>
+      <div>
+        <div class="db-kpi-label">Cantidad de ventas</div>
+        <div class="db-kpi-num">{{ reporteVentas.cantidadVentas }}</div>
+        <!--<div class="db-kpi-hint" id="kpiCantidadHint">-</div>-->
+      </div>
+    </div>
+
+    <!-- Promedio por venta -->
+    <div class="db-kpi">
+      <div class="db-kpi-icon violeta">
+        <i class="bi bi-puzzle"></i>
+      </div>
+      <div>
+        <div class="db-kpi-label">Promedio por venta</div>
+        <div class="db-kpi-num">
+          {{ formatearMoneda(reporteVentas.promedioVentas) }}
+        </div>
+        <!--<div class="db-kpi-hint" id="kpiPromedioHint">-</div>-->
+      </div>
+    </div>
+    }
+  </div>
+
+  <!-- 2. GRAFICOS Y ESTADISTICAS -->
+  <div class="db-grid">
+    <!-- a) Ventas de los ultimos 7 dias -->
+    <div class="db-card area-chart">
+      <div class="db-card-header">
+        <div>
+          <h5>
+            <i class="bi bi-activity"></i>
+            Ventas de los últimos 7 días
+          </h5>
+          <p>Total vendido por día, incluyendo hoy</p>
+        </div>
+      </div>
+      <div class="db-card-body">
+        <div class="db-chart-wrap" id="dbChartWrap">
+          <div>
+            <canvas id="chart">{{ chart }}</canvas>
+          </div>
+          <!--<div class="db-tooltip" id="dbTooltip"></div>-->
+        </div>
+        <div *ngIf="ventas.length === 0" class="db-chart-note">
+          <i class="bi bi-exclamation-circle"></i>
+          Hoy todavía no hay ventas: el último punto del gráfico se va a
+          completar con la primera venta.
+        </div>
+        @if (resumenDiario; as resumen) {
+        <div class="db-chart-stats" id="dbChartStats">
+          <!-- Total acumulado en los 7 días -->
+          <div class="db-chart-stat">
+            <label>Total 7 días </label>
+            <b>{{ formatearMoneda(resumen.totalAcumulado) }}</b>
+          </div>
+          <!-- Promedio diario -->
+          <div class="db-chart-stat">
+            <label>Promedio diario</label>
+            <b>{{ formatearMoneda(resumen.promedioDiario) }}</b>
+          </div>
+          <!-- Mejor día -->
+          <div class="db-chart-stat">
+            <label>Mejor día</label>
+            <b>{{ formatearMoneda(resumen.mejorDia.totalVentas) }}</b>
+            <span>{{ formatearDia(resumen.mejorDia.fecha) }}</span>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
+    <!-- b) Medios de pago -->
+    <div class="db-card area-medios">
+      <div class="db-card-header">
+        <div>
+          <h5>
+            <i class="bi bi-pie-chart-fill"></i>
+            Medios de pago
+          </h5>
+          <p>Porcentaje de ventas de hoy según cómo se pagaron</p>
+        </div>
+      </div>
+      <div class="db-card-body" id="dbMedios"></div>
+    </div>
+
+    <!-- c) Ranking de productos mas vendidos hoy -->
+    <div class="db-card area-ranking">
+      <div class="db-card-header">
+        <div>
+          <h5>
+            <i class="bi bi-graph-up-arrow"></i>
+            Productos más vendidos hoy
+          </h5>
+          <p>Ranking por unidades vendidas en el día</p>
+        </div>
+        <!--<div class="db-segmented" id="dbTopN">
+          <button type="button" class="active" data-n="5">Top 5</button>
+          <button type="button" data-n="10">Top 10</button>
+        </div>-->
+      </div>
+      <div class="db-card-body" id="dbRanking">
+        @if (ventas.length > 0) {
+        <div
+          *ngFor="let r of masVendidos ?? []; let i = index"
+          class="db-rk-item"
+        >
+          <div class="db-rk-pos">{{ i + 1 }}</div>
+          <div class="db-rk-info">
+            <b>{{ r.nombreProducto }}</b>
+            <span>{{ r.nombreVariante }}</span>
+          </div>
+          <div class="db-rk-num">
+            <b>{{ r.unidadesVendidas }} unidades</b>
+            <span>{{ formatearMoneda(r.montoAcumulado) }}</span>
+          </div>
+        </div>
+        } @else {
+        <div class="db-empty">
+          <div class="ico">
+            <i class="bi bi-info-circle"></i>
+          </div>
+          <b>Todavía no hay productos vendidos</b>
+          <p>
+            El ranking se arma con las unidades vendidas del día. Va a aparecer
+            apenas se registre la primera venta.
+          </p>
+        </div>
+        }
+      </div>
+    </div>
+
+    <!-- d) Resumen de stock -->
+    <div class="db-card area-stock">
+      <div class="db-card-header">
+        <div>
+          <h5>
+            <i class="bi bi-exclamation-triangle"></i>
+            Stock a tener en cuenta
+          </h5>
+          <p>Registros de stock que requieren atención</p>
+        </div>
+      </div>
+      <div class="db-card-body">
+        <div class="db-stock-grid" id="dbStockGrid">
+          <div class="db-stock-box bajo">
+            <b>{{ registrosConStockBajo }}</b>
+            <span>Stock bajo</span>
+          </div>
+          <div class="db-stock-box sin">
+            <b>{{ registrosSinStock }}</b>
+            <span>Sin stock</span>
+          </div>
+        </div>
+        <!--<div class="db-stock-ok" id="dbStockOk">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          Todo el stock está en orden.
+        </div>-->
+        <div class="db-stock-msg">
+          Hay {{ alertas.length === 1 ? ' 1 registro ' : (alertas.length + '
+          registros ') }} de stock para revisar. Conviene reponerlos para no
+          perder ventas.
+        </div>
+        <a class="db-btn-inventario" routerLink="/pdv/inventario">
+          Ir a Inventario
+          <i class="bi bi-arrow-right-circle"></i>
+        </a>
+      </div>
+    </div>
   </div>
 </div>

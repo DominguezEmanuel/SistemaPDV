@@ -121,6 +121,10 @@ public class ReporteService {
 
     private LocalDate obtenerFechaDesde(PeriodoReporte periodo, LocalDate hasta){
         switch (periodo){
+            case HOY -> {
+                return hasta;
+            }
+
             case SIETE_DIAS -> {
                 return hasta.minusDays(6);
             }

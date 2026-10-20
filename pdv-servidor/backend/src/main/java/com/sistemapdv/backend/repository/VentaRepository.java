@@ -2,6 +2,7 @@ package com.sistemapdv.backend.repository;
 
 import com.sistemapdv.backend.entity.Venta;
 import com.sistemapdv.backend.dto.response.RkgProductoDTO;
+import com.sistemapdv.backend.repository.projection.VentaDiariaProjection;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -64,4 +65,33 @@ public interface VentaRepository extends JpaRepository<Venta, Integer> {
             @Param("hasta") OffsetDateTime hasta,
             Pageable pageable
     );
+
+    @Query(value = """
+        WITH dias AS (
+            SELECT generate_series(
+                (CURRENT_TIMESTAMP AT TIME ZONE
+                    'America/Argentina/Jujuy')::date - 6,
+                (CURRENT_TIMESTAMP AT TIME ZONE
+                    'America/Argentina/Jujuy')::date,
+                INTERVAL '1 day'
+            ) AS dia
+        )
+        SELECT
+            d.dia::date AS "fecha",
+            TO_CHAR(d.dia, 'DD-MM') AS "diaMes",
+            COALESCE(SUM(v.total), 0) AS "totalDia"
+        FROM dias d
+        LEFT JOIN ventas v
+            ON v.fecha_hora >= (
+                d.dia AT TIME ZONE 'America/Argentina/Jujuy'
+            )
+            AND v.fecha_hora < (
+                (d.dia + INTERVAL '1 day')
+                AT TIME ZONE 'America/Argentina/Jujuy'
+            )
+            AND v.estado = 'COMPLETADA'
+        GROUP BY d.dia
+        ORDER BY d.dia ASC
+        """, nativeQuery = true)
+    List<VentaDiariaProjection> obtenerVentasDiariasUltimos7Dias();
 }
