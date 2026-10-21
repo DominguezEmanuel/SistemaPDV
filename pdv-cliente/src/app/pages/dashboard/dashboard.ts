@@ -10,11 +10,12 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 // Models
 import { DashboardVentas } from '../../models/Dashboard';
-import { VentaResponse, PagoResponse } from '../../models/Venta';
+import { VentaResponse } from '../../models/Venta';
 import { ReporteVentasResponse, RankingProducto } from '../../models/Reporte';
 // Services
 import { DashboardService } from '../../core/services/dashboard-service';
 import { ReporteService } from '../../core/services/reporte-service';
+import { Auth } from '../../core/services/auth';
 import { ToastrService } from 'ngx-toastr';
 // Others
 import { Chart } from 'chart.js/auto';
@@ -48,7 +49,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   alertasCargando = true;
   alertasError = false;
   // Gráficos
-  public chart?: Chart;
+  public chartVentas?: Chart;
   private chartPagos?: Chart;
 
   resumenDiarioCargando = true;
@@ -64,6 +65,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     private dashboardService: DashboardService,
     private reporteService: ReporteService,
+    private authService: Auth,
     private toastr: ToastrService,
   ) {}
 
@@ -81,7 +83,8 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.chart?.destroy();
+    this.chartVentas?.destroy();
+    this.chartPagos?.destroy();
   }
 
   obtenerVentasDiarias(): void {
@@ -174,6 +177,8 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
 
   private actualizarGraficoPagos(): void {
     if (this.ventas.length === 0) {
+      this.chartPagos?.destroy();
+      this.chartPagos = undefined;
       return;
     }
 
@@ -215,7 +220,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
         datasets: [
           {
             data: [totalEfectivo, totalTransferencia],
-            backgroundColor: ['#16A34A', '#3B82F6'],
+            backgroundColor: ['#2e9e5b', '#6b3fa0'],
             borderColor: '#FFFFFF',
             borderWidth: 2,
             hoverOffset: 8,
@@ -250,7 +255,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private crearGrafico(resumen: DashboardVentas): void {
-    this.chart?.destroy();
+    this.chartVentas?.destroy();
 
     const etiquetas = resumen.ventasDiarias.map((venta) =>
       this.formatearDia(venta.fecha),
@@ -258,7 +263,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
 
     const importes = resumen.ventasDiarias.map((venta) => venta.totalVentas);
 
-    this.chart = new Chart(this.chartCanvas.nativeElement, {
+    this.chartVentas = new Chart(this.chartCanvas.nativeElement, {
       type: 'line',
 
       data: {
@@ -272,7 +277,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
             borderWidth: 3,
             pointRadius: 4,
             pointHoverRadius: 6,
-            pointBackgroundColor: '#3e93c7',
+            pointBackgroundColor: '#fff',
             fill: true,
             tension: 0.3,
           },
@@ -323,11 +328,14 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   /**
    * UTILIDADES
    */
+
   getSaludo(): string {
+    const usuario = this.authService.getUserLogued();
+    const nombreApellido = usuario?.nombre + ' ' + usuario?.apellido;
     const hora = this.hoy.getHours();
     const saludo =
       hora < 12 ? 'Buen día' : hora < 20 ? 'Buenas tardes' : 'Buenas noches';
-    return saludo + ', bienvenido al sistema';
+    return `${saludo}, ${nombreApellido}`;
   }
 
   capitalizar(t: string): string {
