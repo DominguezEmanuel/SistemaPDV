@@ -7,21 +7,18 @@ import com.sistemapdv.backend.exception.ResourceDuplicatedException;
 import com.sistemapdv.backend.exception.ResourceNotFoundException;
 import com.sistemapdv.backend.mapper.CanalVentaMapper;
 import com.sistemapdv.backend.repository.CanalVentaRepository;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@AllArgsConstructor
 @Service
 public class CanalVentaService {
 
     private final CanalVentaRepository canalRepository;
     private final CanalVentaMapper canalMapper;
-
-    public CanalVentaService(CanalVentaRepository canalRepository, CanalVentaMapper canalMapper) {
-        this.canalRepository = canalRepository;
-        this.canalMapper = canalMapper;
-    }
 
     /**
      * Devuelve todos los canales de venta registrados
@@ -29,9 +26,9 @@ public class CanalVentaService {
      * @return Listado de canales de venta
      */
     @Transactional(readOnly = true)
-    public List<CanalResponseDTO> getAllCanales(){
-        List<CanalVenta> canales = canalRepository.findAll();
-        return canales.stream()
+    public List<CanalResponseDTO> obtenerCanalesVenta(){
+        return canalRepository.findAll()
+                .stream()
                 .map(canalMapper::toResponseDTO)
                 .toList();
     }
@@ -43,10 +40,10 @@ public class CanalVentaService {
      * @return Canal de venta registrado en la base de datos
      */
     @Transactional(readOnly = true)
-    public CanalResponseDTO getCanalById(Integer idCanal){
+    public CanalResponseDTO obtenerPorId(Integer idCanal){
         CanalVenta canal = canalRepository.findById(idCanal)
                 .orElseThrow(()-> new ResourceNotFoundException("Canal con ID "
-                + idCanal + " no encontrado"));
+                        + idCanal + " no encontrado"));
 
         return canalMapper.toResponseDTO(canal);
     }
@@ -58,7 +55,7 @@ public class CanalVentaService {
      * @return Canal de venta ya creado
      */
     @Transactional
-    public CanalResponseDTO createCanal(CanalRequestDTO request){
+    public CanalResponseDTO crearCanal(CanalRequestDTO request){
         // Verificar que el nombre del canal no se encuentre registrado
         if(canalRepository.existsByNombreIgnoreCase(request.getNombre()))
             throw new ResourceDuplicatedException("El canal " +
@@ -81,7 +78,7 @@ public class CanalVentaService {
      * @return Canal de venta con el 'nombre' actualizado
      */
     @Transactional
-    public CanalResponseDTO updateCanal(Integer idCanal, CanalRequestDTO request){
+    public CanalResponseDTO actualizarCanal(Integer idCanal, CanalRequestDTO request){
         // Verifica que el canal exista
         CanalVenta canal = canalRepository.findById(idCanal)
                 .orElseThrow(()-> new ResourceNotFoundException("Canal con ID "
@@ -89,11 +86,11 @@ public class CanalVentaService {
 
         // Comprobar si tiene el mismo nombre
         if(canal.getNombre().equalsIgnoreCase(request.getNombre())){
-            throw new IllegalArgumentException("Esta intentando guardar el mismo nombre");
+            throw new IllegalArgumentException("El canal de venta ya posee ese nombre");
         }
 
         // Como solamente se puede editar el 'nombre'
-        // Solamente se controla que el nuevo nombre no esté registrado
+        // Se controla que el nuevo nombre no esté registrado
         if(canalRepository.existsByNombreIgnoreCase(request.getNombre().trim()))
             throw new ResourceDuplicatedException("El canal " +
                     request.getNombre() + " ya se encuentra registrado");

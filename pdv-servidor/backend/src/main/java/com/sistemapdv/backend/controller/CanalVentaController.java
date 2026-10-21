@@ -21,28 +21,27 @@ public class CanalVentaController {
     }
 
     @GetMapping("/")
-    @ResponseBody
-    public List<CanalResponseDTO> getAllChannels(){
-        return canalService.getAllCanales();
+    public ResponseEntity<List<CanalResponseDTO>> obtenerCanalesVenta(){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(canalService.obtenerCanalesVenta());
     }
 
     @GetMapping("/{idCanal}")
-    public ResponseEntity<CanalResponseDTO> getChannelById(@PathVariable Integer idCanal){
+    public ResponseEntity<CanalResponseDTO> obtenerPorId(@PathVariable Integer idCanal){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(canalService.getCanalById(idCanal));
+                .body(canalService.obtenerPorId(idCanal));
     }
 
     @PostMapping("/")
-    public ResponseEntity<CanalResponseDTO> createChannel(@Valid @RequestBody CanalRequestDTO request){
-        CanalResponseDTO nuevoCanal = canalService.createCanal(request);
+    public ResponseEntity<CanalResponseDTO> crearCanalVenta(@Valid @RequestBody CanalRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(nuevoCanal);
+                .body(canalService.crearCanal(request));
     }
 
     @PutMapping("/{idCanal}")
-    public ResponseEntity<CanalResponseDTO> updateChannel(@PathVariable Integer idCanal,
-                                                        @Valid @RequestBody CanalRequestDTO request){
+    public ResponseEntity<CanalResponseDTO> actualizarCanal(@PathVariable Integer idCanal,
+                                                            @Valid @RequestBody CanalRequestDTO request){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(canalService.updateCanal(idCanal, request));
+                .body(canalService.actualizarCanal(idCanal, request));
     }
 }

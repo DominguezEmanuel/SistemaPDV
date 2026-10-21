@@ -23,11 +23,11 @@ export class Configuracion implements OnInit {
   // Variables del componente
   usuarios: UsuarioResponse[] = [];
   canales: CanalResponse[] = [];
-  usuarioLogueado!: UsuarioResponse;
   usuarioSeleccionado: UsuarioResponse | null = null;
   canalSeleccionado: CanalResponse | null = null;
   modalVisible = false;
   formularioCanal = false;
+
   constructor(
     private usuarioService: UsuarioService,
     private authService: Auth,
@@ -70,7 +70,7 @@ export class Configuracion implements OnInit {
   }
 
   cargarUsuarios(): void {
-    this.usuarioService.getAllUsers().subscribe({
+    this.usuarioService.obtenerUsuarios().subscribe({
       next: (response) => {
         this.usuarios = response;
       },
@@ -100,19 +100,14 @@ export class Configuracion implements OnInit {
     return nameInitial + surnameInitial;
   }
 
-  // Devuelve el username del usuario logueado, o null si no hay usuario logueado
-  userLogged(): string {
+  usuarioLogueado(username: string): boolean {
     const usuario = this.authService.getUserLogued();
-    if (usuario) {
-      this.usuarioLogueado = usuario;
-    }
-    return this.usuarioLogueado ? this.usuarioLogueado.username : '';
+    return username === usuario?.username;
   }
 
   onUsuarioCreado(usuario: UsuarioResponse): void {
-    this.modalVisible = false;
-    this.cargarUsuarios();
     this.toastr.success('Usuario creado correctamente', 'Usuario creado');
+    this.cargarUsuarios();
   }
 
   onCanalGuardado(event: {
@@ -122,32 +117,38 @@ export class Configuracion implements OnInit {
     this.cargarCanalesVentas();
 
     if (event.accion === 'crear') {
-      this.toastr.success('El canal se creó correctamente', 'Canal creado');
+      this.toastr.success('Canal creado correctamente', 'Canal creado');
     } else {
       this.toastr.success(
-        'Los cambios del canal se guardaron correctamente',
-        'Canal actualizado',
+        'Canal actualizado correctamente',
+        'Cambios guardados',
       );
     }
   }
 
-  cambiarEstadoUsuario(username: string, activo: boolean): void {
+  cambiarEstadoUsuario(
+    idUsuario: number,
+    username: string,
+    activo: boolean,
+  ): void {
     this.alertService
       .confirmarCambioEstado('usuario', username, activo)
       .then((result) => {
         if (result.isConfirmed) {
-          this.usuarioService.changeUserStatus(username, activo).subscribe({
-            next: (response) => {
-              this.toastr.success(
-                'Estado del usuario actualizado correctamente',
-                'Éxito',
-              );
-              this.cargarUsuarios(); // Recargar la lista de usuarios después de actualizar el estado
-            },
-            error: (error) => {
-              this.toastr.error(error.error.mensaje, 'Error');
-            },
-          });
+          this.usuarioService
+            .cambiarEstadoUsuario(idUsuario, activo)
+            .subscribe({
+              next: (response) => {
+                this.toastr.success(
+                  'Estado del usuario actualizado correctamente',
+                  'Éxito',
+                );
+                this.cargarUsuarios();
+              },
+              error: (error) => {
+                this.toastr.error(error.error.mensaje, 'Error');
+              },
+            });
         }
       });
   }

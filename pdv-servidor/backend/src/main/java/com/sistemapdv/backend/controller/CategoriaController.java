@@ -2,6 +2,7 @@ package com.sistemapdv.backend.controller;
 
 import com.sistemapdv.backend.dto.CategoriaDTO;
 import com.sistemapdv.backend.service.CategoriaService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,23 +17,21 @@ public class CategoriaController {
 
     private final CategoriaService categoriaService;
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CategoriaDTO> findById(@PathVariable Integer id){
-        CategoriaDTO categoria = categoriaService.findById(id);
+    @GetMapping("/{idCategoria}")
+    public ResponseEntity<CategoriaDTO> buscarPorId(@PathVariable Integer idCategoria){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(categoria);
+                .body(categoriaService.buscarPorId(idCategoria));
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<CategoriaDTO>> getAllCategories(){
+    public ResponseEntity<List<CategoriaDTO>> obtenerCategorias(){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(categoriaService.findAllCategories());
+                .body(categoriaService.obtenerCategorias());
     }
 
     @PostMapping("/")
-    public ResponseEntity<CategoriaDTO> createCategory(@RequestBody CategoriaDTO request){
-        CategoriaDTO response = categoriaService.createCategory(request);
+    public ResponseEntity<CategoriaDTO> crearCategoria(@Valid @RequestBody CategoriaDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(response);
+                .body(categoriaService.crearCategoria(request));
     }
 }

@@ -44,7 +44,7 @@ public class ProductoMapper {
                 .minimoMayorista(producto.getMinimoMayorista())
                 .activo(producto.getActivo())
                 .tieneVariantes(producto.getTieneVariantes())
-                .categoria(categoriaMapper.toCategoriaDTO(producto.getCategoria()))
+                .categoria(categoriaMapper.toResponseDTO(producto.getCategoria()))
                 .build();
         return dto;
     }

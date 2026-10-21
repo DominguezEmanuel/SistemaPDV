@@ -7,8 +7,11 @@ import lombok.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class CategoriaDTO {
-    Integer idCategoria;
+
+    private Integer idCategoria;
+
     @NotBlank(message = "El nombre de la categoria es obligatorio")
-    String nombre;
+    private String nombre;
 }

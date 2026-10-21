@@ -4,8 +4,11 @@
     <div class="mv-header">
       <div class="mv-header-info">
         <h3 class="mv-title">
+          @if (modo === 'crear'){
           <i class="bi bi-plus-circle"></i>
-          {{ modo === 'crear' ? "Nuevo canal" : "Editar canal" }}
+          Nuevo canal } @else {
+          <i class="bi bi-pencil-square"></i>
+          Editar canal }
         </h3>
       </div>
       <button
@@ -37,6 +40,7 @@
               class="nu-input"
               placeholder="Ej: WhatsApp, Facebook, etc."
               formControlName="nombre"
+              autocomplete="off"
             />
             <div
               *ngIf="formCanal.get('nombre')?.touched && formCanal.get('nombre')?.invalid"

@@ -31,23 +31,24 @@ public class UsuarioService {
      * @return Usuario encontrado
      */
     @Transactional(readOnly = true)
-    public UsuarioResponseDTO findByUsername(String username){
+    public UsuarioResponseDTO buscarPorUsername(String username){
         Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow( ()-> new ResourceNotFoundException("Usuario con nombre de usuario '"
-                                                                + username + "' no encontrado"));
+                        + username + "' no encontrado"));
         return usuarioMapper.toResponseDTO(usuario);
     }
 
     /**
      * Devuelve un usuario de acuerdo a su ID
      *
-     * @param id Identificador del usuario
+     * @param idUsuario Identificador del usuario
      * @return Usuario encontrado
      */
     @Transactional(readOnly = true)
-    public UsuarioResponseDTO findById(Integer id){
-        Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow( ()-> new ResourceNotFoundException("Usuario con ID " + id + " no encontrado"));
+    public UsuarioResponseDTO buscarPorId(Integer idUsuario){
+        Usuario usuario = usuarioRepository.findById(idUsuario)
+                .orElseThrow( ()-> new ResourceNotFoundException("Usuario con ID " + idUsuario
+                        + " no encontrado"));
         return usuarioMapper.toResponseDTO(usuario);
     }
 
@@ -57,7 +58,7 @@ public class UsuarioService {
      * @return Listado de usuarios
      */
     @Transactional(readOnly = true)
-    public List<UsuarioResponseDTO> findAllUsers(){
+    public List<UsuarioResponseDTO> obtenerUsuarios(){
         return usuarioRepository.findAll()
                 .stream()
                 .map(usuarioMapper::toResponseDTO)
@@ -71,9 +72,9 @@ public class UsuarioService {
      * @return Usuario creado
      */
     @Transactional
-    public UsuarioResponseDTO createUser(UsuarioRequestDTO request){
+    public UsuarioResponseDTO crearUsuario(UsuarioRequestDTO request){
         // Validar nombre de usuario no registrado
-        if(usuarioRepository.existsByUsername(request.getUsername()))
+        if(usuarioRepository.existsByUsernameIgnoreCase(request.getUsername()))
             throw new ResourceDuplicatedException("El nombre de usuario '"
                     + request.getUsername() + "' ya se encuentra registrado");
 
@@ -81,6 +82,7 @@ public class UsuarioService {
 
         // Hasheo de password
         usuario.setPassword(passwordEncoder.encode(request.getPassword()));
+        // Activo por defecto
         usuario.setActivo(true);
 
         usuarioRepository.save(usuario);
@@ -96,14 +98,14 @@ public class UsuarioService {
      * @return Usuario con estado actualizado
      */
     @Transactional
-    public UsuarioResponseDTO setUserStatus(Integer idUsuario, boolean nuevoEstado){
+    public UsuarioResponseDTO cambiarEstadoUsuario(Integer idUsuario, boolean nuevoEstado){
         Usuario usuario = usuarioRepository.findById(idUsuario)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario con ID "
                         + idUsuario + " no encontrado"));
 
         if(usuario.getActivo().equals(nuevoEstado))
             throw new IllegalArgumentException("El usuario ya se encuentra "
-            + (usuario.getActivo() ? "activo" : "inactivo"));
+                    + (usuario.getActivo() ? "activo" : "inactivo"));
 
         usuario.setActivo(nuevoEstado);
 

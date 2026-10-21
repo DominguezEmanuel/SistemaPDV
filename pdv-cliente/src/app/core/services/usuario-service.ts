@@ -14,24 +14,24 @@ export class UsuarioService {
     this.hostBase = environment.apiUrl + '/usuarios/';
   }
 
-  getAllUsers(): Observable<UsuarioResponse[]> {
+  obtenerUsuarios(): Observable<UsuarioResponse[]> {
     return this.http.get<UsuarioResponse[]>(`${this.hostBase}`);
   }
 
-  changeUserStatus(
-    username: string,
+  cambiarEstadoUsuario(
+    idUsuario: number,
     activo: boolean,
   ): Observable<UsuarioResponse> {
     const params = { activo: activo };
 
     return this.http.patch<UsuarioResponse>(
-      `${this.hostBase}estado/${username}`,
+      `${this.hostBase}estado/${idUsuario}`,
       {},
       { params },
     );
   }
 
-  createUser(request: UsuarioRequest | null): Observable<UsuarioResponse> {
+  crearUsuario(request: UsuarioRequest): Observable<UsuarioResponse> {
     return this.http.post<UsuarioResponse>(`${this.hostBase}`, request);
   }
 }

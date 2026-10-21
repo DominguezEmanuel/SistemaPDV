@@ -105,7 +105,6 @@ public class CajaService {
                         TipoMovimientoCaja.SALIDA
                 );
 
-        //logger.info("Monto pagos en efectivo: ${}", efectivo);
         logger.info("Monto entradas de caja: ${}", entradas);
         logger.info("Monto salidas de caja: ${}", salidas);
 

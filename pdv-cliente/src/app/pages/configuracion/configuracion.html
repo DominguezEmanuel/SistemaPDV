@@ -76,10 +76,6 @@
 
   <div class="section-card">
     <div class="section-toolbar">
-      <!--<div class="search-box">
-        <i class="bi bi-search"></i>
-        <input type="text" placeholder="Buscar usuario..." />
-      </div>-->
       <button
         class="btn-nuevo-registro"
         (click)="abrirModal()"
@@ -87,7 +83,7 @@
         title="Agregar usuario"
       >
         <i class="bi bi-person-add"></i>
-        Nuevo usuario
+        Agregar usuario
       </button>
     </div>
 
@@ -95,12 +91,12 @@
       <table class="tabla-registros">
         <thead>
           <tr>
-            <th class="text-center">ID</th>
-            <th class="text-center">Nombre de usuario</th>
-            <th class="text-center">Nombre y apellido</th>
-            <th class="text-center">Rol</th>
-            <th class="text-center">Estado</th>
-            <th class="text-center">Acciones</th>
+            <th>ID</th>
+            <th>Nombre de usuario</th>
+            <th>Nombre y apellido</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -108,7 +104,7 @@
             <td class="id-cell text-center">
               {{ formatearIdRegistro(usuario.idUsuario) }}
             </td>
-            <td class="text-center u-username">{{usuario.username}}</td>
+            <td class="text-center u-username">{{ usuario.username }}</td>
             <td class="text-center">
               <div class="user-cell">
                 <!-- Avatar Usuario -->
@@ -118,45 +114,33 @@
                 <!-- Nombre de Usuario -->
                 <div>
                   <div class="u-nombre">
-                    {{usuario.nombre}} {{usuario.apellido}}
+                    {{ usuario.nombre }} {{ usuario.apellido }}
                   </div>
                 </div>
               </div>
             </td>
             <td class="text-center">
               <span
-                *ngIf="usuario.rol === 'CAJERO'"
-                class="badge-pill rol-cajero"
+                class="badge-pill"
+                [class.rol-admin]="usuario.rol === 'ADMINISTRADOR'"
+                [class.rol-cajero]="usuario.rol === 'CAJERO'"
               >
-                {{ usuario.rol }}
-              </span>
-              <span
-                *ngIf="usuario.rol === 'ADMINISTRADOR'"
-                class="badge-pill rol-admin"
-              >
-                {{ usuario.rol }}
+                {{ usuario.rol === 'CAJERO' ? 'Cajero' : 'Administrador' }}
               </span>
             </td>
             <td class="text-center">
-              <span *ngIf="usuario.activo == true" class="badge-pill activo"
-                ><i class="bi bi-record-fill"></i>Activo</span
-              >
-              <span *ngIf="usuario.activo == false" class="badge-pill inactivo"
-                ><i class="bi bi-record-fill"></i>Inactivo</span
-              >
+              <span
+                class="badge-pill"
+                [class.activo]="usuario.activo"
+                [class.inactivo]="!usuario.activo"
+                ><i class="bi bi-record-fill"></i>
+                {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+              </span>
             </td>
-            <td *ngIf="usuario.username != userLogged()" class="text-center">
+            <td class="text-center">
+              @if (!usuarioLogueado(usuario.username)) {
               <!-- BOTONES -->
               <div class="acciones-cell text-center">
-                <!-- MODIFICAR -->
-                <!--<button
-                  class="btn-accion editar"
-                  title="Modificar"
-                  type="button"
-                  (click)="abrirModal(usuario)"
-                >
-                  <i class="bi bi-pencil-square"></i>
-                </button>-->
                 <!-- DESHABILITAR/HABILITAR -->
                 <button
                   type="button"
@@ -164,7 +148,7 @@
                   [class.deshabilitar]="usuario.activo"
                   [class.habilitar]="!usuario.activo"
                   [title]="usuario.activo ? 'Deshabilitar' : 'Habilitar'"
-                  (click)="cambiarEstadoUsuario(usuario.username, !usuario.activo)"
+                  (click)="cambiarEstadoUsuario(usuario.idUsuario, usuario.username, !usuario.activo)"
                 >
                   @if (usuario.activo) {
                   <i class="bi bi-ban"></i>
@@ -173,9 +157,9 @@
                   }
                 </button>
               </div>
-            </td>
-            <td class="text-center" *ngIf="usuario.username === userLogged()">
+              } @else {
               <span class="badge-pill activo">En línea</span>
+              }
             </td>
           </tr>
         </tbody>
@@ -191,10 +175,6 @@
 
   <div class="section-card">
     <div class="section-toolbar">
-      <!--<div class="search-box">
-        <i class="bi bi-search"></i>
-        <input type="text" placeholder="Buscar canal..." />
-      </div>-->
       <button
         class="btn-nuevo-registro"
         type="button"
@@ -210,9 +190,9 @@
       <table class="tabla-registros">
         <thead>
           <tr>
-            <th class="text-center">ID</th>
-            <th class="text-center">Nombre del Canal</th>
-            <th class="text-center">Acciones</th>
+            <th>ID</th>
+            <th>Nombre del Canal</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>

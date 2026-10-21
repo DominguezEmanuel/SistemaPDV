@@ -6,7 +6,6 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
   FormControl,
@@ -15,6 +14,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 // Models
 import { CanalRequest, CanalResponse } from '../../../models/Canal';
 // Services
@@ -106,7 +106,10 @@ export class CanalForm implements OnChanges {
     }
 
     if (this.modo === 'editar' && !this.cambiosEnFormulario()) {
-      this.toastr.info('No se realizaron cambios en el canal', 'Sin cambios');
+      this.toastr.warning(
+        'No se realizaron cambios en el canal',
+        'Sin cambios',
+      );
       return;
     }
 

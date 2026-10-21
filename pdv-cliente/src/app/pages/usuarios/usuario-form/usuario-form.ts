@@ -6,19 +6,23 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule, FormControl } from '@angular/forms';
-import { ToastrService } from 'ngx-toastr';
 import {
+  FormsModule,
+  FormControl,
   ReactiveFormsModule,
   FormBuilder,
   FormGroup,
   Validators,
 } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+// Services
+import { UsuarioService } from '../../../core/services/usuario-service';
+import { ToastrService } from 'ngx-toastr';
+// Others
 import { Validadores } from '../../../validators/validadores';
+// Models
 import { UsuarioResponse } from '../../../models/Usuario';
 import { UsuarioRequest } from '../../../models/Usuario';
-import { UsuarioService } from '../../../core/services/usuario-service';
 
 @Component({
   selector: 'app-usuario-form',
@@ -28,15 +32,15 @@ import { UsuarioService } from '../../../core/services/usuario-service';
   styleUrls: ['./usuario-form.css'],
 })
 export class UsuarioForm implements OnChanges {
+  // Variables de entrada/salida del componente
   @Input() usuario: UsuarioResponse | null = null;
   @Input() visible = false;
   @Output() cerrar = new EventEmitter<void>();
   @Output() usuarioCreado = new EventEmitter<UsuarioResponse>();
-
+  // Variables/estructuras del componente
   formUsuario!: FormGroup;
   mostrarPassword: boolean = false;
   mostrarConfirmPassword: boolean = false;
-  nuevoUsuario: UsuarioRequest | null = null;
 
   constructor(
     private usuarioService: UsuarioService,
@@ -49,7 +53,6 @@ export class UsuarioForm implements OnChanges {
     });
   }
 
-  //???
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['visible'] && this.visible) {
       if (!this.usuario) {
@@ -117,32 +120,33 @@ export class UsuarioForm implements OnChanges {
       this.formUsuario.markAllAsTouched();
       return;
     }
-    this.asignarValores();
-    this.crearUsuario();
+    const request = this.asignarValores();
+    this.crearUsuario(request);
   }
 
-  asignarValores(): void {
+  asignarValores(): UsuarioRequest {
     // Carga los valores del formulario
     const valores = this.formUsuario.getRawValue();
-    // Asigna los valores del form a un nuevo usuario
-    this.nuevoUsuario = {
+
+    const request: UsuarioRequest = {
       nombre: valores.nombres,
       apellido: valores.apellido,
       username: valores.username,
       password: valores.password,
       rol: valores.rol,
     };
+
+    return request;
   }
 
-  crearUsuario() {
-    this.usuarioService.createUser(this.nuevoUsuario).subscribe({
+  crearUsuario(request: UsuarioRequest) {
+    this.usuarioService.crearUsuario(request).subscribe({
       next: (result) => {
         this.usuarioCreado.emit(result);
         this.cerrarModal();
       },
       error: (error) => {
         this.toastr.error(error.error.mensaje, 'Error');
-        console.log(error);
       },
     });
   }

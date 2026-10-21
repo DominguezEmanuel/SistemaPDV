@@ -250,7 +250,7 @@
   border-spacing: 0;
 }
 .tabla-registros thead th {
-  text-align: left;
+  text-align: center;
   font-size: 0.68rem;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -374,11 +374,6 @@
     color 0.15s ease,
     border-color 0.15s ease;
   cursor: pointer;
-}
-.btn-accion.editar:hover {
-  background: #dceef8;
-  color: #1c5a85;
-  border-color: #3e93c7;
 }
 .btn-accion.deshabilitar:hover {
   background: #fff3de;
