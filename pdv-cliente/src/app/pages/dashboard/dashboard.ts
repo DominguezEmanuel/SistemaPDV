@@ -49,12 +49,17 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   alertasError = false;
   // Gráficos
   public chart?: Chart;
+  private chartPagos?: Chart;
+
   resumenDiarioCargando = true;
   resumenDiarioError = false;
   private vistaLista = false;
 
   @ViewChild('chartCanvas')
   private chartCanvas!: ElementRef<HTMLCanvasElement>;
+
+  @ViewChild('graficoPagos')
+  private graficoPagos!: ElementRef<HTMLCanvasElement>;
 
   constructor(
     private dashboardService: DashboardService,
@@ -110,8 +115,12 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
       next: (response) => {
         this.reporteVentas = response;
         this.ventas = response.ventas;
+
+        this.actualizarGraficoPagos();
+
         this.ventasCargando = false;
         this.ventasError = false;
+
         if (this.ventas.length > 0) {
           this.consultarRanking();
         }
@@ -163,10 +172,81 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  obtenerPagos(): void {
+  private actualizarGraficoPagos(): void {
     if (this.ventas.length === 0) {
       return;
     }
+
+    let totalEfectivo = 0;
+    let totalTransferencia = 0;
+
+    for (const venta of this.ventas) {
+      for (const pago of venta.pagos) {
+        const importe = pago.importe;
+
+        switch (pago.medioPago) {
+          case 'EFECTIVO':
+            totalEfectivo += importe;
+            break;
+
+          case 'TRANSFERENCIA':
+            totalTransferencia += importe;
+            break;
+        }
+      }
+    }
+
+    const totalPagos = totalEfectivo + totalTransferencia;
+
+    if (this.chartPagos) {
+      this.chartPagos.data.datasets[0].data = [
+        totalEfectivo,
+        totalTransferencia,
+      ];
+
+      this.chartPagos.update();
+      return;
+    }
+
+    this.chartPagos = new Chart(this.graficoPagos.nativeElement, {
+      type: 'pie',
+      data: {
+        labels: ['Efectivo', 'Transferencia'],
+        datasets: [
+          {
+            data: [totalEfectivo, totalTransferencia],
+            backgroundColor: ['#16A34A', '#3B82F6'],
+            borderColor: '#FFFFFF',
+            borderWidth: 2,
+            hoverOffset: 8,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                const importe = Number(context.raw ?? 0);
+                const porcentaje =
+                  totalPagos > 0 ? (importe / totalPagos) * 100 : 0;
+
+                return `${context.label}: ${importe.toLocaleString('es-AR', {
+                  style: 'currency',
+                  currency: 'ARS',
+                  maximumFractionDigits: 2,
+                })} (${porcentaje.toFixed(1)}%)`;
+              },
+            },
+          },
+        },
+      },
+    });
   }
 
   private crearGrafico(resumen: DashboardVentas): void {
