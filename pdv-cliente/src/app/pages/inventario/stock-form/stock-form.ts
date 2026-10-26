@@ -131,7 +131,7 @@ export class StockForm implements OnInit {
 
   buscarProductos(nombre: string): void {
     // Filtra los productos que contengan 'nombre' y están activos
-    this.productoService.buscarPorNombre(nombre).subscribe({
+    this.productoService.filtrarPorNombre(nombre).subscribe({
       next: (response) => {
         this.productos = response;
         if (this.productos.length === 0) {

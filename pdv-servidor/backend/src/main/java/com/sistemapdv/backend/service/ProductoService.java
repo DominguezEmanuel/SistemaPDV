@@ -20,7 +20,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
@@ -40,24 +39,49 @@ public class ProductoService {
     private final VarianteProductoMapper varianteMapper;
     private final ProductoCanalMapper productoCanalMapper;
 
+    /**
+     * Busca un producto por su identificador.
+     *
+     * @param idProducto identificador del producto
+     * @return datos del producto encontrado
+     */
     @Transactional(readOnly = true)
-    public ProductoResponseDTO findById(Integer id){
-        Producto producto = productoRepository.findByIdWithCategoria(id)
-                .orElseThrow( ()->
-                        new ResourceNotFoundException("Producto con ID " + id + " no encontrado"));
+    public ProductoResponseDTO buscarPorId(Integer idProducto){
+        Producto producto = productoRepository.findById(idProducto)
+                .orElseThrow( ()-> new ResourceNotFoundException("Producto con ID " + idProducto + " no encontrado"));
         return productoMapper.toResponseDTO(producto);
     }
 
+    /**
+     * Busca un producto por su nombre.
+     *
+     * @param nombre nombre del producto
+     * @return datos del producto encontrado
+     */
     @Transactional(readOnly = true)
-    public ProductoResponseDTO findByName(String nombre){
-        Producto producto = productoRepository.findByNombreWithCategoria(nombre)
-                .orElseThrow(()->
-                        new ResourceNotFoundException("Producto con nombre " + nombre + " no encontrado"));
+    public ProductoResponseDTO buscarPorNombre(String nombre){
+
+        if(nombre.isBlank()){
+            throw new IllegalArgumentException("Debe ingresar el texto para realizar la búsqueda");
+        }
+
+        Producto producto = productoRepository.findByNombreIgnoreCase(nombre)
+                .orElseThrow(()-> new ResourceNotFoundException("Producto con nombre " + nombre + " no encontrado"));
+
         return productoMapper.toResponseDTO(producto);
     }
 
+    /**
+     * Busca productos aplicando los filtros indicados.
+     *
+     * @param nombre nombre o texto para filtrar
+     * @param idCategoria identificador de la categoría
+     * @param activo estado del producto
+     * @param pageable configuración de paginación
+     * @return página de productos que cumplen los filtros
+     */
     @Transactional(readOnly = true)
-    public Page<ProductoResponseDTO> filterByFilters(String nombre,
+    public Page<ProductoResponseDTO> buscarPorFiltros(String nombre,
                                                      Integer idCategoria,
                                                      Boolean activo,
                                                      Pageable pageable){
@@ -87,8 +111,16 @@ public class ProductoService {
                 .map(productoMapper::toResponseDTO);
     }
 
+    /**
+     * Obtiene productos filtrados y ordenados para generar un PDF.
+     *
+     * @param nombre nombre o texto para filtrar
+     * @param idCategoria identificador de la categoría
+     * @param activo estado del producto
+     * @return lista de productos que cumplen los filtros
+     */
     @Transactional(readOnly = true)
-    public List<ProductoResponseDTO> getProductsPdf(String nombre, Integer idCategoria, Boolean activo){
+    public List<ProductoResponseDTO> filtrarParaPdf(String nombre, Integer idCategoria, Boolean activo){
         Specification<Producto> specification = (root, query, cb) -> null;
 
         if(nombre != null && !nombre.isBlank()){
@@ -96,15 +128,11 @@ public class ProductoService {
         }
 
         if (idCategoria != null) {
-            specification = specification.and(
-                    ProductoSpecification.perteneceACategoria(idCategoria)
-            );
+            specification = specification.and(ProductoSpecification.perteneceACategoria(idCategoria));
         }
 
         if (activo != null) {
-            specification = specification.and(
-                    ProductoSpecification.tieneEstado(activo)
-            );
+            specification = specification.and(ProductoSpecification.tieneEstado(activo));
         }
 
         return productoRepository
@@ -116,9 +144,16 @@ public class ProductoService {
                 .toList();
     }
 
+    /**
+     * Busca productos activos que coinciden con el nombre indicado.
+     *
+     * @param nombre nombre o texto para filtrar
+     * @return lista de productos coincidentes
+     */
     @Transactional(readOnly = true)
-    public List<ProductoResponseDTO> filterByName(String nombre){
-        Specification<Producto> specification = (root, query, cb) -> null;
+    public List<ProductoResponseDTO> filtrarPorNombre(String nombre){
+        Specification<Producto> specification =
+                (root, query, cb) -> null;
 
         // Filtra por nombre y 'activo' == true
         if(nombre != null && !nombre.isBlank()){
@@ -137,8 +172,14 @@ public class ProductoService {
                 .toList();
     }
 
+    /**
+     * Obtiene el stock registrado para un producto.
+     *
+     * @param idProducto identificador del producto
+     * @return lista de existencias del producto
+     */
     @Transactional(readOnly = true)
-    public List<StockProductoResponseDTO> getStockByProductId(Integer idProducto){
+    public List<StockProductoResponseDTO> obtenerStockProducto(Integer idProducto){
         if(!productoRepository.existsById(idProducto))
             throw new ResourceNotFoundException("El producto con ID " +
                     idProducto + " no existe");
@@ -151,35 +192,52 @@ public class ProductoService {
                 .toList();
     }
 
+    /**
+     * Obtiene los productos paginados.
+     *
+     * @param pageable configuración de paginación
+     * @return página de productos
+     */
     @Transactional(readOnly = true)
-    public Page<ProductoResponseDTO> findAllProducts(Pageable pageable){
+    public Page<ProductoResponseDTO> obtenerProductos(Pageable pageable){
         Page<Producto> productos = productoRepository.findAll(pageable);
         return productos.map(productoMapper::toResponseDTO);
     }
 
-    // Mejorar
+    /**
+     * Obtiene las variantes asociadas a un producto.
+     *
+     * @param idProducto identificador del producto
+     * @return lista de variantes del producto
+     */
     @Transactional(readOnly = true)
-    public List<VarianteProductoResponseDTO> getVariantsByProduct(Integer idProducto){
-        // Verificar que el ID de Producto existe
+    public List<VarianteProductoResponseDTO> obtenerVariantesProducto(Integer idProducto){
+
         if(!productoRepository.existsById(idProducto))
             throw new ResourceNotFoundException("Producto con ID " + idProducto + " no encontrado");
-        // Buscar las variantes del producto
-        List<VarianteProducto> variantes = varianteRepository.findByProductoId(idProducto);
 
-        return variantes
-                .stream()
+        // Buscar las variantes del producto
+        List<VarianteProducto> variantes = varianteRepository.findByProductoIdProducto(idProducto);
+
+        return variantes.stream()
                 .map(varianteMapper::toResponseDTO)
                 .toList();
     }
 
+    /**
+     * Crea un producto y, si corresponde, su variante única.
+     *
+     * @param request datos para crear el producto
+     * @return datos del producto creado
+     */
     @Transactional
-    public ProductoResponseDTO createProduct(ProductoRequestDTO request){
+    public ProductoResponseDTO crearProducto(ProductoRequestDTO request){
         // Validar Categoria existente
         Categoria categoria = categoriaRepository.findById(request.getIdCategoria())
                 .orElseThrow(()-> new ResourceNotFoundException(
                         "Categoria con ID " + request.getIdCategoria()
-                        + " no encontrada"
-                ));
+                                + " no encontrada"));
+
         // Asegurar que el precio mayorista sea menor al minorista
         if(request.getPrecioMayorista().compareTo(request.getPrecioMinorista()) > 0)
             throw new IllegalArgumentException("El precio mayorista no puede ser mayor " +
@@ -193,39 +251,46 @@ public class ProductoService {
             throw new IllegalArgumentException("La imagen es obligatoria para crear el producto");
         }
 
-        if (Boolean.TRUE.equals(request.getTieneVariantes())
-                && !request.getCodigoBarras().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "El código de barras debe registrarse individualmente en cada variante"
-            );
+        // Validar que para un producto CON VARIANTES, no se ingrese un código de barras para registrarlo
+        if (request.getTieneVariantes() && !request.getCodigoBarras().isEmpty()) {
+            throw new IllegalArgumentException("El código de barras debe registrarse individualmente en cada variante");
         }
 
-        String imagenUrl = cloudinaryService.uploadImage(request.getImagen());
+        String imagenUrl = cloudinaryService.subirImagen(request.getImagen());
 
         Producto nuevoProducto = productoMapper.toProducto(request, categoria, imagenUrl);
 
         productoRepository.save(nuevoProducto);
 
-        // Crear variante 'UNICA'
-        if(Boolean.FALSE.equals(nuevoProducto.getTieneVariantes())){
+        // Crear variante 'UNICA' si corresponde
+        if(!nuevoProducto.getTieneVariantes()){
             crearVarianteUnica(nuevoProducto, request.getCodigoBarras());
         }
 
         return productoMapper.toResponseDTO(nuevoProducto);
     }
 
+    /**
+     * Crea la variante única de un producto.
+     *
+     * @param producto producto al que pertenece la variante
+     * @param codigoBarras código de barras de la variante
+     */
     private void crearVarianteUnica(Producto producto, String codigoBarras){
+
+        if(codigoBarras != null){
+            if(varianteRepository.existsByCodigoBarras(codigoBarras)){
+                throw new ResourceDuplicatedException("El código de barras ya se encuentra registrado");
+            }
+        }
+
         VarianteProducto varianteUnica = VarianteProducto.builder()
                 .nombre("Unica")
-                .codigoBarras(!codigoBarras.isEmpty() ? codigoBarras : null)
+                .codigoBarras(codigoBarras)
                 .codigoInterno(" ")
                 .activo(true)
                 .producto(producto)
                 .build();
-
-        if(varianteUnica.getCodigoBarras() != null)
-            if(varianteRepository.existsByCodigoBarras(varianteUnica.getCodigoBarras()))
-                throw new ResourceDuplicatedException("El código de barras ya se encuentra registrado");
 
         varianteUnica = varianteRepository.save(varianteUnica);
 
@@ -234,33 +299,23 @@ public class ProductoService {
         varianteRepository.save(varianteUnica);
     }
 
+    /**
+     * Cambia el estado de un producto.
+     *
+     * @param idProducto identificador del producto
+     * @param activo nuevo estado del producto
+     * @return datos del producto actualizado
+     */
     @Transactional
-    public ProductoResponseDTO updateImage(Integer idProducto, MultipartFile imagen){
+    public ProductoResponseDTO cambiarEstado(Integer idProducto, boolean activo){
         Producto producto = productoRepository.findById(idProducto)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Producto con id " + idProducto + " no encontrado"
-                        ));
+                .orElseThrow(() -> new ResourceNotFoundException("Producto con ID "
+                        + idProducto + " no encontrado"));
 
-        String imagenUrl = cloudinaryService.uploadImage(imagen);
-
-        producto.setImagen(imagenUrl);
-
-        return productoMapper.toResponseDTO(producto);
-    }
-
-    @Transactional
-    public ProductoResponseDTO changeStatusProduct(Integer idProducto, boolean activo){
-        Producto producto = productoRepository.findById(idProducto)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Producto con ID " + idProducto + " no encontrado"
-                        ));
-
+        // Comprobar que el producto un estado diferente al enviado
         if(producto.getActivo().equals(activo)){
-            throw new IllegalArgumentException(
-                    "El producto ya se encuentra "
-                            + (activo ? "habilitado" : "deshabilitado"));
+            throw new IllegalArgumentException("El producto ya se encuentra "
+                    + (activo ? "activo" : "inactivo"));
         }
 
         producto.setActivo(activo);
@@ -269,13 +324,20 @@ public class ProductoService {
     }
 
 
+    /**
+     * Actualiza los datos de un producto existente.
+     *
+     * @param idProducto identificador del producto
+     * @param request nuevos datos del producto
+     * @return datos del producto actualizado
+     */
     @Transactional
-    public ProductoResponseDTO updateProduct(Integer id,
-                                             ProductoRequestDTO request){
+    public ProductoResponseDTO actualizarProducto(Integer idProducto, ProductoRequestDTO request){
+
         // Buscar el producto
-        Producto producto = productoRepository.findById(id)
-                .orElseThrow(()->
-                        new ResourceNotFoundException("Producto con ID " + id + " no encontrado"));
+        Producto producto = productoRepository.findById(idProducto)
+                .orElseThrow(()-> new ResourceNotFoundException("Producto con ID "
+                        + idProducto + " no encontrado"));
 
         // Buscar la categoría
         Categoria categoria = categoriaRepository.findById(request.getIdCategoria())
@@ -286,24 +348,17 @@ public class ProductoService {
         Optional<Producto> productoExistente =
                 productoRepository.findByNombreIgnoreCase(request.getNombre());
 
-        if(productoExistente.isPresent() &&
-            !productoExistente.get().getIdProducto().equals(id)){
+        if(productoExistente.isPresent() && !productoExistente.get().getIdProducto().equals(idProducto)){
             throw new ResourceDuplicatedException("Ya existe un producto con ese nombre");
         }
 
         // Validar precios
-        if (request.getPrecioMayorista()
-                .compareTo(request.getPrecioMinorista()) > 0) {
-            throw new IllegalArgumentException(
-                    "El precio mayorista no puede ser mayor al precio minorista"
-            );
+        if (request.getPrecioMayorista().compareTo(request.getPrecioMinorista()) > 0) {
+            throw new IllegalArgumentException("El precio mayorista no puede ser mayor al precio minorista");
         }
 
-        if (!producto.getTieneVariantes()
-                .equals(request.getTieneVariantes())) {
-            throw new IllegalArgumentException(
-                    "No se puede modificar si un producto posee variantes después de su creación"
-            );
+        if (!producto.getTieneVariantes().equals(request.getTieneVariantes())) {
+            throw new IllegalArgumentException("No se puede modificar si un producto posee variantes después de su creación");
         }
 
         // Actualizar datos editables
@@ -311,7 +366,7 @@ public class ProductoService {
         
         // Actualizar imagen solo si se proporciona una nueva
         if(request.getImagen() != null && !request.getImagen().isEmpty()) {
-            String imagenUrl = cloudinaryService.uploadImage(request.getImagen());
+            String imagenUrl = cloudinaryService.subirImagen(request.getImagen());
             producto.setImagen(imagenUrl);
         }
         
@@ -330,10 +385,11 @@ public class ProductoService {
      * @return Listado de todas las configuraciones asociadas al producto
      */
     @Transactional(readOnly = true)
-    public List<ProductoCanalResponseDTO> getChannelsByProduct(Integer idProducto){
+    public List<ProductoCanalResponseDTO> obtenerConfiguracionesProducto(Integer idProducto){
+
         if(!productoRepository.existsById(idProducto)){
             throw new ResourceNotFoundException("El producto con ID " +
-            idProducto + " no existe");
+                    idProducto + " no existe");
         }
 
         return productoCanalRepository.findByProductoIdProducto(idProducto)

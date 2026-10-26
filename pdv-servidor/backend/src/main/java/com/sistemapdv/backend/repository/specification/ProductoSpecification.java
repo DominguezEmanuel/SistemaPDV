@@ -5,14 +5,13 @@ import com.sistemapdv.backend.entity.ProductoCanal;
 import com.sistemapdv.backend.entity.VarianteProducto;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
-import org.springframework.boot.autoconfigure.rsocket.RSocketProperties;
 import org.springframework.data.jpa.domain.Specification;
 
 public class ProductoSpecification {
 
     /**
      * Crea un criterio de búsqueda que busca el texto en el nombre del producto,
-     * el nombre de sus variantes y el código de barras de estas, sin distinguir
+     * nombre de variante o código de barras de variante, sin distinguir
      * mayúsculas de minúsculas. Si el texto es nulo o está vacío, no restringe
      * los resultados.
      *
@@ -20,7 +19,7 @@ public class ProductoSpecification {
      * @return especificación para filtrar productos por nombre o datos de sus variantes
      */
     public static Specification<Producto> contieneTexto(String texto){
-        Specification<Producto> busqueda = (root, query, cb) -> {
+        return (root, query, cb) -> {
 
             if(texto == null || texto.trim().isEmpty()){
                 return cb.conjunction();
@@ -50,8 +49,6 @@ public class ProductoSpecification {
                     )
             );
         };
-
-        return busqueda;
     }
 
     /**

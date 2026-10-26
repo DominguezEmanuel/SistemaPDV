@@ -22,7 +22,7 @@ public class Producto {
     @Column(name = "nombre", nullable = false, length = 150)
     private String nombre;
 
-    @Column(name = "imagen", nullable = false, length = 255)
+    @Column(name = "imagen", nullable = false)
     private String imagen;
 
     @Column(name = "precio_minorista", nullable = false)

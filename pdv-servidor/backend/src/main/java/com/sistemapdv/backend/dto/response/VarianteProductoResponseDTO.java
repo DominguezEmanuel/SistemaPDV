@@ -16,6 +16,7 @@ public class VarianteProductoResponseDTO {
     private String codigoBarras;
     private String codigoInterno;
     private Boolean activo;
+
     private Integer idProducto;
     private String nombreProducto;
     private BigDecimal precioMinorista;

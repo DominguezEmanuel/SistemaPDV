@@ -6,8 +6,6 @@ import org.openpdf.text.*;
 import org.openpdf.text.pdf.PdfPCell;
 import org.openpdf.text.pdf.PdfPTable;
 import org.openpdf.text.pdf.PdfWriter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
@@ -22,10 +20,7 @@ public class PdfService {
     private static final DateTimeFormatter FORMATO_FECHA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(PdfService.class);
-
-    public byte[] generatePdfProduct(List<ProductoResponseDTO> products) {
+    public byte[] generarPdfProductos(List<ProductoResponseDTO> products) {
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
@@ -68,8 +63,6 @@ public class PdfService {
 
             document.add(numberProducts);
 
-            // Filtros
-
             // Tabla
             PdfPTable table = new PdfPTable(5);
 
@@ -84,22 +77,22 @@ public class PdfService {
             });
 
             // Encabezados
-            addHeading(table, "Producto");
-            addHeading(table, "Categoría");
-            addHeading(table, "Minorista");
-            addHeading(table, "Mayorista");
-            addHeading(table, "Estado");
+            agregarEncabezado(table, "Producto");
+            agregarEncabezado(table, "Categoría");
+            agregarEncabezado(table, "Minorista");
+            agregarEncabezado(table, "Mayorista");
+            agregarEncabezado(table, "Estado");
 
             for(ProductoResponseDTO product: products){
-                addCell(table, product.getNombre());
+                agregarCelda(table, product.getNombre());
 
-                addCell(table, product.getCategoria().getNombre());
+                agregarCelda(table, product.getCategoria().getNombre());
 
-                addCell(table, formatPryce(product.getPrecioMinorista()));
+                agregarCelda(table, formatearPrecio(product.getPrecioMinorista()));
 
-                addCell(table, formatPryce(product.getPrecioMayorista()));
+                agregarCelda(table, formatearPrecio(product.getPrecioMayorista()));
 
-                addCell(table, product.getActivo() ? "Activo" : "Inactivo");
+                agregarCelda(table, product.getActivo() ? "Activo" : "Inactivo");
             }
 
             document.add(table);
@@ -109,14 +102,11 @@ public class PdfService {
             return outputStream.toByteArray();
 
         } catch (DocumentException e) {
-            //System.err.println(e.getMessage());
-            logger.error("Error al preparar documento PDF", e);
-
             throw new ResourceNotFoundException("Error al preparar el documento PDF");
         }
     }
 
-    private void addHeading(PdfPTable table, String text){
+    private void agregarEncabezado(PdfPTable table, String text){
         Font font = new Font(
                 Font.HELVETICA,
                 9,
@@ -134,7 +124,7 @@ public class PdfService {
         table.addCell(cell);
     }
 
-    private void addCell(PdfPTable table, String text){
+    private void agregarCelda(PdfPTable table, String text){
         Font font = new Font(
                 Font.HELVETICA,
                 8,
@@ -155,13 +145,11 @@ public class PdfService {
         table.addCell(cell);
     }
 
-    private String formatPryce(BigDecimal pryce){
+    private String formatearPrecio(BigDecimal pryce){
         if(pryce == null){
             return "-";
         }
 
         return "$ " + pryce;
     }
-
-
 }

@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environment/environment';
 import { VarianteRequest, VarianteResponse } from '../../models/Variante';
 import { Observable } from 'rxjs';
-import { StockProductoResponse } from '../../models/Producto';
 @Injectable({
   providedIn: 'root',
 })

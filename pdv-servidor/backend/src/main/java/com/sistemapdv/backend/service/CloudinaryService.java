@@ -21,18 +21,14 @@ public class CloudinaryService {
         this.cloudinary = cloudinary;
     }
 
-    private void validateImage(MultipartFile file) {
+    private void validarImagen(MultipartFile file) {
 
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "La imagen del producto es obligatoria"
-            );
+            throw new IllegalArgumentException("La imagen del producto es obligatoria");
         }
 
         if (file.getSize() > MAX_SIZE) {
-            throw new IllegalArgumentException(
-                    "La imagen no puede superar los 2 MB"
-            );
+            throw new IllegalArgumentException("La imagen no puede superar los 2 MB");
         }
 
         String fileName = file.getOriginalFilename();
@@ -60,9 +56,9 @@ public class CloudinaryService {
         return name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".png");
     }
 
-    public String uploadImage(MultipartFile file){
+    public String subirImagen(MultipartFile file){
 
-        validateImage(file);
+        validarImagen(file);
 
         try{
             Map result = cloudinary.uploader().upload(

@@ -19,5 +19,6 @@ public class ProductoResponseDTO {
     private Integer minimoMayorista;
     private Boolean activo;
     private Boolean tieneVariantes;
+
     private CategoriaDTO categoria;
 }

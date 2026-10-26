@@ -136,7 +136,7 @@ export class Productos implements OnInit {
 
     this.estado = null;
 
-    this.aplicarFiltros();
+    this.cargarProductos();
   }
 
   verFormulario(producto?: ProductoResponse): void {

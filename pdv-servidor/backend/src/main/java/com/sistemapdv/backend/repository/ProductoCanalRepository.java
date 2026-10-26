@@ -13,9 +13,6 @@ public interface ProductoCanalRepository extends JpaRepository<ProductoCanal, In
     // Todos los canales asociados a un producto
     List<ProductoCanal> findByProductoIdProducto(Integer idProducto);
 
-    // Todos los canales asociados a una venta
-    List<ProductoCanal> findByCanalVentaIdCanalVenta(Integer idCanal);
-
     // Asociación específica Producto + Canal
     Optional<ProductoCanal> findByProductoIdProductoAndCanalVentaIdCanalVenta(
             Integer idProducto,

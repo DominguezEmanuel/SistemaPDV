@@ -56,13 +56,13 @@ export class ProductViewModalComponent implements OnChanges {
     },
     {
       id: 'variantes',
-      label: 'Variantes del producto',
+      label: 'Variantes',
       icon: 'bi bi-boxes',
     },
     { id: 'stock', label: 'Stock', icon: 'bi bi-columns-gap' },
     {
       id: 'comercial',
-      label: 'Configuración Comercial',
+      label: 'Configuración comercial',
       icon: 'bi bi-tag',
     },
   ];

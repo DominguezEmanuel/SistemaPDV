@@ -17,10 +17,8 @@ public class ProductoMapper {
         this.categoriaMapper = categoriaMapper;
     }
 
-    public Producto toProducto(ProductoRequestDTO dto,
-                               Categoria categoria,
-                               String imagen){
-        Producto producto = Producto.builder()
+    public Producto toProducto(ProductoRequestDTO dto, Categoria categoria, String imagen){
+        return Producto.builder()
                 .nombre(dto.getNombre().trim())
                 .imagen(imagen)
                 .precioMinorista(dto.getPrecioMinorista())
@@ -30,12 +28,10 @@ public class ProductoMapper {
                 .tieneVariantes(dto.getTieneVariantes())
                 .categoria(categoria)
                 .build();
-
-        return producto;
     }
 
     public ProductoResponseDTO toResponseDTO(Producto producto){
-        ProductoResponseDTO dto = ProductoResponseDTO.builder()
+        return ProductoResponseDTO.builder()
                 .idProducto(producto.getIdProducto())
                 .nombre(producto.getNombre())
                 .imagen(producto.getImagen())
@@ -46,7 +42,6 @@ public class ProductoMapper {
                 .tieneVariantes(producto.getTieneVariantes())
                 .categoria(categoriaMapper.toResponseDTO(producto.getCategoria()))
                 .build();
-        return dto;
     }
 
     public StockProductoResponseDTO toStockProductoDTO(Stock stock){

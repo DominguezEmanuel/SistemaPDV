@@ -83,7 +83,7 @@ export class ProductoService {
     });
   }
 
-  buscarPorNombre(nombre: string): Observable<ProductoResponse[]> {
+  filtrarPorNombre(nombre: string): Observable<ProductoResponse[]> {
     const params = new HttpParams().set('nombre', nombre.trim());
 
     return this.http.get<ProductoResponse[]>(`${this.hostBase}filtrar/nombre`, {

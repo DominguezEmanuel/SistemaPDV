@@ -38,7 +38,6 @@ public class ProductoRequestDTO {
     @NotNull(message = "Debe seleccionar una categoría")
     private Integer idCategoria;
 
-    // Solamente lo utilizarán aquellos productos que NO tengan variantes pero SÍ tienen código de barras
-    // para ser consultados
+    // Solamente lo utilizarán aquellos productos que NO tengan variantes pero SÍ tienen código de barras para ser consultados
     private String codigoBarras;
 }

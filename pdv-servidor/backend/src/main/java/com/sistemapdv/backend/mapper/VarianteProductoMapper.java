@@ -10,14 +10,13 @@ import org.springframework.stereotype.Component;
 public class VarianteProductoMapper {
 
     public VarianteProducto toVariante(VarianteProductoRequestDTO dto, Producto producto){
-        VarianteProducto variante = VarianteProducto.builder()
+        return VarianteProducto.builder()
                 .nombre(dto.getNombre())
                 .codigoBarras(dto.getCodigoBarras())
                 .codigoInterno(" ")
                 .activo(true)
                 .producto(producto)
                 .build();
-        return variante;
     }
 
     public VarianteProductoResponseDTO toResponseDTO(VarianteProducto variante){

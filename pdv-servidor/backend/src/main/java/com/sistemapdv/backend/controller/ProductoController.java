@@ -16,7 +16,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -28,101 +27,86 @@ public class ProductoController {
     private final ProductoService productoService;
     private final PdfService pdfService;
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ProductoResponseDTO> findById(@PathVariable Integer id){
-        ProductoResponseDTO productoEncontrado = productoService.findById(id);
+    @GetMapping("/{idProducto}")
+    public ResponseEntity<ProductoResponseDTO> buscarPorId(@PathVariable Integer idProducto){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productoEncontrado);
+                .body(productoService.buscarPorId(idProducto));
     }
 
-    @GetMapping("/buscar/{nombre}")
-    public ResponseEntity<ProductoResponseDTO> findByName(@PathVariable String nombre){
-        ProductoResponseDTO productoEncontrado = productoService.findByName(nombre);
+    @GetMapping("/buscar")
+    public ResponseEntity<ProductoResponseDTO> buscarPorNombre(@RequestParam String nombre){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productoEncontrado);
+                .body(productoService.buscarPorNombre(nombre));
     }
 
     @GetMapping("/filtrar")
-    public PagedModel<ProductoResponseDTO> findByFilters(@RequestParam(required = false) String nombre,
-                                                         @RequestParam(required = false) Integer idCategoria,
-                                                         @RequestParam(required = false) Boolean activo,
-                                                         @PageableDefault(sort = "nombre", direction = Sort.Direction.ASC)
-                                                             Pageable pageable){
-        Page<ProductoResponseDTO> productosFiltrados = productoService.filterByFilters(nombre, idCategoria, activo, pageable);
-
-        return new PagedModel<>(productosFiltrados);
+    public PagedModel<ProductoResponseDTO> buscarPorFiltros(@RequestParam(required = false) String nombre,
+                                                            @RequestParam(required = false) Integer idCategoria,
+                                                            @RequestParam(required = false) Boolean activo,
+                                                            @PageableDefault(sort = "nombre", direction = Sort.Direction.ASC)
+                                                                Pageable pageable){
+        return new PagedModel<>(productoService.buscarPorFiltros(nombre, idCategoria, activo, pageable));
     }
 
     @GetMapping("/filtrar/nombre")
-    public ResponseEntity<List<ProductoResponseDTO>> filterByNameProduct(@RequestParam String nombre){
+    public ResponseEntity<List<ProductoResponseDTO>> filtrarPorNombre(@RequestParam String nombre){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productoService.filterByName(nombre));
+                .body(productoService.filtrarPorNombre(nombre));
     }
 
     @GetMapping("/")
-    public PagedModel<ProductoResponseDTO> findAllProducts(@PageableDefault(sort = "nombre", direction = Sort.Direction.ASC)
-                                                         Pageable pageable){
-        Page<ProductoResponseDTO> productos = productoService.findAllProducts(pageable);
+    public PagedModel<ProductoResponseDTO> obtenerProductos(@PageableDefault(sort = "nombre", direction = Sort.Direction.ASC)
+                                                                Pageable pageable){
+        Page<ProductoResponseDTO> productos = productoService.obtenerProductos(pageable);
         return new PagedModel<>(productos);
     }
 
-    @GetMapping("{id}/variantes")
-    public ResponseEntity<List<VarianteProductoResponseDTO>> getVariantsByProduct(@PathVariable Integer id){
+    @GetMapping("{idProducto}/variantes")
+    public ResponseEntity<List<VarianteProductoResponseDTO>> obtenerVariantesProducto(@PathVariable Integer idProducto){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productoService.getVariantsByProduct(id));
+                .body(productoService.obtenerVariantesProducto(idProducto));
     }
 
     @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ProductoResponseDTO> createProduct(
-            @Valid @ModelAttribute ProductoRequestDTO request){
-        ProductoResponseDTO nuevoProducto = productoService.createProduct(request);
+    public ResponseEntity<ProductoResponseDTO> crearProducto(@Valid @ModelAttribute ProductoRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(nuevoProducto);
+                .body(productoService.crearProducto(request));
     }
 
     @PatchMapping("/estado/{idProducto}")
-    public ResponseEntity<ProductoResponseDTO> changeStatus(@PathVariable Integer idProducto,
-                                                            @RequestParam Boolean activo){
-        ProductoResponseDTO response = productoService.changeStatusProduct(idProducto, activo);
+    public ResponseEntity<ProductoResponseDTO> cambiarEstado(@PathVariable Integer idProducto,
+                                                             @RequestParam boolean activo){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(response);
+                .body(productoService.cambiarEstado(idProducto, activo));
     }
 
-    @PatchMapping("/imagen/{idProducto}")
-    public ResponseEntity<ProductoResponseDTO> updateImage(@PathVariable Integer idProducto,
-                                                           @RequestParam MultipartFile imagen){
+    @PutMapping(value = "/{idProducto}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ProductoResponseDTO> actualizarProducto(@PathVariable Integer idProducto,
+                                                                  @Valid @ModelAttribute ProductoRequestDTO request){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productoService.updateImage(idProducto, imagen));
-    }
-
-
-    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ProductoResponseDTO> updateProduct(@PathVariable Integer id,
-                                                             @Valid @ModelAttribute ProductoRequestDTO request){
-        ProductoResponseDTO productoActualizado = productoService.updateProduct(id, request);
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(productoActualizado);
+                .body(productoService.actualizarProducto(idProducto, request));
     }
 
     @GetMapping("/{idProducto}/stock")
-    public ResponseEntity<List<StockProductoResponseDTO>> getStockByProduct(@PathVariable Integer idProducto){
+    public ResponseEntity<List<StockProductoResponseDTO>> obtenerStockProducto(@PathVariable Integer idProducto){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productoService.getStockByProductId(idProducto));
+                .body(productoService.obtenerStockProducto(idProducto));
     }
 
     @GetMapping("/{idProducto}/canales")
-    public ResponseEntity<List<ProductoCanalResponseDTO>> getChannelsByProduct(@PathVariable Integer idProducto){
-        return ResponseEntity.status(HttpStatus.OK).body(productoService.getChannelsByProduct(idProducto));
+    public ResponseEntity<List<ProductoCanalResponseDTO>> obtenerCanalesVentaProducto(@PathVariable Integer idProducto){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(productoService.obtenerConfiguracionesProducto(idProducto));
     }
 
     @GetMapping("/exportar-pdf")
-    public ResponseEntity<byte[]> exportPdf(@RequestParam(required = false) String nombre,
-                                            @RequestParam(required = false) Integer idCategoria,
-                                            @RequestParam(required = false) Boolean activo){
+    public ResponseEntity<byte[]> exportarPdf(@RequestParam(required = false) String nombre,
+                                              @RequestParam(required = false) Integer idCategoria,
+                                              @RequestParam(required = false) Boolean activo){
 
-        List<ProductoResponseDTO> productos = productoService.getProductsPdf(nombre, idCategoria, activo);
+        List<ProductoResponseDTO> productos = productoService.filtrarParaPdf(nombre, idCategoria, activo);
 
-        byte[] pdf = pdfService.generatePdfProduct(productos);
+        byte[] pdf = pdfService.generarPdfProductos(productos);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
