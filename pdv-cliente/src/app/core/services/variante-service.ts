@@ -21,13 +21,13 @@ export class VarianteService {
     );
   }
 
-  crearVariante(request: VarianteRequest | null): Observable<VarianteResponse> {
+  crearVariante(request: VarianteRequest): Observable<VarianteResponse> {
     return this.http.post<VarianteResponse>(`${this.hostBase}`, request);
   }
 
   actualizarVariante(
     idVariante: number,
-    request: VarianteRequest | null,
+    request: VarianteRequest,
   ): Observable<VarianteResponse> {
     return this.http.put<VarianteResponse>(
       `${this.hostBase}${idVariante}`,

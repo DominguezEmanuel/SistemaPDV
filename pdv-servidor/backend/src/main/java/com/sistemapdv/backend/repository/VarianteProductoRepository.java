@@ -14,7 +14,5 @@ public interface VarianteProductoRepository extends JpaRepository<VarianteProduc
 
     Optional<VarianteProducto> findByCodigoBarras(String codigoBarras);
 
-    Optional<VarianteProducto> findByCodigoInterno(String codigoInterno);
-
     boolean existsByCodigoBarras(String codigoBarras);
 }

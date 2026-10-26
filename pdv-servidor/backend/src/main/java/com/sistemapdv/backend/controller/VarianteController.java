@@ -18,54 +18,41 @@ public class VarianteController {
 
     private final VarianteProductoService varianteService;
 
-    @GetMapping("/{id}")
-    public ResponseEntity<VarianteProductoResponseDTO> getVariantById(@PathVariable Integer id){
-        VarianteProductoResponseDTO varianteEncontrada = varianteService.getVariantById(id);
+    @GetMapping("/{idVariante}")
+    public ResponseEntity<VarianteProductoResponseDTO> obtenerPorId(@PathVariable Integer idVariante){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(varianteEncontrada);
+                .body(varianteService.obtenerPorId(idVariante));
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<VarianteProductoResponseDTO>> getAllVariants(){
+    public ResponseEntity<List<VarianteProductoResponseDTO>> obtenerVariantes(){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(varianteService.getAllVariants());
+                .body(varianteService.obtenerVariantes());
     }
 
-    @GetMapping("/codigo-barras/{codigoBarras}")
-    public ResponseEntity<VarianteProductoResponseDTO> getVariantByBarCode(@PathVariable String codigoBarras){
-        VarianteProductoResponseDTO varianteEncontrada = varianteService.findByBarCode(codigoBarras);
+    @GetMapping("/codigo-barras")
+    public ResponseEntity<VarianteProductoResponseDTO> obtenerPorCodigoBarras(@RequestParam String codigoBarras){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(varianteEncontrada);
-    }
-
-    @GetMapping("/codigo-interno/{codigoInterno}")
-    public ResponseEntity<VarianteProductoResponseDTO> getVariantByInternCode(@PathVariable String codigoInterno){
-        VarianteProductoResponseDTO varianteEncontrada = varianteService.findByInternCode(codigoInterno);
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(varianteEncontrada);
+                .body(varianteService.obtenerPorCodigoBarras(codigoBarras));
     }
 
     @PostMapping("/")
-    public ResponseEntity<VarianteProductoResponseDTO> createVariant(
-            @Valid @RequestBody VarianteProductoRequestDTO request){
-        VarianteProductoResponseDTO response = varianteService.createVariant(request);
+    public ResponseEntity<VarianteProductoResponseDTO> crearVariante(@Valid @RequestBody VarianteProductoRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(response);
+                .body(varianteService.crearVariante(request));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<VarianteProductoResponseDTO> updateVariant(@PathVariable Integer id,
-                                                                     @Valid @RequestBody VarianteProductoRequestDTO request){
-        VarianteProductoResponseDTO varianteActualizada = varianteService.updateVariant(id, request);
+    @PutMapping("/{idVariante}")
+    public ResponseEntity<VarianteProductoResponseDTO> actualizarVariante(@PathVariable Integer idVariante,
+                                                                          @Valid @RequestBody VarianteProductoRequestDTO request){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(varianteActualizada);
+                .body(varianteService.actualizarVariante(idVariante, request));
     }
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<VarianteProductoResponseDTO> changeStatusVariant(@PathVariable Integer id,
-                                                                           @RequestParam boolean activo){
-        VarianteProductoResponseDTO variante = varianteService.changeStatusVariant(id, activo);
+    @PatchMapping("/{idVariante}")
+    public ResponseEntity<VarianteProductoResponseDTO> cambiarEstado(@PathVariable Integer idVariante,
+                                                                     @RequestParam boolean activo){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(variante);
+                .body(varianteService.cambiarEstado(idVariante, activo));
     }
 }

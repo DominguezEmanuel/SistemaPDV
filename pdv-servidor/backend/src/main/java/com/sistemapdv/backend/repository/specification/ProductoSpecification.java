@@ -66,6 +66,20 @@ public class ProductoSpecification {
     }
 
     /**
+     * Crea un criterio que selecciona los productos según su estado de actividad.
+     *
+     * @param activo estado de actividad que deben tener los productos
+     * @return especificación para filtrar productos por estado
+     */
+    public static Specification<Producto> tieneEstado(Boolean activo) {
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.equal(
+                        root.get("activo"),
+                        activo
+                );
+    }
+
+    /**
      * Crea un criterio que busca si un producto tiene una configuración Producto-Canal para
      * el canal de venta seleccionado
      *
@@ -98,20 +112,6 @@ public class ProductoSpecification {
                 cb.like(
                         cb.lower(root.get("nombre")),
                         "%" + nombre.toLowerCase() + "%"
-                );
-    }
-
-    /**
-     * Crea un criterio que selecciona los productos según su estado de actividad.
-     *
-     * @param activo estado de actividad que deben tener los productos
-     * @return especificación para filtrar productos por estado
-     */
-    public static Specification<Producto> tieneEstado(Boolean activo) {
-        return (root, query, criteriaBuilder) ->
-                criteriaBuilder.equal(
-                        root.get("activo"),
-                        activo
                 );
     }
 }

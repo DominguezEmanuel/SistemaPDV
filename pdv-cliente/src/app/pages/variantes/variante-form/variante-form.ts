@@ -43,7 +43,6 @@ export class VarianteForm implements OnChanges {
 
   // Variables del formulario
   formVariante!: FormGroup;
-  varianteForm: VarianteRequest | null = null;
   modo: 'crear' | 'editar' = 'crear';
   guardando = false;
 
@@ -117,27 +116,29 @@ export class VarianteForm implements OnChanges {
     }
 
     if (this.modo === 'editar' && !this.cambiosEnFormulario()) {
-      this.toastr.info(
-        'No se realizaron cambios en el formulario',
-        'Información',
-      );
+      this.toastr.info('No se realizaron cambios en los datos', 'Sin cambios');
       return;
     }
 
     this.guardando = true;
 
-    this.asignarValores();
+    const request = this.asignarValores();
+
+    if (!request) {
+      this.toastr.error('Error al cargar los datos de la variante', 'Error');
+      return;
+    }
 
     if (this.modo === 'crear') {
-      this.crearVariante();
+      this.crearVariante(request);
     } else {
-      this.actualizarVariante();
+      this.actualizarVariante(request);
     }
   }
 
-  crearVariante(): void {
+  crearVariante(request: VarianteRequest): void {
     this.varianteService
-      .crearVariante(this.varianteForm)
+      .crearVariante(request)
       .pipe(
         finalize(() => {
           this.guardando = false;
@@ -154,13 +155,13 @@ export class VarianteForm implements OnChanges {
       });
   }
 
-  actualizarVariante(): void {
+  actualizarVariante(request: VarianteRequest): void {
     if (!this.variante) {
       return;
     }
 
     this.varianteService
-      .actualizarVariante(this.variante.idVariante, this.varianteForm)
+      .actualizarVariante(this.variante.idVariante, request)
       .pipe(
         finalize(() => {
           this.guardando = false;
@@ -177,18 +178,20 @@ export class VarianteForm implements OnChanges {
       });
   }
 
-  private asignarValores(): void {
+  private asignarValores(): VarianteRequest | null {
     if (!this.producto) {
-      return;
+      return null;
     }
 
     const valores = this.formVariante.getRawValue();
 
-    this.varianteForm = {
+    const request: VarianteRequest = {
       nombre: valores.nombre,
       codigoBarras: valores.codigoBarras,
       idProducto: this.producto.idProducto,
     };
+
+    return request;
   }
 
   private cambiosEnFormulario(): boolean {
@@ -218,7 +221,6 @@ export class VarianteForm implements OnChanges {
 
     this.formVariante.markAsPristine();
     this.formVariante.markAsUntouched();
-    this.varianteForm = null;
     this.guardando = false;
     this.modo = 'crear';
   }
