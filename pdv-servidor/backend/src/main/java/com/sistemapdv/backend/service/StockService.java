@@ -28,9 +28,6 @@ import java.util.List;
 @Service
 public class StockService {
 
-    private static final Integer STOCK_MINIMO_ACEPTADO = 3;
-
-    private final StockAlertService stockAlertService;
     private final StockRepository stockRepository;
     private final VarianteProductoRepository varianteRepository;
     private final CanalVentaRepository canalVentaRepository;
@@ -40,15 +37,15 @@ public class StockService {
     /**
      * Devuelve un registro de Stock
      *
-     * @param id Identificador del Stock
+     * @param idStock Identificador del Stock
      * @return Datos del Stock consultado
      */
     @Transactional(readOnly = true)
-    public StockResponseDTO getStockById(Integer id){
+    public StockResponseDTO obtenerPorId(Integer idStock){
 
-        Stock stock = stockRepository.findById(id)
+        Stock stock = stockRepository.findById(idStock)
                 .orElseThrow(()-> new ResourceNotFoundException("Registro con ID "
-                + id + " no encontrado"));
+                        + idStock + " no encontrado"));
 
         return stockMapper.toResponseDTO(stock);
     }
@@ -61,9 +58,9 @@ public class StockService {
      * @return Listado de registros de stock
      */
     @Transactional(readOnly = true)
-    public Page<StockResponseDTO> getAllStocks(Pageable pageable){
+    public Page<StockResponseDTO> obtenerStocks(Pageable pageable){
 
-        Page<Stock> stocks = stockRepository.findAllByOrderByCantidadDisponibleAsc(pageable);
+        Page<Stock> stocks = stockRepository.findAll(pageable);
 
         return stocks.map(stockMapper::toResponseDTO);
     }
@@ -75,11 +72,11 @@ public class StockService {
      * @return Listado de stocks asociados a la variante
      */
     @Transactional(readOnly = true)
-    public List<StockResponseDTO> getStocksByIdVariant(Integer idVariante){
+    public List<StockResponseDTO> obtenerPorVariante(Integer idVariante){
 
         if(!varianteRepository.existsById(idVariante))
-            throw new ResourceNotFoundException("Variante con ID " +
-                idVariante + " no encontrada");
+            throw new ResourceNotFoundException("Variante con ID "
+                    + idVariante + " no encontrada");
 
         return stockRepository.findByVarianteProductoIdVariante(idVariante)
                 .stream()
@@ -94,7 +91,7 @@ public class StockService {
      * @return Listado de stocks
      */
     @Transactional(readOnly = true)
-    public List<StockResponseDTO> getStocksByIdChannel(Integer idCanal){
+    public List<StockResponseDTO> obtenerPorCanal(Integer idCanal){
 
         if(!canalVentaRepository.existsById(idCanal))
             throw new ResourceNotFoundException("Canal con ID " +
@@ -114,7 +111,7 @@ public class StockService {
      * @return Registro asociado a Variante + Canal
      */
     @Transactional(readOnly = true)
-    public StockResponseDTO getStockByChannelAndVariant(Integer idCanal, Integer idVariante) {
+    public StockResponseDTO obtenerPorCanalVariante(Integer idCanal, Integer idVariante) {
 
         // Verificar que exista la Variante
         VarianteProducto variante = varianteRepository.findById(idVariante)
@@ -141,7 +138,7 @@ public class StockService {
      * @return Datos del nuevo registro almacenado
      */
     @Transactional
-    public StockResponseDTO createStock(StockRequestDTO request){
+    public StockResponseDTO crearStock(StockRequestDTO request){
 
         VarianteProducto variante = varianteRepository.findById(request.getIdVariante())
                 .orElseThrow(() -> new ResourceNotFoundException("Variante con ID "
@@ -166,9 +163,10 @@ public class StockService {
 
         // Validar que no exista la combinación Variante + Canal
         if(stockRepository.existsByVarianteProductoIdVarianteAndCanalVentaIdCanalVenta(
-                request.getIdVariante(), request.getIdCanalVenta()))
+                request.getIdVariante(), request.getIdCanalVenta())) {
             throw new ResourceDuplicatedException("Ya existe un registro para esta combinacion " +
                     "de variante y canal de venta");
+        }
 
         Stock nuevoStock = stockMapper.toStock(request, variante, canal);
 
@@ -178,29 +176,6 @@ public class StockService {
         stockRepository.save(nuevoStock);
 
         return stockMapper.toResponseDTO(nuevoStock);
-    }
-
-    /**
-     * Actualiza la cantidad disponible de un registro de Stock
-     *
-     * @param idStock Identificador del registro de Stock
-     * @param nuevaCantidad Nuevo valor para 'cantidadDisponible' del registro
-     * @return El registro ya actualizado
-     */
-    @Transactional
-    public StockResponseDTO editStock(Integer idStock, Integer nuevaCantidad){
-        Stock stock = stockRepository.findById(idStock)
-                .orElseThrow(()-> new ResourceNotFoundException("Registro con ID " +
-                        idStock + " no encontrado"));
-
-        stock.setCantidadDisponible(nuevaCantidad);
-        // Si el registro cambia de estado, se realizan las demás acciones
-        if(!tieneMismoEstado(stock)){
-            stock.setEstado(obtenerEstadoStock(stock.getCantidadDisponible(), stock.getStockMinimo()));
-            stockAlertService.procesarCambioEstado(stockMapper.toStockAlertDTO(stock));
-        }
-
-        return stockMapper.toResponseDTO(stock);
     }
 
     /**
@@ -237,20 +212,6 @@ public class StockService {
         return EstadoStock.DISPONIBLE;
     }
 
-    @Transactional
-    public StockResponseDTO editStockMinimo(Integer idStock, Integer nuevoStockMinimo){
-        Stock stock = stockRepository.findById(idStock)
-                .orElseThrow(()-> new ResourceNotFoundException("Registro con ID " +
-                        idStock + " no encontrado"));
-
-        if(nuevoStockMinimo < STOCK_MINIMO_ACEPTADO)
-            throw new IllegalArgumentException("El stock mínimo no puede ser menor a 3");
-
-        stock.setStockMinimo(nuevoStockMinimo);
-
-        return stockMapper.toResponseDTO(stock);
-    }
-
     /**
      * Filtra los registros de stock de acuerdo a filtros de texto, por canal o estado
      *
@@ -261,7 +222,7 @@ public class StockService {
      * @return Listado de stocks filtrados
      */
     @Transactional(readOnly = true)
-    public Page<StockResponseDTO> getByFilters(String nombre, Integer idCanal, EstadoStock estado, Pageable pageable){
+    public Page<StockResponseDTO> filtrarStock(String nombre, Integer idCanal, EstadoStock estado, Pageable pageable){
         Specification<Stock> specification = (root, query, cb) -> null;
 
         if(nombre != null && !nombre.isBlank()){

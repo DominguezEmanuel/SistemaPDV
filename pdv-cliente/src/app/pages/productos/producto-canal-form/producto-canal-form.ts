@@ -36,7 +36,7 @@ import { finalize } from 'rxjs/operators';
   styleUrl: './producto-canal-form.css',
 })
 export class ProductoCanalForm implements OnInit, OnChanges {
-  // Variables para el formulario de registro/edición de Configuración Comercial
+  // Variables de entrada/salida del componente
   @Input() producto: ProductoResponse | null = null;
   @Input() configuracion: ProductoCanalResponse | null = null;
   @Input() visible = false;

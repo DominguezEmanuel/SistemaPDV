@@ -11,7 +11,7 @@ import org.springframework.data.jpa.domain.Specification;
 public class StockSpecification {
 
     public static Specification<Stock> buscarPorTexto(String texto) {
-        Specification<Stock> buscar = (root, query, cb) -> {
+        return (root, query, cb) -> {
 
             if (texto == null || texto.trim().isEmpty()) {
                 return cb.conjunction();
@@ -28,15 +28,13 @@ public class StockSpecification {
             return cb.or(
                     cb.like(cb.lower(producto.get("nombre")), valor),
                     cb.like(cb.lower(variante.get("nombre")), valor),
-                    cb.like(cb.lower(variante.get("codigoInterno")), valor),
                     cb.like(cb.lower(variante.get("codigoBarras")), valor)
             );
         };
-        return buscar;
     }
 
     public static Specification<Stock> porCanal(Integer idCanalVenta){
-        Specification<Stock> buscar = (root, query, cb) ->{
+        return (root, query, cb) -> {
             if(idCanalVenta == null){
                 return cb.conjunction();
             }
@@ -48,7 +46,6 @@ public class StockSpecification {
                     idCanalVenta
             );
         };
-        return buscar;
     }
 
     public static Specification<Stock> porEstado(EstadoStock estado) {
@@ -58,16 +55,10 @@ public class StockSpecification {
                 return cb.conjunction();
             }
 
-            try {
-
-                return cb.equal(
-                        root.get("estado"),
-                        estado
-                );
-
-            } catch (IllegalArgumentException e) {
-                return cb.conjunction();
-            }
+            return cb.equal(
+                    root.get("estado"),
+                    estado
+            );
         };
     }
 }

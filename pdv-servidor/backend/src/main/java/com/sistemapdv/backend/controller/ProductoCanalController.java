@@ -21,40 +21,40 @@ public class ProductoCanalController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<ProductoCanalResponseDTO>> getAllProductsChannels(){
-        return ResponseEntity.status(HttpStatus.OK).body(productoCanalService.getAllProductsChannels());
+    public ResponseEntity<List<ProductoCanalResponseDTO>> obtenerConfiguraciones(){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(productoCanalService.obtenerConfiguraciones());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProductoCanalResponseDTO> getProductChannelById(@PathVariable Integer id){
+    public ResponseEntity<ProductoCanalResponseDTO> obtenerPorId(@PathVariable Integer id){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productoCanalService.getProductChannelById(id));
+                .body(productoCanalService.obtenerPorId(id));
     }
 
     @GetMapping("/producto/{idProducto}/canal/{idCanalVenta}")
-    public ResponseEntity<ProductoCanalResponseDTO> getByProductAndChannel(@PathVariable Integer idProducto,
-                                                                           @PathVariable Integer idCanalVenta){
+    public ResponseEntity<ProductoCanalResponseDTO> obtenerPorProductoCanal(@PathVariable Integer idProducto,
+                                                                            @PathVariable Integer idCanalVenta){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productoCanalService.getByIdProductAndIdChannel(idProducto, idCanalVenta));
+                .body(productoCanalService.obtenerPorProductoCanal(idProducto, idCanalVenta));
     }
 
     @PostMapping("/")
-    public ResponseEntity<ProductoCanalResponseDTO> createProductChannel(
-            @Valid @RequestBody ProductoCanalRequestDTO request){
+    public ResponseEntity<ProductoCanalResponseDTO> crearConfiguracion(@Valid @RequestBody ProductoCanalRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(productoCanalService.createProductChannel(request));
+                .body(productoCanalService.crearConfiguracion(request));
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ProductoCanalResponseDTO> updateLimiteMayorista(@PathVariable Integer id,
-                                                                          @RequestParam Integer nuevoLimite){
+    public ResponseEntity<ProductoCanalResponseDTO> actualizarLimiteMayorista(@PathVariable Integer id,
+                                                                              @RequestParam Integer nuevoLimite){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productoCanalService.updateLimiteMayorista(id, nuevoLimite));
+                .body(productoCanalService.actualizarLimiteMayorista(id, nuevoLimite));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProductChannel(@PathVariable Integer id){
-        productoCanalService.deleteProductChannel(id);
+    public ResponseEntity<Void> eliminarConfiguracion(@PathVariable Integer id){
+        productoCanalService.eliminarConfiguracion(id);
         return ResponseEntity.noContent().build();
     }
 }

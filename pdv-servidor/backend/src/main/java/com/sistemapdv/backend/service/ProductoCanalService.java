@@ -11,11 +11,13 @@ import com.sistemapdv.backend.mapper.ProductoCanalMapper;
 import com.sistemapdv.backend.repository.CanalVentaRepository;
 import com.sistemapdv.backend.repository.ProductoCanalRepository;
 import com.sistemapdv.backend.repository.ProductoRepository;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@AllArgsConstructor
 @Service
 public class ProductoCanalService {
 
@@ -24,23 +26,13 @@ public class ProductoCanalService {
     private final CanalVentaRepository canalVentaRepository;
     private final ProductoCanalMapper mapper;
 
-    public ProductoCanalService(ProductoCanalRepository repository,
-                                ProductoRepository productoRepository,
-                                CanalVentaRepository canalVentaRepository,
-                                ProductoCanalMapper mapper) {
-        this.repository = repository;
-        this.productoRepository = productoRepository;
-        this.canalVentaRepository = canalVentaRepository;
-        this.mapper = mapper;
-    }
-
     /**
      * Devuelve todos los registros de ProductoCanal
      *
      * @return Listado de ProductoCanal
      */
     @Transactional(readOnly = true)
-    public List<ProductoCanalResponseDTO> getAllProductsChannels(){
+    public List<ProductoCanalResponseDTO> obtenerConfiguraciones(){
         List<ProductoCanal> productosCanales = repository.findAll();
         return productosCanales
                 .stream()
@@ -56,17 +48,17 @@ public class ProductoCanalService {
      * @return Registro que pertenece a la configuración idProducto + idCanal
      */
     @Transactional(readOnly = true)
-    public ProductoCanalResponseDTO getByIdProductAndIdChannel(Integer idProducto, Integer idCanal){
+    public ProductoCanalResponseDTO obtenerPorProductoCanal(Integer idProducto, Integer idCanal){
         // Validar producto existente
         Producto producto = productoRepository.findById(idProducto)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Producto con ID " + idProducto
-                                + " no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Producto con ID " + idProducto
+                        + " no encontrado"));
+
         // Validar canal de venta existente
         CanalVenta canal = canalVentaRepository.findById(idCanal)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Canal de venta con ID " + idCanal
-                                + " no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Canal de venta con ID " + idCanal
+                        + " no encontrado"));
+
         // Verificar la existencia del registro de Producto + Canal
         ProductoCanal registro = repository.findByProductoIdProductoAndCanalVentaIdCanalVenta(idProducto, idCanal)
                 .orElseThrow(()-> new ResourceNotFoundException("Registro para " +
@@ -82,10 +74,10 @@ public class ProductoCanalService {
      * @return Registro ProductoCanal solicitado
      */
     @Transactional(readOnly = true)
-    public ProductoCanalResponseDTO getProductChannelById(Integer id){
+    public ProductoCanalResponseDTO obtenerPorId(Integer id){
         ProductoCanal productoCanal = repository.findById(id)
                 .orElseThrow(()-> new ResourceNotFoundException("Configuración con ID "
-                + id + " no encontrada"));
+                        + id + " no encontrada"));
         return mapper.toResponseDTO(productoCanal);
     }
 
@@ -96,19 +88,17 @@ public class ProductoCanalService {
      * @return Nuevo registro ya almacenado en la base de datos
      */
     @Transactional
-    public ProductoCanalResponseDTO createProductChannel(ProductoCanalRequestDTO request){
+    public ProductoCanalResponseDTO crearConfiguracion(ProductoCanalRequestDTO request){
 
         // Validar producto existente
         Producto producto = productoRepository.findById(request.getIdProducto())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Producto con ID " + request.getIdProducto()
-                                + " no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Producto con ID " + request.getIdProducto()
+                        + " no encontrado"));
 
         // Validar canal de venta existente
         CanalVenta canal = canalVentaRepository.findById(request.getIdCanalVenta())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Canal de venta con ID " + request.getIdCanalVenta()
-                                + " no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Canal de venta con ID " + request.getIdCanalVenta()
+                        + " no encontrado"));
 
         // Validar que no exista otra configuración Producto + CanalVenta
         if(repository.existsByProductoIdProductoAndCanalVentaIdCanalVenta(
@@ -125,7 +115,9 @@ public class ProductoCanalService {
                 .limiteMayorista(request.getLimiteMayorista())
                 .build();
 
-        return mapper.toResponseDTO(repository.save(entity));
+        repository.save(entity);
+
+        return mapper.toResponseDTO(entity);
     }
 
     /**
@@ -136,18 +128,20 @@ public class ProductoCanalService {
      * @return Registro actualizado
      */
     @Transactional
-    public ProductoCanalResponseDTO updateLimiteMayorista(Integer id, Integer nuevoLimite){
+    public ProductoCanalResponseDTO actualizarLimiteMayorista(Integer id, Integer nuevoLimite){
 
         ProductoCanal entity = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Configuración con ID " +
                         id + " no encontrada"));
 
-        if(nuevoLimite < 1)
+        if(nuevoLimite < 1) {
             throw new IllegalArgumentException("El limite mayorista debe ser mayor o igual a 1");
+        }
 
-        if(entity.getLimiteMayorista().compareTo(nuevoLimite) == 0)
+        if(entity.getLimiteMayorista().compareTo(nuevoLimite) == 0) {
             throw new IllegalArgumentException("El registro ya tiene configurado a " + nuevoLimite
-                                                + " como limite mayorista");
+                    + " como limite mayorista");
+        }
 
         entity.setLimiteMayorista(nuevoLimite);
 
@@ -160,7 +154,7 @@ public class ProductoCanalService {
      * @param id Identificador del registro que se desea eliminar
      */
     @Transactional
-    public void deleteProductChannel(Integer id){
+    public void eliminarConfiguracion(Integer id){
         if(!repository.existsById(id)){
             throw new ResourceNotFoundException("Configuración con ID "
                     + id + " no encontrada");

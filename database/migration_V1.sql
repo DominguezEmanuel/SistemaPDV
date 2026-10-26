@@ -117,14 +117,6 @@ CREATE TABLE productos_canales (
                                        CHECK (limite_mayorista >= 1)
 );
 
--- Optimiza búsquedas por producto asociado.
-CREATE INDEX idx_productos_canales_producto
-    ON productos_canales (id_producto);
-
--- Optimiza búsquedas por canal de venta asociado.
-CREATE INDEX idx_productos_canales_canal
-    ON productos_canales (id_canal_venta);
-
 -- =========================================================
 -- TABLA: stock
 -- =========================================================

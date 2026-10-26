@@ -48,7 +48,8 @@
             </select>
             <div *ngIf="modo === 'editar'" class="nu-hint">
               <i class="bi bi-exclamation-circle"></i>
-              No es posible cambiar el canal de venta
+              No es posible cambiar el canal de venta una vez creada la
+              configuración.
             </div>
             <div
               *ngIf="formConfiguracion.get('canal')?.touched && formConfiguracion.get('canal')?.invalid"

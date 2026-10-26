@@ -27,9 +27,7 @@
         <i class="bi bi-layout-wtf"></i>
       </div>
       <div>
-        <div class="stock-stat-num">
-          {{ unidadesTotales ? unidadesTotales : 0 }}
-        </div>
+        <div class="stock-stat-num">{{ unidadesTotales }}</div>
         <div class="stock-stat-label">Unidades totales</div>
       </div>
     </div>
@@ -39,9 +37,7 @@
         <i class="bi bi-exclamation-triangle"></i>
       </div>
       <div>
-        <div class="stock-stat-num">
-          {{ registrosConStockBajo ? registrosConStockBajo : 0 }}
-        </div>
+        <div class="stock-stat-num">{{ registrosConStockBajo }}</div>
         <div class="stock-stat-label">Registros con stock bajo</div>
       </div>
     </div>
@@ -51,9 +47,7 @@
         <i class="bi bi-ban"></i>
       </div>
       <div>
-        <div class="stock-stat-num">
-          {{ registrosSinStock ? registrosSinStock : 0 }}
-        </div>
+        <div class="stock-stat-num">{{ registrosSinStock }}</div>
         <div class="stock-stat-label">Registros sin stock</div>
       </div>
     </div>
@@ -137,9 +131,9 @@
             >
           </td>
           <td class="text-center disponible-num">
-            {{ stock.cantidadDisponible }} uds
+            {{ stock.cantidadDisponible }} u.
           </td>
-          <td class="text-center minimo-num">{{ stock.stockMinimo }} uds</td>
+          <td class="text-center minimo-num">{{ stock.stockMinimo }} u.</td>
           <td class="text-center">
             <span
               class="estado-badge"
@@ -186,7 +180,7 @@
     No se encontraron registros
   </div>
   <!-- Footer Tabla -->
-  <div class="footer-tabla">
+  <div *ngIf="stocks.length > 0" class="footer-tabla">
     <p class="contador-resultados">
       Mostrando <b>{{ totalRegistros }}</b> registros encontrados
     </p>
@@ -236,7 +230,7 @@
 >
 </app-stock-form>
 
-<!-- MODAL DE HISTORIAL DE MOVIMIENTOS DEL STOCK -->
+<!-- MODAL DE HISTORIAL DE MOVIMIENTOS DE STOCK -->
 <app-movimiento-record
   [stock]="registroStockSeleccionado"
   [visible]="modalHistorialVisible"

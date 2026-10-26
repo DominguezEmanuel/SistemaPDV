@@ -2,7 +2,9 @@
 -- Indices para optimizar consultas
 -- =====================================
 
+----------------------------------------
 -- Indices para Productos / Variantes
+----------------------------------------
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
@@ -21,3 +23,27 @@ CREATE INDEX idx_productos_categoria
 -- Acelera consultas por producto padre
 CREATE INDEX idx_variantes_producto_producto
     ON variantes_producto (id_producto);
+
+---------------------------------------
+-- Indices para Producto-Canal
+---------------------------------------
+
+-- Optimiza búsquedas por producto asociado.
+CREATE INDEX idx_productos_canales_producto
+    ON productos_canales (id_producto);
+
+-- Optimiza búsquedas por canal de venta asociado.
+CREATE INDEX idx_productos_canales_canal
+    ON productos_canales (id_canal_venta);
+
+---------------------------------------
+-- Indices para Stock
+---------------------------------------
+
+-- Optimiza búsquedas por variante de producto.
+CREATE INDEX idx_stock_variante
+    ON stock (id_variante);
+
+-- Optimiza búsquedas por canal de venta.
+CREATE INDEX idx_stock_canal
+    ON stock (id_canal_venta);

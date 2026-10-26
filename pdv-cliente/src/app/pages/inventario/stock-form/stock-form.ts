@@ -30,20 +30,19 @@ import { finalize } from 'rxjs';
   styleUrl: './stock-form.css',
 })
 export class StockForm implements OnInit {
-  // Variables de entrada y salida del componente
+  // Variables de entrada/salida del componente
   @Input() stockForm: StockResponse | null = null;
   @Input() visible = false;
   @Output() cerrar = new EventEmitter<void>();
   @Output() stockGuardado = new EventEmitter<{
-    stock: StockResponse | null;
+    stock: StockResponse;
     accion: 'crear' | 'editar';
   }>();
 
-  // Variables del formulario
+  // Variables del componente
   formStock!: FormGroup;
   busquedaControl = new FormControl('');
   productoControl = new FormControl<ProductoResponse | null>(null);
-  nuevoRegistroStock: StockRequest | null = null;
   modo: 'crear' | 'editar' = 'crear';
   guardando = false;
   productos: ProductoResponse[] = [];
@@ -70,7 +69,7 @@ export class StockForm implements OnInit {
       .subscribe((texto) => {
         const busqueda = texto?.trim() ?? '';
 
-        if (busqueda.length < 2) {
+        if (busqueda.length < 3) {
           return;
         }
 
@@ -210,20 +209,16 @@ export class StockForm implements OnInit {
 
     this.guardando = true;
 
-    this.asignarValores();
+    const request = this.asignarValores();
 
     if (this.modo === 'crear') {
-      this.crearRegistroStock();
+      this.crearRegistroStock(request);
     }
   }
 
-  crearRegistroStock(): void {
-    if (!this.nuevoRegistroStock) {
-      return;
-    }
-
+  crearRegistroStock(request: StockRequest): void {
     this.stockService
-      .crearRegistroStock(this.nuevoRegistroStock)
+      .crearRegistroStock(request)
       .pipe(
         finalize(() => {
           this.guardando = false;
@@ -240,15 +235,17 @@ export class StockForm implements OnInit {
       });
   }
 
-  private asignarValores(): void {
+  private asignarValores(): StockRequest {
     const valoresForm = this.formStock.getRawValue();
 
-    this.nuevoRegistroStock = {
+    const request: StockRequest = {
       cantidadDisponible: valoresForm.disponible,
       stockMinimo: valoresForm.minimo,
       idCanalVenta: valoresForm.canal,
       idVariante: valoresForm.variante,
     };
+
+    return request;
   }
 
   private resetearFormulario(): void {
@@ -265,7 +262,6 @@ export class StockForm implements OnInit {
     this.busquedaControl.setValue('');
     this.productoControl.setValue(null);
 
-    this.nuevoRegistroStock = null;
     this.productoSeleccionado = null;
     this.productos = [];
     this.variantes = [];

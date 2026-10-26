@@ -64,8 +64,8 @@ export class Productos implements OnInit {
       });
   }
 
-  aplicarFiltros(): void {
-    this.paginaActual = 0;
+  aplicarFiltros(pagina: number = 0): void {
+    this.paginaActual = pagina;
     const nombre = this.busquedaControl.value?.trim() ?? '';
 
     this.productoService
@@ -235,9 +235,7 @@ export class Productos implements OnInit {
       return;
     }
 
-    this.paginaActual = pagina;
-
-    this.cargarProductos();
+    this.aplicarFiltros(pagina);
   }
 
   cerrarModal(): void {

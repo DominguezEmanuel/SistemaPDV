@@ -62,7 +62,7 @@ export class StockService {
     }
 
     return this.http.get<PageResponse<StockResponse>>(
-      `${this.hostBase}buscar`,
+      `${this.hostBase}filtrar`,
       { params },
     );
   }

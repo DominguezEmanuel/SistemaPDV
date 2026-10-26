@@ -26,74 +26,58 @@ public class StockController {
     private final StockService stockService;
     private final MovimientoStockService movimientoService;
 
-    @GetMapping("/{id}")
-    public ResponseEntity<StockResponseDTO> getStockById(@PathVariable Integer id) {
+    @GetMapping("/{idStock}")
+    public ResponseEntity<StockResponseDTO> obtenerPorId(@PathVariable Integer idStock) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(stockService.getStockById(id));
+                .body(stockService.obtenerPorId(idStock));
     }
 
     @GetMapping("/")
-    public PagedModel<StockResponseDTO> getAllStocks(Pageable pageable) {
+    public PagedModel<StockResponseDTO> obtenerStocks(Pageable pageable) {
 
-        Page<StockResponseDTO> registros = stockService.getAllStocks(pageable);
+        Page<StockResponseDTO> registros = stockService.obtenerStocks(pageable);
 
         return new PagedModel<>(registros);
     }
 
     @GetMapping("/variante/{idVariante}")
-    public ResponseEntity<List<StockResponseDTO>> getStocksByIdVariant(@PathVariable Integer idVariante) {
+    public ResponseEntity<List<StockResponseDTO>> obtenerPorVariante(@PathVariable Integer idVariante) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(stockService.getStocksByIdVariant(idVariante));
+                .body(stockService.obtenerPorVariante(idVariante));
     }
 
     @GetMapping("/canal/{idCanal}")
-    public ResponseEntity<List<StockResponseDTO>> getStocksByIdChannel(@PathVariable Integer idCanal) {
+    public ResponseEntity<List<StockResponseDTO>> obtenerPorCanal(@PathVariable Integer idCanal) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(stockService.getStocksByIdChannel(idCanal));
+                .body(stockService.obtenerPorCanal(idCanal));
     }
 
     @GetMapping("/canal/{idCanal}/variante/{idVariante}")
-    public ResponseEntity<StockResponseDTO> getStockByChannelAndVariant(@PathVariable Integer idCanal,
-                                                                        @PathVariable Integer idVariante){
+    public ResponseEntity<StockResponseDTO> obtenerPorCanalVariante(@PathVariable Integer idCanal,
+                                                                    @PathVariable Integer idVariante){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(stockService.getStockByChannelAndVariant(idCanal, idVariante));
+                .body(stockService.obtenerPorCanalVariante(idCanal, idVariante));
     }
 
-    @GetMapping("/buscar")
-    public PagedModel<StockResponseDTO> getStockByFilters(@RequestParam (required = false) String nombre,
-                                                          @RequestParam (required = false) Integer idCanal,
-                                                          @RequestParam (required = false) EstadoStock estado,
-                                                          Pageable pageable){
-        Page<StockResponseDTO> registrosFiltrados = stockService.getByFilters(nombre, idCanal, estado, pageable);
+    @GetMapping("/filtrar")
+    public PagedModel<StockResponseDTO> filtrarStock(@RequestParam (required = false) String nombre,
+                                                     @RequestParam (required = false) Integer idCanal,
+                                                     @RequestParam (required = false) EstadoStock estado,
+                                                     Pageable pageable){
+        Page<StockResponseDTO> registrosFiltrados = stockService.filtrarStock(nombre, idCanal, estado, pageable);
 
         return new PagedModel<>(registrosFiltrados);
     }
 
     @PostMapping("/")
-    public ResponseEntity<StockResponseDTO> createStock(
-            @Valid @RequestBody StockRequestDTO request){
+    public ResponseEntity<StockResponseDTO> crearStock(@Valid @RequestBody StockRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(stockService.createStock(request));
-    }
-
-    /* De esto se encargará MovimientoStock */
-    @PatchMapping("/cantidad/{idStock}")
-    public ResponseEntity<StockResponseDTO> editStockAvailable(@PathVariable Integer idStock,
-                                                               @RequestParam Integer nuevaCantidad){
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(stockService.editStock(idStock, nuevaCantidad));
-    }
-
-    @PatchMapping("/stock-minimo/{id}")
-    public ResponseEntity<StockResponseDTO> editStockMinimo(@PathVariable Integer id,
-                                                            @RequestParam Integer nuevoStockMinimo){
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(stockService.editStockMinimo(id, nuevoStockMinimo));
+                .body(stockService.crearStock(request));
     }
 
     @PostMapping("{idStock}/movimientos")
-    public ResponseEntity<MovimientoStockResponseDTO> createMovimientoStock(@PathVariable Integer idStock,
-                                                                            @Valid @RequestBody MovimientoStockRequestDTO request){
+    public ResponseEntity<MovimientoStockResponseDTO> crearMovimientoStock(@PathVariable Integer idStock,
+                                                                           @Valid @RequestBody MovimientoStockRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(movimientoService.registerMovimiento(idStock, request));
     }

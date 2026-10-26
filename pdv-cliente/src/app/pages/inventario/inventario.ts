@@ -42,20 +42,19 @@ export class Inventario implements OnInit {
   modalStockVisible = false;
   formStockVisible = false;
   registroStockSeleccionado: StockResponse | null = null;
-  //registroStockForm: StockResponse | null = null;
 
-  // Variable/s para consultar el historial de movimientos
+  // Variables para consultar el historial de movimientos
   modalHistorialVisible = false;
   formMovimientoVisible = false;
 
   // Variables para las tarjetas de resumen
-  unidadesTotales!: number;
-  registrosConStockBajo!: number;
-  registrosSinStock!: number;
+  unidadesTotales: number = 0;
+  registrosConStockBajo: number = 0;
+  registrosSinStock: number = 0;
 
   // Variables para paginación
   paginaActual: number = 0;
-  tamanioPagina: number = 10;
+  tamanioPagina: number = 12;
   totalRegistros: number = 0;
   totalPaginas: number = 0;
 
@@ -121,7 +120,7 @@ export class Inventario implements OnInit {
     });
   }
 
-  aplicarFiltros(): void {
+  aplicarFiltros(pagina: number = 0): void {
     // Si se envía el estado, se convierte a mayúsculas para que coincida
     // con los valores esperados en el backend
     let estadoFiltro = '';
@@ -130,7 +129,7 @@ export class Inventario implements OnInit {
       estadoFiltro = this.estado.toUpperCase();
     }
 
-    //this.paginaActual = 0;
+    this.paginaActual = pagina;
 
     const texto = this.busquedaControl.value?.trim() ?? '';
 
@@ -177,10 +176,8 @@ export class Inventario implements OnInit {
 
   verModalMovimiento(stock: StockResponse, accion: string) {
     if (accion === 'info') {
-      //this.registroStockSeleccionado = stock;
       this.modalHistorialVisible = true;
     } else {
-      //this.registroStockSeleccionado = null;
       this.formMovimientoVisible = true;
     }
     this.registroStockSeleccionado = stock;
@@ -204,13 +201,11 @@ export class Inventario implements OnInit {
       return;
     }
 
-    this.paginaActual = pagina;
-
-    this.obtenerStocks();
+    this.aplicarFiltros(pagina);
   }
 
   onStockGuardado(event: {
-    stock: StockResponse | null;
+    stock: StockResponse;
     accion: 'crear' | 'editar';
   }): void {
     // Actualizar el listado de registros
@@ -228,8 +223,8 @@ export class Inventario implements OnInit {
     movimiento: MovimientoResponse | null;
     accion: 'crear' | 'editar';
   }): void {
-    //this.aplicarFiltros();
     this.obtenerStocks();
+
     if (event.accion === 'crear') {
       this.toastr.success(
         'El movimiento de stock se creó correctamente',
@@ -245,7 +240,7 @@ export class Inventario implements OnInit {
 
     this.estado = null;
 
-    this.aplicarFiltros();
+    this.obtenerStocks();
   }
 
   asignarEstadoStock(estado: string): string {

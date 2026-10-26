@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 public class ProductoCanalMapper {
 
     public ProductoCanalResponseDTO toResponseDTO(ProductoCanal entity){
-
         return ProductoCanalResponseDTO.builder()
                 .idProductoCanal(entity.getIdProductoCanal())
                 .idProducto(entity.getProducto().getIdProducto())
