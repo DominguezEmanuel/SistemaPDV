@@ -22,29 +22,29 @@ public class CajaController {
     @PostMapping("/abrir")
     public ResponseEntity<CajaResponseDTO> abrirCaja(@Valid @RequestBody AperturaCajaRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(cajaService.openCash(request));
+                .body(cajaService.abrirCaja(request));
     }
 
     @PutMapping("/cerrar")
     public ResponseEntity<CajaResponseDTO> cerrarCaja(@Valid @RequestBody CierreCajaRequestDTO request){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(cajaService.closeCash(request));
+                .body(cajaService.cerrarCaja(request));
     }
 
     @GetMapping("/abierta")
     public ResponseEntity<CajaResponseDTO> consultarCajaAbierta(){
-        return ResponseEntity.of(cajaService.findCashOpen());
+        return ResponseEntity.of(cajaService.consultarCajaAbierta());
     }
 
     @GetMapping("/{idCaja}")
     public ResponseEntity<CajaResponseDTO> obtenerCajaPorId(@PathVariable Integer idCaja){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(cajaService.getCashById(idCaja));
+                .body(cajaService.obtenerPorId(idCaja));
     }
 
     @GetMapping("/historial")
     public ResponseEntity<List<CajaResponseDTO>> obtenerHistorial() {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(cajaService.getRecord());
+                .body(cajaService.obtenerHistorial());
     }
 }

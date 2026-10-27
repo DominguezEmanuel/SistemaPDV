@@ -4,6 +4,7 @@ import com.sistemapdv.backend.entity.ProductoCanal;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,5 +24,10 @@ public interface ProductoCanalRepository extends JpaRepository<ProductoCanal, In
     boolean existsByProductoIdProductoAndCanalVentaIdCanalVenta(
             Integer idProducto,
             Integer idCanal
+    );
+
+    List<ProductoCanal> findByProductoIdProductoInAndCanalVentaIdCanalVenta(
+            Collection<Integer> idsProductos,
+            Integer idCanalVenta
     );
 }

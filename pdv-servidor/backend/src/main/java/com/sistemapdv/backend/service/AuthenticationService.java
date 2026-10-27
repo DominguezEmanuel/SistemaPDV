@@ -21,7 +21,7 @@ public class AuthenticationService {
      *
      * @return El usuario autenticado con todos sus datos
      */
-    public Usuario getUserAuthenticated(){
+    public Usuario obtenerUsuarioAutenticado(){
 
         Authentication authentication = SecurityContextHolder
                 .getContext()

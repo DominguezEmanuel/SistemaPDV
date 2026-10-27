@@ -1,11 +1,14 @@
 package com.sistemapdv.backend.repository;
 
 import com.sistemapdv.backend.entity.Stock;
+import com.sistemapdv.backend.repository.projection.StockTotalProductoProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,6 +23,11 @@ public interface StockRepository extends JpaRepository<Stock, Integer>,
     Optional<Stock> findByVarianteProductoIdVarianteAndCanalVentaIdCanalVenta(
             Integer idVariante,
             Integer idCanal
+    );
+
+    List<Stock> findByVarianteProductoIdVarianteInAndCanalVentaIdCanalVenta(
+            Collection<Integer> idsVariantes,
+            Integer idCanalVenta
     );
 
     boolean existsByVarianteProductoIdVarianteAndCanalVentaIdCanalVenta(
@@ -47,13 +55,15 @@ public interface StockRepository extends JpaRepository<Stock, Integer>,
     List<Stock> findAllSinStockOrStockBajo();
 
     @Query("""
-        SELECT COALESCE(SUM(s.cantidadDisponible), 0)
+        SELECT s.varianteProducto.producto.idProducto AS idProducto,
+               SUM(s.cantidadDisponible) AS stockTotal
         FROM Stock s
-        WHERE s.varianteProducto.producto.idProducto = :idProducto
-          AND s.canalVenta.idCanalVenta = :idCanal
+        WHERE s.varianteProducto.producto.idProducto IN :idsProductos
+          AND s.canalVenta.idCanalVenta = :idCanalVenta
+        GROUP BY s.varianteProducto.producto.idProducto
     """)
-    Integer findStockTotalByProductoIdAndCanalVentaId(
-            Integer idProducto,
-            Integer idCanal
+    List<StockTotalProductoProjection> findStockTotalByProductosAndCanal(
+            @Param("idsProductos") Collection<Integer> idsProductos,
+            @Param("idCanalVenta") Integer idCanalVenta
     );
 }

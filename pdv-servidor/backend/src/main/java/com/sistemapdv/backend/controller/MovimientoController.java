@@ -20,14 +20,14 @@ public class MovimientoController {
     private final MovimientoStockService movimientoService;
 
     @GetMapping("/{idStock}/listado")
-    public ResponseEntity<List<MovimientoStockResponseDTO>> getLastRecords(@PathVariable Integer idStock){
+    public ResponseEntity<List<MovimientoStockResponseDTO>> obtenerUltimosMovimientos(@PathVariable Integer idStock){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(movimientoService.getLastRecordsByStock(idStock));
+                .body(movimientoService.obtenerUltimosMovimientos(idStock));
     }
 
     @GetMapping("/{idMovimiento}")
-    public ResponseEntity<MovimientoStockResponseDTO> getRegisterById(@PathVariable Integer idMovimiento){
+    public ResponseEntity<MovimientoStockResponseDTO> obtenerPorId(@PathVariable Integer idMovimiento){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(movimientoService.getRegisterById(idMovimiento));
+                .body(movimientoService.obtenerPorId(idMovimiento));
     }
 }

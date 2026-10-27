@@ -2,8 +2,11 @@ package com.sistemapdv.backend.repository;
 
 import com.sistemapdv.backend.entity.VarianteProducto;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,4 +18,12 @@ public interface VarianteProductoRepository extends JpaRepository<VarianteProduc
     Optional<VarianteProducto> findByCodigoBarras(String codigoBarras);
 
     boolean existsByCodigoBarras(String codigoBarras);
+
+    @Query("""
+        SELECT v
+        FROM VarianteProducto v
+        JOIN FETCH v.producto
+        WHERE v.idVariante IN :ids
+    """)
+    List<VarianteProducto> findAllByIdWithProducto(@Param("ids") Collection<Integer> ids);
 }

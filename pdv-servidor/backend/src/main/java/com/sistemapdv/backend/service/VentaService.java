@@ -2,6 +2,7 @@ package com.sistemapdv.backend.service;
 
 import com.sistemapdv.backend.dto.DetalleVentaDTO;
 import com.sistemapdv.backend.dto.PagoDTO;
+import com.sistemapdv.backend.dto.StockAlertDTO;
 import com.sistemapdv.backend.dto.request.MovimientoCajaRequestDTO;
 import com.sistemapdv.backend.dto.request.MovimientoStockRequestDTO;
 import com.sistemapdv.backend.dto.request.VentaRequestDTO;
@@ -11,25 +12,25 @@ import com.sistemapdv.backend.entity.*;
 import com.sistemapdv.backend.exception.ClosedCashException;
 import com.sistemapdv.backend.exception.InvalidSaleException;
 import com.sistemapdv.backend.exception.ResourceNotFoundException;
-import com.sistemapdv.backend.mapper.DetalleVentaMapper;
-import com.sistemapdv.backend.mapper.PagoMapper;
-import com.sistemapdv.backend.mapper.VentaMapper;
+import com.sistemapdv.backend.mapper.*;
 import com.sistemapdv.backend.model.venta.DetalleVentaProcesado;
 import com.sistemapdv.backend.repository.*;
+import com.sistemapdv.backend.repository.projection.StockTotalProductoProjection;
 import com.sistemapdv.backend.repository.specification.ProductoSpecification;
+import com.sistemapdv.backend.utils.StockCambioEstadoEvent;
 import com.sistemapdv.backend.utils.enums.EstadoCaja;
 import com.sistemapdv.backend.utils.enums.MedioPago;
 import com.sistemapdv.backend.utils.enums.TipoMovimientoCaja;
 import com.sistemapdv.backend.utils.enums.TipoMovimientoStock;
 import lombok.AllArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @AllArgsConstructor
@@ -39,6 +40,7 @@ public class VentaService {
     private final AuthenticationService authenticationService;
     private final MovimientoStockService movimientoStockService;
     private final MovimientoCajaService movimientoCajaService;
+    private final StockService stockService;
     private final VentaRepository ventaRepository;
     private final CajaRepository cajaRepository;
     private final VarianteProductoRepository varianteProductoRepository;
@@ -48,11 +50,14 @@ public class VentaService {
     private final ProductoCanalRepository productoCanalRepository;
     private final ProductoRepository productoRepository;
     private final PagoRepository pagoRepository;
+    private final MovimientoStockRepository movimientoRepository;
     private final DetalleVentaMapper detalleVentaMapper;
     private final VentaMapper ventaMapper;
     private final PagoMapper pagoMapper;
+    private final StockMapper stockMapper;
+    private final MovimientoStockMapper movimientoMapper;
 
-    private static final Logger logger = LoggerFactory.getLogger(VentaService.class);
+    private final ApplicationEventPublisher eventPublisher;
 
     private final BigDecimal MONTO_MINIMO = BigDecimal.valueOf(15000);
 
@@ -76,11 +81,12 @@ public class VentaService {
                         + request.getIdCaja() + " no encontrada"));
 
         // Verificar que la sesión de caja no se encuentre cerrada
-        if(caja.getEstado().equals(EstadoCaja.CERRADA))
+        if(caja.getEstado().equals(EstadoCaja.CERRADA)) {
             throw new ClosedCashException("La caja se encuentra cerrada");
+        }
 
         // Validar usuario logueado
-        Usuario usuarioAutenticado = authenticationService.getUserAuthenticated();
+        Usuario usuarioAutenticado = authenticationService.obtenerUsuarioAutenticado();
 
         List<DetalleVentaDTO> detallesAgrupados = agruparDetalles(request.getDetalles());
 
@@ -92,7 +98,7 @@ public class VentaService {
                 detallesProcesados.stream()
                         .collect(Collectors.groupingBy(DetalleVentaProcesado::getProducto));
 
-        verificarTipoVenta(grupos);
+        verificarTipoVenta(grupos, canalVenta);
 
         BigDecimal subtotalVenta = obtenerTotalVenta(grupos);
 
@@ -106,7 +112,7 @@ public class VentaService {
 
         ventaRepository.save(nuevaVenta);
 
-        List<DetalleVentaDTO> detallesResponse = crearDetallesVenta(grupos, nuevaVenta);
+        List<DetalleVentaDTO> detallesResponse = crearDetallesVenta(grupos, nuevaVenta, usuarioAutenticado);
 
         List<PagoDTO> pagosResponse = crearPagos(request.getPagos(), nuevaVenta);
 
@@ -158,57 +164,116 @@ public class VentaService {
      * @param canalVenta canal en el que se registra la venta
      * @return detalles validados con sus productos, precios y subtotales calculados
      */
+    @Transactional(readOnly = true)
     public List<DetalleVentaProcesado> procesarDetallesVenta(List<DetalleVentaDTO> detalles,
-                                                              CanalVenta canalVenta){
+                                                             CanalVenta canalVenta){
+
+        // 1er etapa: Carga de datos necesarios mediante consultas en lote y
+        // crear mapas para acceder a ellos
+
+        Set<Integer> idsVariantes = detalles.stream()
+                .map(DetalleVentaDTO::getIdVariante)
+                .collect(Collectors.toSet());
+
+        Map<Integer, VarianteProducto> variantesPorId =
+                varianteProductoRepository.findAllByIdWithProducto(idsVariantes)
+                        .stream()
+                        .collect(Collectors.toMap(
+                                VarianteProducto::getIdVariante,
+                                Function.identity()
+                        ));
+
+        Set<Integer> idsProductos = variantesPorId.values()
+                .stream()
+                .map(variante -> variante.getProducto().getIdProducto())
+                .collect(Collectors.toSet());
+
+        Map<Integer, ProductoCanal> configuracionesPorProductoId =
+                productoCanalRepository
+                        .findByProductoIdProductoInAndCanalVentaIdCanalVenta(
+                                idsProductos,
+                                canalVenta.getIdCanalVenta()
+                        )
+                        .stream()
+                        .collect(Collectors.toMap(
+                                pc -> pc.getProducto().getIdProducto(),
+                                Function.identity()
+                        ));
+
+        Map<Integer, Stock> stocksPorVarianteId =
+                stockRepository
+                        .findByVarianteProductoIdVarianteInAndCanalVentaIdCanalVenta(
+                                idsVariantes,
+                                canalVenta.getIdCanalVenta()
+                        )
+                        .stream()
+                        .collect(Collectors.toMap(
+                                stock -> stock.getVarianteProducto().getIdVariante(),
+                                Function.identity()
+                        ));
+
+        // 2da etapa: Procesar los detalles y ejecutar validaciones
 
         List<DetalleVentaProcesado> detallesProcesados = new ArrayList<>();
 
         for(DetalleVentaDTO detalle: detalles) {
-            // Verificar existencia de la variante de producto
-            VarianteProducto variante = varianteProductoRepository.findById(detalle.getIdVariante())
-                    .orElseThrow(() -> new ResourceNotFoundException("Variante con ID "
-                            + detalle.getIdVariante() + " no encontrada"));
 
-            if(!variante.getActivo()){
-                throw new InvalidSaleException("La variante con ID " + variante.getIdVariante()
-                        + " se encuentra inactiva");
+            VarianteProducto variante = variantesPorId.get(detalle.getIdVariante());
+
+            if(variante == null){
+                throw new ResourceNotFoundException("Variante con ID "
+                        + detalle.getIdVariante() + " no encontrada");
+            }
+
+            if (!variante.getActivo()) {
+                throw new InvalidSaleException(
+                        "La variante con ID " + variante.getIdVariante()
+                                + " se encuentra inactiva"
+                );
             }
 
             // Obtener producto de la variante
             Producto producto = variante.getProducto();
 
+            if(!producto.getActivo()){
+                throw new InvalidSaleException("El producto "
+                        + producto.getNombre() + " se encuentra inactivo");
+            }
+
             // Verificar que exista una configuración para Producto + Canal
-            ProductoCanal productoCanal = productoCanalRepository.findByProductoIdProductoAndCanalVentaIdCanalVenta(
-                    producto.getIdProducto(),
-                    canalVenta.getIdCanalVenta()
-            ).orElseThrow(() ->
-                    new ResourceNotFoundException(
-                            "El producto " + producto.getNombre()
-                                    + " no se encuentra configurado para el canal de venta seleccionado"
-                    )
-            );
+            ProductoCanal productoCanal =
+                    configuracionesPorProductoId.get(
+                            producto.getIdProducto()
+                    );
 
-            // Validar que exista un registro de stock para la variante en el canal de venta seleccionado
-            Stock stock = stockRepository.findByVarianteProductoIdVarianteAndCanalVentaIdCanalVenta(
-                    variante.getIdVariante(),
-                    canalVenta.getIdCanalVenta()
-            ).orElseThrow( () ->
-                    new ResourceNotFoundException(
-                            "La variante con ID " + variante.getIdVariante()
-                                    + " no tiene un stock en el canal de venta seleccionado"
-                    )
-            );
+            if (productoCanal == null) {
+                throw new ResourceNotFoundException(
+                        "El producto " + producto.getNombre()
+                                + " no se encuentra configurado para "
+                                + "el canal de venta seleccionado"
+                );
+            }
 
-            logger.info("Producto asociado: {}", producto.getNombre());
-            logger.info("ID de variante: {}", variante.getIdVariante());
-            logger.info("Nombre de variante: {}", variante.getNombre());
-            logger.info("Canal de venta: {}", canalVenta.getNombre());
-            logger.info("Stock disponible: {}", stock.getCantidadDisponible());
+            // Verificar existencia de stock
+            Stock stock =
+                    stocksPorVarianteId.get(
+                            variante.getIdVariante()
+                    );
 
-            // Compara si la cantidad solicitada es aceptable para la cantidad disponible
-            if(detalle.getCantidad().compareTo(stock.getCantidadDisponible()) > 0){
-                throw new InvalidSaleException("El producto " + producto.getNombre()
-                        + " no tiene stock suficiente en " + canalVenta.getNombre());
+            if (stock == null) {
+                throw new ResourceNotFoundException(
+                        "La variante con ID " + variante.getIdVariante()
+                                + " no tiene un stock en el canal de venta seleccionado"
+                );
+            }
+
+            // Validar cantidad disponible
+            if(detalle.getCantidad().compareTo(
+                    stock.getCantidadDisponible()) > 0){
+                throw new InvalidSaleException(
+                        "El producto " + producto.getNombre()
+                        + " no tiene stock suficiente en "
+                                + canalVenta.getNombre());
             }
 
             DetalleVentaProcesado procesado = new DetalleVentaProcesado();
@@ -216,12 +281,15 @@ public class VentaService {
             procesado.setVariante(variante);
             procesado.setProducto(producto);
             procesado.setProductoCanal(productoCanal);
+            procesado.setStock(stock);
             procesado.setCantidad(detalle.getCantidad());
-            // Se aplica el precio minorista al inicio
-            procesado.setPrecioUnitario(producto.getPrecioMinorista());
+
+            // Se aplica el precio minorista inicialmente
+            BigDecimal precioMinorista = producto.getPrecioMinorista();
+            procesado.setPrecioUnitario(precioMinorista);
             procesado.setSubtotal(
-                    producto.getPrecioMinorista()
-                            .multiply(BigDecimal.valueOf(detalle.getCantidad())
+                    precioMinorista.multiply(
+                            BigDecimal.valueOf(detalle.getCantidad())
                     )
             );
 
@@ -236,12 +304,28 @@ public class VentaService {
      *
      * @param grupos detalles procesados agrupados por producto
      */
-    public void verificarTipoVenta(Map<Producto, List<DetalleVentaProcesado>> grupos){
+    public void verificarTipoVenta(Map<Producto, List<DetalleVentaProcesado>> grupos, CanalVenta canalVenta){
 
         BigDecimal totalVenta = obtenerTotalVenta(grupos);
 
         // Monto mínimo que debe alcanzar la compra para poder acceder a precios mayoristas
         if(totalVenta.compareTo(MONTO_MINIMO) >= 0){
+
+            Set<Integer> idsProductos = grupos.keySet().stream()
+                    .map(Producto::getIdProducto)
+                    .collect(Collectors.toSet());
+
+            Map<Integer, Long> stockTotalPorProducto =
+                    stockRepository.findStockTotalByProductosAndCanal(
+                                    idsProductos,
+                                    canalVenta.getIdCanalVenta()
+                            )
+                            .stream()
+                            .collect(Collectors.toMap(
+                                    StockTotalProductoProjection::getIdProducto,
+                                    StockTotalProductoProjection::getStockTotal
+                            ));
+
             // Procesar agrupación de detalles por producto
             for (Map.Entry<Producto, List<DetalleVentaProcesado>> entry : grupos.entrySet()){
 
@@ -251,28 +335,20 @@ public class VentaService {
 
                 ProductoCanal productoCanal = detalles.getFirst().getProductoCanal();
 
-                CanalVenta canalVenta = productoCanal.getCanalVenta();
-
-                Integer stockActualProducto = stockRepository.findStockTotalByProductoIdAndCanalVentaId(
+                long stockActualProducto = stockTotalPorProducto.getOrDefault(
                         producto.getIdProducto(),
-                        canalVenta.getIdCanalVenta()
+                        0L
                 );
 
                 int cantidadSolicitada = detalles.stream()
                         .mapToInt(DetalleVentaProcesado::getCantidad)
                         .sum();
 
-                logger.info("Agrupación del producto: {}", producto.getNombre());
-                logger.info("Stock actual del producto: {}", stockActualProducto);
-                logger.info("Cantidad solicitada: {}", cantidadSolicitada);
-                logger.info("Limite mayorista: {}", productoCanal.getLimiteMayorista());
-                logger.info("Canal de venta seleccionado: {}", canalVenta.getNombre());
-
                 // Calcular en qué estado quedará el producto una vez hecha la venta
-                Integer stockResultante = stockActualProducto - cantidadSolicitada;
+                long stockResultante = stockActualProducto - cantidadSolicitada;
 
                 // Verificar si el producto sigue habilitado para venderse por mayor
-                if(stockResultante.compareTo(productoCanal.getLimiteMayorista()) >= 0){
+                if(stockResultante >= productoCanal.getLimiteMayorista()){
                     verificarTipoProducto(producto, detalles);
                 }
             }
@@ -292,8 +368,6 @@ public class VentaService {
                 .mapToInt(DetalleVentaProcesado::getCantidad)
                 .sum();
 
-        logger.info("Cantidad total: {}", cantidadTotal);
-
         // Verificar tipo de producto: 'con variantes' o 'sin variantes'
         if(producto.getTieneVariantes()){
             // Calcular la cantidad de variantes diferentes
@@ -302,8 +376,6 @@ public class VentaService {
                             .map(detalle -> detalle.getVariante().getIdVariante())
                             .distinct()
                             .count();
-
-            logger.info("Cantidad de variantes diferentes: {}", cantidadVariantesDiferentes);
 
             int MINIMO_VARIANTES_DIFERENTES = 3;
             if(cantidadTotal >= producto.getMinimoMayorista() &&
@@ -326,7 +398,6 @@ public class VentaService {
      * @param detalles detalles cuyo precio se actualizará
      */
     private void aplicarPrecioDetalle(BigDecimal precio, List<DetalleVentaProcesado> detalles){
-        logger.info("Precio mayorista aplicado: ${}", precio);
         for(DetalleVentaProcesado detalle : detalles){
             detalle.setPrecioUnitario(precio);
             detalle.setSubtotal(
@@ -342,16 +413,12 @@ public class VentaService {
      * @return importe total de los detalles
      */
     private BigDecimal obtenerTotalVenta(Map<Producto, List<DetalleVentaProcesado>> grupos){
-        BigDecimal totalVenta = grupos.values()
+        return grupos.values()
                 .stream()
                 .flatMap(List::stream)
                 .map(detalle -> detalle.getPrecioUnitario()
                         .multiply(BigDecimal.valueOf(detalle.getCantidad())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        logger.info("Total de la venta: ${}", totalVenta);
-
-        return totalVenta;
     }
 
     /**
@@ -376,69 +443,12 @@ public class VentaService {
     }
 
     /**
-     * Persiste los detalles de la venta, descuenta el stock y prepara sus datos de respuesta.
-     *
-     * @param grupos detalles procesados agrupados por producto
-     * @param venta venta a la que se asociarán los detalles
-     * @return detalles de venta persistidos en formato DTO
-     */
-    private List<DetalleVentaDTO> crearDetallesVenta(Map<Producto, List<DetalleVentaProcesado>> grupos, Venta venta){
-
-        List<DetalleVentaDTO> detallesResponse = new ArrayList<>();
-
-        for (Map.Entry<Producto, List<DetalleVentaProcesado>> entry : grupos.entrySet()){
-
-            List<DetalleVentaProcesado> detalles = entry.getValue();
-
-            for (DetalleVentaProcesado detalle : detalles){
-
-                DetalleVenta nuevoDetalleVenta = detalleVentaMapper.toDetalleVenta(detalle, venta);
-
-                detalleVentaRepository.save(nuevoDetalleVenta);
-
-                descontarStock(detalle);
-
-                detallesResponse.add(detalleVentaMapper.toResponseDTO(nuevoDetalleVenta));
-            }
-        }
-
-        return detallesResponse;
-    }
-
-    /**
-     * Registra el movimiento de salida de stock correspondiente al detalle vendido.
-     *
-     * @param detalle detalle procesado cuyo stock debe descontarse
-     */
-    private void descontarStock(DetalleVentaProcesado detalle){
-        logger.info("Descontando stock...");
-
-        Stock stock = stockRepository.findByVarianteProductoIdVarianteAndCanalVentaIdCanalVenta(
-                detalle.getVariante().getIdVariante(),
-                detalle.getProductoCanal().getCanalVenta().getIdCanalVenta()
-        ).orElseThrow( () -> new ResourceNotFoundException("Registro de stock no encontrado"));
-
-        logger.info("Descontar stock del producto: {}", detalle.getProducto().getNombre());
-        logger.info("Variante seleccionada: {}", detalle.getVariante().getNombre());
-        logger.info("Stock actual de variante: {}", stock.getCantidadDisponible());
-
-        MovimientoStockRequestDTO movimientoRequest = new MovimientoStockRequestDTO(
-                TipoMovimientoStock.VENTA,
-                detalle.getCantidad(),
-                null,
-                "Venta registrada"
-        );
-        movimientoStockService.registerMovimiento(stock.getIdStock(), movimientoRequest);
-    }
-
-    /**
      * Valida los medios e importes de pago y que su suma coincida con el total; termina sin error si son válidos.
      *
      * @param pagos pagos ingresados para la venta
      * @param totalVenta importe total que deben cubrir los pagos
      */
     private void validarPagos(List<PagoDTO> pagos, BigDecimal totalVenta){
-        logger.info("Validando pagos...");
         for (PagoDTO pago : pagos){
 
             if(!(pago.getMedioPago().equals(MedioPago.EFECTIVO) ||
@@ -449,16 +459,12 @@ public class VentaService {
             if(pago.getImporte().compareTo(BigDecimal.ZERO) <= 0){
                 throw new InvalidSaleException("Importe de pago inválido");
             }
-
         }
 
         BigDecimal sumaImportePagos = pagos
                 .stream()
                 .map(PagoDTO::getImporte)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        logger.info("Importe de la venta: ${}", sumaImportePagos);
-        logger.info("Total de la venta: ${}", totalVenta);
 
         if(sumaImportePagos.compareTo(totalVenta) != 0){
             throw new InvalidSaleException("La suma de los pagos es distinta al total de la venta");
@@ -489,10 +495,88 @@ public class VentaService {
             throw new InvalidSaleException("El efectivo recibido no cubre el importe asignado al pago en efectivo");
         }
 
-        logger.info("Monto recibido: ${}", montoRecibidoEfectivo);
-        logger.info("Importe en efectivo de la venta: ${}", importeAplicadoEnEfectivo);
-
         return montoRecibidoEfectivo.subtract(importeAplicadoEnEfectivo);
+    }
+
+    /**
+     * Persiste los detalles de la venta, descuenta el stock y prepara sus datos de respuesta.
+     *
+     * @param grupos detalles procesados agrupados por producto
+     * @param venta venta a la que se asociarán los detalles
+     * @return detalles de venta persistidos en formato DTO
+     */
+    private List<DetalleVentaDTO> crearDetallesVenta(Map<Producto, List<DetalleVentaProcesado>> grupos,
+                                                     Venta venta,
+                                                     Usuario usuario){
+
+        List<DetalleVentaDTO> detallesResponse = new ArrayList<>();
+
+        for (Map.Entry<Producto, List<DetalleVentaProcesado>> entry : grupos.entrySet()){
+
+            List<DetalleVentaProcesado> detalles = entry.getValue();
+
+            for (DetalleVentaProcesado detalle : detalles){
+
+                DetalleVenta nuevoDetalleVenta = detalleVentaMapper.toDetalleVenta(detalle, venta);
+
+                detalleVentaRepository.save(nuevoDetalleVenta);
+
+                descontarStock(detalle, usuario);
+
+                detallesResponse.add(detalleVentaMapper.toResponseDTO(nuevoDetalleVenta));
+            }
+        }
+
+        return detallesResponse;
+    }
+
+    /**
+     * Registra el movimiento de salida de stock correspondiente al detalle vendido.
+     *
+     * @param detalle detalle procesado cuyo stock debe descontarse
+     */
+    private void descontarStock(DetalleVentaProcesado detalle, Usuario usuario){
+
+        MovimientoStockRequestDTO movimientoRequest = new MovimientoStockRequestDTO(
+                TipoMovimientoStock.VENTA,
+                detalle.getCantidad(),
+                null,
+                "Venta registrada en el sistema"
+        );
+
+        movimientoStockService.validarCantidades(movimientoRequest);
+
+        movimientoStockService.validarMotivo(movimientoRequest.getTipo(), movimientoRequest.getMotivo());
+
+        Stock stock = detalle.getStock();
+
+        int stockAnterior = stock.getCantidadDisponible();
+
+        int cantidadMovimiento = movimientoStockService.calcularCantidad(movimientoRequest, stockAnterior);
+
+        int stockResultante = stockAnterior + cantidadMovimiento;
+
+        stock.setCantidadDisponible(stockResultante);
+
+        if(!stockService.tieneMismoEstado(stock)){
+
+            stock.setEstado(stockService.obtenerEstadoStock(
+                    stock.getCantidadDisponible(),
+                    stock.getStockMinimo()
+            ));
+
+            StockAlertDTO alerta = stockMapper.toStockAlertDTO(stock);
+
+            eventPublisher.publishEvent(
+                    new StockCambioEstadoEvent(alerta)
+            );
+        }
+
+        MovimientoStock nuevoMovimiento = movimientoMapper.toMovimiento(
+                movimientoRequest, usuario, stock, stockAnterior, cantidadMovimiento
+        );
+
+        movimientoRepository.save(nuevoMovimiento);
     }
 
     /**

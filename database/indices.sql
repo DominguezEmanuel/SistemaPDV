@@ -47,3 +47,20 @@ CREATE INDEX idx_stock_variante
 -- Optimiza búsquedas por canal de venta.
 CREATE INDEX idx_stock_canal
     ON stock (id_canal_venta);
+
+---------------------------------------
+-- Indices para Caja
+---------------------------------------
+
+-- Optimiza consultas de caja por usuario
+CREATE INDEX idx_cajas_usuario
+    ON cajas (id_usuario);
+
+-- Optimiza consulta de caja abierta
+CREATE UNIQUE INDEX uq_cajas_abierta
+    ON cajas (estado)
+    WHERE estado = 'ABIERTA';
+
+-- Optimiza búsqueda por rango de fechas
+CREATE INDEX idx_cajas_fecha_apertura
+    ON cajas (fecha_apertura);

@@ -44,7 +44,7 @@ public class PrecioVentaService {
                 detallesProcesados.stream()
                         .collect(Collectors.groupingBy(DetalleVentaProcesado::getProducto));
 
-        ventaService.verificarTipoVenta(grupos);
+        ventaService.verificarTipoVenta(grupos, canalVenta);
 
         return obtenerDetallesActualizados(grupos);
     }

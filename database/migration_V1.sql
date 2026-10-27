@@ -150,11 +150,4 @@ CREATE TABLE stock (
                            CHECK (stock_minimo >= 0)
 );
 
--- Optimiza búsquedas por variante de producto.
-CREATE INDEX idx_stock_variante
-    ON stock (id_variante);
-
--- Optimiza búsquedas por canal de venta.
-CREATE INDEX idx_stock_canal
-    ON stock (id_canal_venta);
 

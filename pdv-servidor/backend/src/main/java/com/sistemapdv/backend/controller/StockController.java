@@ -79,6 +79,6 @@ public class StockController {
     public ResponseEntity<MovimientoStockResponseDTO> crearMovimientoStock(@PathVariable Integer idStock,
                                                                            @Valid @RequestBody MovimientoStockRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(movimientoService.registerMovimiento(idStock, request));
+                .body(movimientoService.registrarMovimiento(idStock, request));
     }
 }

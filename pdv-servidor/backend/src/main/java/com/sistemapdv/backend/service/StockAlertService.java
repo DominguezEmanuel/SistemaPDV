@@ -2,13 +2,15 @@ package com.sistemapdv.backend.service;
 
 import com.sistemapdv.backend.dto.StockAlertDTO;
 import com.sistemapdv.backend.exception.EmailException;
+import com.sistemapdv.backend.utils.StockCambioEstadoEvent;
 import com.sistemapdv.backend.utils.enums.EstadoStock;
-import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 @Service
 public class StockAlertService {
@@ -30,10 +32,15 @@ public class StockAlertService {
      * solicita a emailService enviar una notificación de alerta de stock al propietario
      * Esta función es asíncrona para no retrasar la respuesta de la solicitud de movimientoStock
      *
-     * @param stock Registro de Stock
+     * @param event Registro de Stock
      */
     @Async
-    public void procesarCambioEstado(StockAlertDTO stock){
+    @TransactionalEventListener(
+            phase = TransactionPhase.AFTER_COMMIT
+    )
+    public void procesarCambioEstado(StockCambioEstadoEvent event){
+
+        StockAlertDTO stock = event.stock();
 
         if (stock.getEstado() != EstadoStock.STOCK_BAJO &&
                 stock.getEstado() != EstadoStock.SIN_STOCK) {

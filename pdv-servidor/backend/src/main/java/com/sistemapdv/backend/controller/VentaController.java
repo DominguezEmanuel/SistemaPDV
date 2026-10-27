@@ -24,27 +24,26 @@ public class VentaController {
     private final PrecioVentaService precioVentaService;
 
     @PostMapping("/")
-    public ResponseEntity<VentaResponseDTO> registerSale(@Valid @RequestBody VentaRequestDTO request){
+    public ResponseEntity<VentaResponseDTO> registrarVenta(@Valid @RequestBody VentaRequestDTO request){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ventaService.registrarVenta(request));
     }
 
     @PostMapping("/calcular-precios")
-    public ResponseEntity<List<DetalleVentaDTO>> calculatePrices(
-            @Valid @RequestBody CalculoPreciosRequest request){
+    public ResponseEntity<List<DetalleVentaDTO>> calcularPrecios(@Valid @RequestBody CalculoPreciosRequest request){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(precioVentaService.consultarPrecios(request));
     }
 
     @GetMapping("/{idVenta}")
-    public ResponseEntity<VentaResponseDTO> getSaleById(@PathVariable Integer idVenta){
+    public ResponseEntity<VentaResponseDTO> obtenerPorId(@PathVariable Integer idVenta){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ventaService.obtenerVentaPorId(idVenta));
     }
 
     @GetMapping("/variantes")
-    public ResponseEntity<List<VarianteVentaResponseDTO>> findVariants(@RequestParam String busqueda,
-                                                                       @RequestParam Integer idCanalVenta){
+    public ResponseEntity<List<VarianteVentaResponseDTO>> buscarSugerencias(@RequestParam String busqueda,
+                                                                            @RequestParam Integer idCanalVenta){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ventaService.buscarSugerenciasParaVenta(busqueda, idCanalVenta));
     }

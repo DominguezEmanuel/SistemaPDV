@@ -39,7 +39,7 @@ public class CajaService {
     private static final Logger logger = LoggerFactory.getLogger(CajaService.class);
 
     @Transactional
-    public CajaResponseDTO openCash(AperturaCajaRequestDTO request){
+    public CajaResponseDTO abrirCaja(AperturaCajaRequestDTO request){
 
         if(cajaRepository.existsByEstado(EstadoCaja.ABIERTA)){
             throw new BusinessException("Ya existe una caja abierta");
@@ -49,7 +49,7 @@ public class CajaService {
             throw new IllegalArgumentException("El monto inicial no puede ser menor a cero");
         }
 
-        Usuario usuarioAutenticado = authenticationService.getUserAuthenticated();
+        Usuario usuarioAutenticado = authenticationService.obtenerUsuarioAutenticado();
 
         logger.info("Abriendo caja...");
 
@@ -69,7 +69,8 @@ public class CajaService {
     }
 
     @Transactional
-    public CajaResponseDTO closeCash(CierreCajaRequestDTO request){
+    public CajaResponseDTO cerrarCaja(CierreCajaRequestDTO request){
+
         Caja caja = cajaRepository.findByEstado(EstadoCaja.ABIERTA)
                 .orElseThrow(() -> new BusinessException("No se ha encontrado una caja abierta"));
 
@@ -138,7 +139,7 @@ public class CajaService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<CajaResponseDTO> findCashOpen(){
+    public Optional<CajaResponseDTO> consultarCajaAbierta(){
         return cajaRepository.findByEstado(EstadoCaja.ABIERTA)
                 .map(caja -> {
                     CajaResponseDTO response =
@@ -161,7 +162,7 @@ public class CajaService {
     }
 
     @Transactional(readOnly = true)
-    public CajaResponseDTO getCashById(Integer idCaja){
+    public CajaResponseDTO obtenerPorId(Integer idCaja){
 
         Caja caja = cajaRepository.findById(idCaja)
                 .orElseThrow(() -> new ResourceNotFoundException("Caja con ID " + idCaja
@@ -171,7 +172,7 @@ public class CajaService {
     }
 
     @Transactional(readOnly = true)
-    public List<CajaResponseDTO> getRecord(){
+    public List<CajaResponseDTO> obtenerHistorial(){
         OffsetDateTime ahora = OffsetDateTime.now();
         OffsetDateTime inicio = ahora.toLocalDate()
                 .minusDays(6)

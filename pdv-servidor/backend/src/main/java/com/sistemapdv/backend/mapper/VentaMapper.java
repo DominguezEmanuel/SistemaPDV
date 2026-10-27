@@ -22,7 +22,7 @@ public class VentaMapper {
     private final PagoMapper pagoMapper;
 
     public Venta toVenta(Caja caja, Usuario usuario, BigDecimal subtotal, BigDecimal descuento){
-        Venta venta = Venta.builder()
+        return Venta.builder()
                 .fechaHora(OffsetDateTime.now())
                 .subtotal(subtotal)
                 .descuento(descuento)
@@ -31,14 +31,13 @@ public class VentaMapper {
                 .usuario(usuario)
                 .caja(caja)
                 .build();
-        return venta;
     }
 
     public VentaResponseDTO toResponseDTO(Venta venta,
                                           List<DetalleVentaDTO> detalles,
                                           List<PagoDTO> pagos,
                                           BigDecimal vuelto){
-        VentaResponseDTO responseDTO = VentaResponseDTO.builder()
+        return VentaResponseDTO.builder()
                 .idVenta(venta.getIdVenta())
                 .fechaHora(FormatterDates.formatearFechaRegistro(venta.getFechaHora()))
                 .idUsuario(venta.getUsuario().getIdUsuario())
@@ -52,12 +51,10 @@ public class VentaMapper {
                 .detalles(detalles)
                 .pagos(pagos)
                 .build();
-
-        return responseDTO;
     }
 
     public VentaResponseDTO toResponseDTO(Venta venta){
-        VentaResponseDTO responseDTO = VentaResponseDTO.builder()
+        return VentaResponseDTO.builder()
                 .idVenta(venta.getIdVenta())
                 .fechaHora(FormatterDates.obtenerSoloHora(venta.getFechaHora()))
                 .idUsuario(venta.getUsuario().getIdUsuario())
@@ -74,14 +71,12 @@ public class VentaMapper {
                         .map(pagoMapper::toResponseDTO)
                         .toList())
                 .build();
-
-        return responseDTO;
     }
 
     public VentaResponseDTO toResponseSinVuelto(Venta venta,
                                           List<DetalleVentaDTO> detalles,
                                           List<PagoDTO> pagos){
-        VentaResponseDTO responseDTO = VentaResponseDTO.builder()
+        return VentaResponseDTO.builder()
                 .idVenta(venta.getIdVenta())
                 .fechaHora(FormatterDates.formatearFechaRegistro(venta.getFechaHora()))
                 .idUsuario(venta.getUsuario().getIdUsuario())
@@ -94,12 +89,10 @@ public class VentaMapper {
                 .detalles(detalles)
                 .pagos(pagos)
                 .build();
-
-        return responseDTO;
     }
 
     public VarianteVentaResponseDTO toVarianteVenta(VarianteProducto variante, Stock stock){
-        VarianteVentaResponseDTO varianteVenta = VarianteVentaResponseDTO.builder()
+        return VarianteVentaResponseDTO.builder()
                 .idVariante(variante.getIdVariante())
                 .nombreVariante(variante.getNombre())
                 .nombreProducto(variante.getProducto().getNombre())
@@ -107,6 +100,5 @@ public class VentaMapper {
                 .precioUnitario(variante.getProducto().getPrecioMinorista())
                 .stockDisponible(stock.getCantidadDisponible())
                 .build();
-        return varianteVenta;
     }
 }

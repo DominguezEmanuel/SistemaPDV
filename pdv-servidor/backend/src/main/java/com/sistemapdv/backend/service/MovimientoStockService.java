@@ -1,5 +1,6 @@
 package com.sistemapdv.backend.service;
 
+import com.sistemapdv.backend.dto.StockAlertDTO;
 import com.sistemapdv.backend.dto.request.MovimientoStockRequestDTO;
 import com.sistemapdv.backend.dto.response.MovimientoStockResponseDTO;
 import com.sistemapdv.backend.entity.MovimientoStock;
@@ -12,8 +13,10 @@ import com.sistemapdv.backend.mapper.MovimientoStockMapper;
 import com.sistemapdv.backend.mapper.StockMapper;
 import com.sistemapdv.backend.repository.MovimientoStockRepository;
 import com.sistemapdv.backend.repository.StockRepository;
+import com.sistemapdv.backend.utils.StockCambioEstadoEvent;
 import com.sistemapdv.backend.utils.enums.TipoMovimientoStock;
 import lombok.AllArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,12 +27,13 @@ import java.util.List;
 public class MovimientoStockService {
 
     private final StockService stockService;
-    private final StockAlertService stockAlertService;
     private final AuthenticationService authenticationService;
     private final MovimientoStockRepository movimientoRepository;
     private final StockRepository stockRepository;
     private final StockMapper stockMapper;
     private final MovimientoStockMapper movimientoMapper;
+
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Devuelve un registro de movimiento
@@ -38,7 +42,7 @@ public class MovimientoStockService {
      * @return Datos del movimiento solicitado
      */
     @Transactional(readOnly = true)
-    public MovimientoStockResponseDTO getRegisterById(Integer idMovimiento){
+    public MovimientoStockResponseDTO obtenerPorId(Integer idMovimiento){
 
         MovimientoStock movimiento = movimientoRepository.findById(idMovimiento)
                 .orElseThrow( () -> new ResourceNotFoundException("Movimiento con ID "
@@ -48,13 +52,13 @@ public class MovimientoStockService {
     }
 
     /**
-     * Devuelve los últimos movimientos de un Stock (los últimos 5)
+     * Devuelve los últimos movimientos de un Stock
      *
      * @param idStock Identificador del Stock para consultar sus movimientos
      * @return Listado de los últimos movimientos
      */
     @Transactional(readOnly = true)
-    public List<MovimientoStockResponseDTO> getLastRecordsByStock(Integer idStock){
+    public List<MovimientoStockResponseDTO> obtenerUltimosMovimientos(Integer idStock){
 
         if(!stockRepository.existsById(idStock)){
             throw new ResourceNotFoundException("Registro con ID " + idStock + " no encontrado");
@@ -74,13 +78,13 @@ public class MovimientoStockService {
      * @return Nuevo registro de movimiento
      */
     @Transactional
-    public MovimientoStockResponseDTO registerMovimiento(Integer idStock, MovimientoStockRequestDTO request){
+    public MovimientoStockResponseDTO registrarMovimiento(Integer idStock, MovimientoStockRequestDTO request){
 
         Stock stock = stockRepository.findById(idStock)
                 .orElseThrow( () -> new ResourceNotFoundException("Registro con ID " + idStock +
                         " no encontrado"));
 
-        Usuario usuarioAutenticado = authenticationService.getUserAuthenticated();
+        Usuario usuarioAutenticado = authenticationService.obtenerUsuarioAutenticado();
 
         validarCantidades(request);
 
@@ -97,9 +101,15 @@ public class MovimientoStockService {
         // Verificar si el registro de Stock cambió de estado a 'STOCK_BAJO' o 'SIN_STOCK'
         // para enviar alerta al propietario
         if(!stockService.tieneMismoEstado(stock)){
+
             stock.setEstado(stockService.obtenerEstadoStock(stock.getCantidadDisponible(),
                     stock.getStockMinimo()));
-            stockAlertService.procesarCambioEstado(stockMapper.toStockAlertDTO(stock));
+
+            StockAlertDTO alerta = stockMapper.toStockAlertDTO(stock);
+
+            eventPublisher.publishEvent(
+                    new StockCambioEstadoEvent(alerta)
+            );
         }
 
         MovimientoStock nuevoMovimiento = movimientoMapper.toMovimiento(request, usuarioAutenticado,
@@ -118,7 +128,7 @@ public class MovimientoStockService {
      * @param tipoMovimiento Tipo de movimiento de la request
      * @param motivo Motivo por el cual se realiza la transacción
      */
-    private void validarMotivo(TipoMovimientoStock tipoMovimiento, String motivo){
+    public void validarMotivo(TipoMovimientoStock tipoMovimiento, String motivo){
         if(tipoMovimiento.equals(TipoMovimientoStock.SALIDA)
                 || tipoMovimiento.equals(TipoMovimientoStock.VENTA)
                 || tipoMovimiento.equals(TipoMovimientoStock.AJUSTE)){
@@ -136,7 +146,7 @@ public class MovimientoStockService {
      *
      * @param request Solicitud con los datos necesarios
      */
-    private void validarCantidades(MovimientoStockRequestDTO request){
+    public void validarCantidades(MovimientoStockRequestDTO request){
         if(request.getTipo().equals(TipoMovimientoStock.ENTRADA)
                 || request.getTipo().equals(TipoMovimientoStock.SALIDA)
                 || request.getTipo().equals(TipoMovimientoStock.VENTA)){
@@ -155,7 +165,7 @@ public class MovimientoStockService {
      * @param stockAnterior Cantidad disponible del Stock antes de realizar la solicitud
      * @return Cantidad que debe modificar del registro de Stock
      */
-    private int calcularCantidad(MovimientoStockRequestDTO request, int stockAnterior){
+    public int calcularCantidad(MovimientoStockRequestDTO request, int stockAnterior){
         int cantidad;
         switch (request.getTipo()){
             case ENTRADA:

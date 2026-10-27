@@ -2,7 +2,6 @@ package com.sistemapdv.backend.mapper;
 
 import com.sistemapdv.backend.dto.DetalleVentaDTO;
 import com.sistemapdv.backend.entity.DetalleVenta;
-import com.sistemapdv.backend.entity.VarianteProducto;
 import com.sistemapdv.backend.entity.Venta;
 import com.sistemapdv.backend.model.venta.DetalleVentaProcesado;
 import org.springframework.stereotype.Component;
@@ -13,7 +12,7 @@ import java.math.BigDecimal;
 public class DetalleVentaMapper {
 
     public DetalleVenta toDetalleVenta(DetalleVentaProcesado detalle, Venta venta){
-        DetalleVenta detalleVenta = DetalleVenta.builder()
+        return DetalleVenta.builder()
                 .cantidad(detalle.getCantidad())
                 .precioUnitario(detalle.getPrecioUnitario())
                 .subtotal(
@@ -23,7 +22,6 @@ public class DetalleVentaMapper {
                 .venta(venta)
                 .variante(detalle.getVariante())
                 .build();
-        return detalleVenta;
     }
 
     public DetalleVentaDTO toConsultaDTO(DetalleVentaProcesado detalle){
@@ -41,7 +39,7 @@ public class DetalleVentaMapper {
     }
 
     public DetalleVentaDTO toResponseDTO(DetalleVenta detalle){
-        DetalleVentaDTO dto = DetalleVentaDTO.builder()
+        return DetalleVentaDTO.builder()
                 .idDetalleVenta(detalle.getIdDetalleVenta())
                 .idVariante(detalle.getVariante().getIdVariante())
                 .nombreVariante(detalle.getVariante().getNombre())
@@ -50,6 +48,5 @@ public class DetalleVentaMapper {
                 .precioUnitario(detalle.getPrecioUnitario())
                 .subtotal(detalle.getSubtotal())
                 .build();
-        return dto;
     }
 }
