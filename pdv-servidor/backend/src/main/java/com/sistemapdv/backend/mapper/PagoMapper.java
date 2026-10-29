@@ -16,7 +16,7 @@ public class PagoMapper {
                 .build();
     }
 
-    public PagoDTO toResponseDTO(Pago pago){
+    public static PagoDTO toResponseDTO(Pago pago){
         return PagoDTO.builder()
                 .idPago(pago.getIdPago())
                 .medioPago(pago.getMedioPago())

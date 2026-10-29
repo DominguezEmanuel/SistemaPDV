@@ -11,14 +11,16 @@
   >
     <div class="caja-banner-info">
       <div class="caja-banner-icon">
-        <i class="bi"
+        <i
+          class="bi"
           [ngClass]="cajaCargando
             ? 'bi-hourglass-split'
             : cajaError
               ? 'bi-exclamation-triangle'
               : cajaAbierta
                 ? 'bi-check-circle'
-                : 'bi-exclamation-circle'"></i>
+                : 'bi-exclamation-circle'"
+        ></i>
       </div>
       <div class="caja-banner-texto">
         @if (cajaCargando) {
@@ -30,8 +32,8 @@
         } @else if (cajaAbierta) {
         <b>Caja abierta</b>
         <span>
-          Turno de {{ cajaAbierta.nombreUsuario }} - Monto inicial
-          {{ formatearMoneda(cajaAbierta.montoInicial) }}
+          Turno de {{ cajaAbierta.nombreUsuario }} - Monto inicial {{
+          formatearMoneda(cajaAbierta.montoInicial) }}
         </span>
         } @else {
         <b>No hay una caja abierta</b>
@@ -73,10 +75,6 @@
         </p>
       </div>
       <div class="venta-header-right">
-        <!--<div class="venta-meta">
-          Cajero: <b>{{ nombreUsuario }}</b><br />
-          <span>{{ fechaHora }}</span>
-        </div>-->
         <div class="canal-selector">
           <label>Canal:</label>
           <select
@@ -417,12 +415,14 @@
           <!-- Botones - Registrar venta y Cancelar venta -->
           <div class="venta-acciones">
             <button
+              [disabled]="procesandoVenta"
               class="btn-registrar-venta"
               type="button"
               (click)="registrarVenta()"
             >
               <i class="bi bi-check2-circle"></i>
-              Registrar venta
+              {{ procesandoVenta === true ? 'Procesando...' : 'Registrar Venta'
+              }}
             </button>
             <button
               class="btn-cancelar-venta"

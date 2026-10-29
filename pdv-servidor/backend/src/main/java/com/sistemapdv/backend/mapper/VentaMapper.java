@@ -18,9 +18,6 @@ import java.util.List;
 @Component
 public class VentaMapper {
 
-    private final DetalleVentaMapper detalleVentaMapper;
-    private final PagoMapper pagoMapper;
-
     public Venta toVenta(Caja caja, Usuario usuario, BigDecimal subtotal, BigDecimal descuento){
         return Venta.builder()
                 .fechaHora(OffsetDateTime.now())
@@ -40,9 +37,6 @@ public class VentaMapper {
         return VentaResponseDTO.builder()
                 .idVenta(venta.getIdVenta())
                 .fechaHora(FormatterDates.formatearFechaRegistro(venta.getFechaHora()))
-                .idUsuario(venta.getUsuario().getIdUsuario())
-                .nombreUsuario(venta.getUsuario().getNombre() + venta.getUsuario().getApellido())
-                .idCaja(venta.getCaja().getIdCaja())
                 .subtotal(venta.getSubtotal())
                 .descuento(venta.getDescuento())
                 .total(venta.getTotal())
@@ -57,31 +51,19 @@ public class VentaMapper {
         return VentaResponseDTO.builder()
                 .idVenta(venta.getIdVenta())
                 .fechaHora(FormatterDates.obtenerSoloHora(venta.getFechaHora()))
-                .idUsuario(venta.getUsuario().getIdUsuario())
-                .nombreUsuario(venta.getUsuario().getNombre() + venta.getUsuario().getApellido())
-                .idCaja(venta.getCaja().getIdCaja())
                 .subtotal(venta.getSubtotal())
                 .descuento(venta.getDescuento())
                 .total(venta.getTotal())
                 .estado(venta.getEstado())
-                .detalles(venta.getDetalles().stream()
-                        .map(detalleVentaMapper::toResponseDTO)
-                        .toList())
-                .pagos(venta.getPagos().stream()
-                        .map(pagoMapper::toResponseDTO)
-                        .toList())
                 .build();
     }
 
-    public VentaResponseDTO toResponseSinVuelto(Venta venta,
+    public VentaResponseDTO toResponseDTO(Venta venta,
                                           List<DetalleVentaDTO> detalles,
                                           List<PagoDTO> pagos){
         return VentaResponseDTO.builder()
                 .idVenta(venta.getIdVenta())
                 .fechaHora(FormatterDates.formatearFechaRegistro(venta.getFechaHora()))
-                .idUsuario(venta.getUsuario().getIdUsuario())
-                .nombreUsuario(venta.getUsuario().getNombre() + venta.getUsuario().getApellido())
-                .idCaja(venta.getCaja().getIdCaja())
                 .subtotal(venta.getSubtotal())
                 .descuento(venta.getDescuento())
                 .total(venta.getTotal())

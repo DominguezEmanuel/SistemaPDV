@@ -1,17 +1,22 @@
 package com.sistemapdv.backend.service;
 
+import com.sistemapdv.backend.dto.DetalleVentaDTO;
+import com.sistemapdv.backend.dto.PagoDTO;
 import com.sistemapdv.backend.dto.response.*;
 import com.sistemapdv.backend.entity.DetalleVenta;
+import com.sistemapdv.backend.entity.Pago;
 import com.sistemapdv.backend.entity.Stock;
 import com.sistemapdv.backend.entity.Venta;
+import com.sistemapdv.backend.mapper.DetalleVentaMapper;
+import com.sistemapdv.backend.mapper.PagoMapper;
 import com.sistemapdv.backend.mapper.StockMapper;
 import com.sistemapdv.backend.mapper.VentaMapper;
+import com.sistemapdv.backend.repository.DetalleVentaRepository;
+import com.sistemapdv.backend.repository.PagoRepository;
 import com.sistemapdv.backend.repository.StockRepository;
 import com.sistemapdv.backend.repository.VentaRepository;
 import com.sistemapdv.backend.utils.enums.PeriodoReporte;
 import lombok.AllArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,7 +27,8 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -30,54 +36,99 @@ public class ReporteService {
 
     private final VentaRepository ventaRepository;
     private final StockRepository stockRepository;
+    private final PagoRepository pagoRepository;
+    private final DetalleVentaRepository detalleVentaRepository;
     private final VentaMapper ventaMapper;
     private final StockMapper stockMapper;
 
-    private static final Logger logger = LoggerFactory.getLogger(ReporteService.class);
+    private static final ZoneId ZONA_HORARIA =
+            ZoneId.of("America/Argentina/Jujuy");
 
     @Transactional(readOnly = true)
-    public ReporteVentasResponseDTO consultarVentasDelDia(LocalDate fecha){
+    public ReporteVentasResponseDTO consultarVentasDelDia(LocalDate fecha) {
 
-        logger.info("Consultando ventas del día {}...", fecha);
-
-        ZoneId zona = ZoneId.of("America/Argentina/Jujuy");
-
-        OffsetDateTime desde = fecha.atStartOfDay(zona).toOffsetDateTime();
+        OffsetDateTime desde = fecha.atStartOfDay(ZONA_HORARIA).toOffsetDateTime();
         OffsetDateTime hasta = fecha.plusDays(1)
-                .atStartOfDay(zona)
+                .atStartOfDay(ZONA_HORARIA)
                 .toOffsetDateTime();
 
-        List<Venta> ventas =
-                ventaRepository.findByFechaHoraGreaterThanEqualAndFechaHoraLessThan(desde, hasta);
+        List<Venta> ventas = ventaRepository.findByFechaHoraGreaterThanEqualAndFechaHoraLessThan(desde, hasta);
+
+        Set<Integer> idsVentas = ventas.stream()
+                .map(Venta::getIdVenta)
+                .collect(Collectors.toSet());
+
+        // Agrupar pagos por venta
+        Map<Integer, List<Pago>> pagosPorIdVenta =
+                idsVentas.isEmpty()
+                        ? Collections.emptyMap()
+                        : pagoRepository.findAllByVentaIds(idsVentas)
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                pago -> pago.getVenta().getIdVenta()
+                        ));
+
+        // Agrupar detalles por venta
+        Map<Integer, List<DetalleVenta>> detallesPorIdVenta =
+                idsVentas.isEmpty()
+                        ? Collections.emptyMap()
+                        : detalleVentaRepository
+                        .findAllByVentaIdsWithVarianteAndProducto(idsVentas)
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                detalle -> detalle.getVenta().getIdVenta()
+                        ));
 
         BigDecimal montoTotal = calcularMontoTotal(ventas);
         long cantidadVentas = ventas.size();
         BigDecimal promedioVentas = calcularPromedioVentas(cantidadVentas, montoTotal);
-        long totalUnidadesVendidas = obtenerUnidadesVendidas(ventas);
+        long totalUnidadesVendidas = obtenerUnidadesVendidas(detallesPorIdVenta);
 
-        List<VentaResponseDTO> ventasDTO = ventas.stream().map(ventaMapper::toResponseDTO).toList();
-
-        logger.info("Monto total vendido: ${}", montoTotal);
-        logger.info("Cantidad de ventas realizadas: {}", cantidadVentas);
-        logger.info("Promedio de ventas: ${}", promedioVentas);
-        logger.info("Total unidades vendidas: {}", totalUnidadesVendidas);
+        List<VentaResponseDTO> ventasHoy =
+                obtenerVentasConDetallesYPagos(ventas, pagosPorIdVenta, detallesPorIdVenta);
 
         return ReporteVentasResponseDTO.builder()
                 .montoTotalVendido(montoTotal)
                 .cantidadVentas(cantidadVentas)
                 .promedioVentas(promedioVentas)
                 .totalUnidadesVendidas(totalUnidadesVendidas)
-                .ventas(ventasDTO)
+                .ventas(ventasHoy)
                 .build();
     }
 
-    private BigDecimal calcularMontoTotal(List<Venta> ventas){
+    private List<VentaResponseDTO> obtenerVentasConDetallesYPagos(List<Venta> ventas,
+                                                                  Map<Integer, List<Pago>> pagosPorIdVenta,
+                                                                  Map<Integer, List<DetalleVenta>> detallesPorIdVenta){
+        List<VentaResponseDTO> ventasHoy = new ArrayList<>();
+
+        for(Venta venta : ventas){
+            Integer idVenta = venta.getIdVenta();
+
+            List<PagoDTO> pagos = pagosPorIdVenta
+                    .getOrDefault(idVenta, Collections.emptyList())
+                    .stream()
+                    .map(PagoMapper::toResponseDTO)
+                    .toList();
+
+            List<DetalleVentaDTO> detalles = detallesPorIdVenta
+                    .getOrDefault(idVenta, Collections.emptyList())
+                    .stream()
+                    .map(DetalleVentaMapper::toResponseDTO)
+                    .toList();
+
+            ventasHoy.add(ventaMapper.toResponseDTO(venta, detalles, pagos));
+        }
+
+        return ventasHoy;
+    }
+
+    private BigDecimal calcularMontoTotal(List<Venta> ventas) {
         return ventas.stream()
                 .map(Venta::getTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private BigDecimal calcularPromedioVentas(long cantidadVentas, BigDecimal montoTotal){
+    private BigDecimal calcularPromedioVentas(long cantidadVentas, BigDecimal montoTotal) {
         return cantidadVentas == 0 ? BigDecimal.ZERO : montoTotal.divide(
                 BigDecimal.valueOf(cantidadVentas),
                 2,
@@ -85,25 +136,30 @@ public class ReporteService {
         );
     }
 
-    private long obtenerUnidadesVendidas(List<Venta> ventas){
-        return ventas.stream()
-                .flatMap(v -> v.getDetalles().stream())
+    private long obtenerUnidadesVendidas(Map<Integer, List<DetalleVenta>> detalles) {
+        return detalles.values()
+                .stream()
+                .flatMap(List::stream)
                 .mapToLong(DetalleVenta::getCantidad)
                 .sum();
     }
 
     @Transactional(readOnly = true)
-    public RankingResponseDTO consultarRankingProductos(PeriodoReporte periodo){
-        if(periodo == null){
+    public RankingResponseDTO consultarRankingProductos(PeriodoReporte periodo) {
+
+        if (periodo == null) {
             throw new IllegalArgumentException("El período de consulta es obligatorio");
         }
 
-        ZoneId zona = ZoneId.of("America/Argentina/Jujuy");
-        LocalDate hasta = LocalDate.now(zona);
+        LocalDate hasta = LocalDate.now(ZONA_HORARIA);
         LocalDate desde = obtenerFechaDesde(periodo, hasta);
 
-        OffsetDateTime fechaDesde = desde.atStartOfDay(zona).toOffsetDateTime();
-        OffsetDateTime fechaHasta = hasta.plusDays(1).atStartOfDay(zona).toOffsetDateTime();
+        OffsetDateTime fechaDesde = desde
+                .atStartOfDay(ZONA_HORARIA)
+                .toOffsetDateTime();
+        OffsetDateTime fechaHasta = hasta.plusDays(1)
+                .atStartOfDay(ZONA_HORARIA)
+                .toOffsetDateTime();
 
         Pageable limite = PageRequest.of(0, 10);
 
@@ -119,8 +175,8 @@ public class ReporteService {
         );
     }
 
-    private LocalDate obtenerFechaDesde(PeriodoReporte periodo, LocalDate hasta){
-        switch (periodo){
+    private LocalDate obtenerFechaDesde(PeriodoReporte periodo, LocalDate hasta) {
+        switch (periodo) {
             case HOY -> {
                 return hasta;
             }
@@ -142,7 +198,7 @@ public class ReporteService {
     }
 
     @Transactional(readOnly = true)
-    public List<StockResponseDTO> consultarAlertasStock(){
+    public List<StockResponseDTO> consultarAlertasStock() {
         List<Stock> alertas = stockRepository.findAllSinStockOrStockBajo();
         return alertas.stream()
                 .map(stockMapper::toResponseDTO)

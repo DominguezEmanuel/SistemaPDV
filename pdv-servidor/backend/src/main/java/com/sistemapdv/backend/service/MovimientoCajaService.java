@@ -4,7 +4,6 @@ import com.sistemapdv.backend.dto.request.MovimientoCajaRequestDTO;
 import com.sistemapdv.backend.entity.Caja;
 import com.sistemapdv.backend.entity.MovimientoCaja;
 import com.sistemapdv.backend.exception.InvalidSaleException;
-import com.sistemapdv.backend.exception.ResourceNotFoundException;
 import com.sistemapdv.backend.mapper.MovimientoCajaMapper;
 import com.sistemapdv.backend.repository.CajaRepository;
 import com.sistemapdv.backend.repository.MovimientoCajaRepository;
@@ -20,15 +19,10 @@ import java.math.BigDecimal;
 public class MovimientoCajaService {
 
     private final MovimientoCajaRepository movimientoCajaRepository;
-    private final CajaRepository cajaRepository;
     private final MovimientoCajaMapper movimientoCajaMapper;
 
     @Transactional
-    public void registrarMovimientoCaja(MovimientoCajaRequestDTO request){
-
-        Caja caja = cajaRepository.findById(request.getIdCaja())
-                .orElseThrow(() -> new ResourceNotFoundException("Caja con ID "
-                        + request.getIdCaja() + " no encontrada"));
+    public void registrarMovimientoCaja(Caja caja, MovimientoCajaRequestDTO request){
 
         if(request.getTipoMovimiento() != TipoMovimientoCaja.ENTRADA
                 && request.getTipoMovimiento() != TipoMovimientoCaja.SALIDA){

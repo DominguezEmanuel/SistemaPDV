@@ -2,13 +2,6 @@ export interface VentaResponse {
   idVenta: number;
   fechaHora: string;
 
-  idUsuario: number;
-  nombreUsuario: string;
-
-  idCaja: number;
-
-  canalVenta: string;
-
   subtotal: number;
   descuento: number;
   total: number;

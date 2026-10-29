@@ -3,10 +3,7 @@ package com.sistemapdv.backend.dto.request;
 import com.sistemapdv.backend.dto.DetalleVentaDTO;
 import com.sistemapdv.backend.dto.PagoDTO;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -28,6 +25,7 @@ public class VentaRequestDTO {
 
     @NotNull(message = "El descuento es obligatorio")
     @DecimalMin(message = "El descuento no puede ser menor a cero", value = "0.0")
+    @Digits(integer = 8, fraction = 2)
     private BigDecimal descuento;
 
     @NotEmpty(message = "Debe enviar al menos un detalle de venta")
@@ -42,5 +40,6 @@ public class VentaRequestDTO {
             message = "El monto recibido en efectivo no puede ser menor a cero",
             value = "0.0"
     )
+    @Digits(integer = 8, fraction = 2)
     private BigDecimal montoRecibidoEfectivo;
 }

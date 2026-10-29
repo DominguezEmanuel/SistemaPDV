@@ -30,6 +30,12 @@ public interface StockRepository extends JpaRepository<Stock, Integer>,
             Integer idCanalVenta
     );
 
+    List<Stock> findByVarianteProductoIdVarianteInAndCanalVentaIdCanalVentaAndCantidadDisponibleGreaterThan(
+            Collection<Integer> idsVariantes,
+            Integer idCanalVenta,
+            Integer cantidadDisponible
+    );
+
     boolean existsByVarianteProductoIdVarianteAndCanalVentaIdCanalVenta(
             Integer idVariante,
             Integer idCanal

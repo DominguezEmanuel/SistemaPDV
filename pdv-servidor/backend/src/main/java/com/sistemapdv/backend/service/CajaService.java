@@ -15,8 +15,6 @@ import com.sistemapdv.backend.utils.enums.EstadoCaja;
 import com.sistemapdv.backend.utils.enums.MedioPago;
 import com.sistemapdv.backend.utils.enums.TipoMovimientoCaja;
 import lombok.AllArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,8 +34,6 @@ public class CajaService {
     private final MovimientoCajaRepository movimientoCajaRepository;
     private final CajaMapper cajaMapper;
 
-    private static final Logger logger = LoggerFactory.getLogger(CajaService.class);
-
     @Transactional
     public CajaResponseDTO abrirCaja(AperturaCajaRequestDTO request){
 
@@ -51,8 +47,6 @@ public class CajaService {
 
         Usuario usuarioAutenticado = authenticationService.obtenerUsuarioAutenticado();
 
-        logger.info("Abriendo caja...");
-
         Caja nuevaCaja = new Caja();
 
         nuevaCaja.setUsuario(usuarioAutenticado);
@@ -63,8 +57,6 @@ public class CajaService {
 
         cajaRepository.save(nuevaCaja);
 
-        logger.info("Caja abierta correctamente");
-
         return cajaMapper.toResponseDTO(nuevaCaja);
     }
 
@@ -74,11 +66,7 @@ public class CajaService {
         Caja caja = cajaRepository.findByEstado(EstadoCaja.ABIERTA)
                 .orElseThrow(() -> new BusinessException("No se ha encontrado una caja abierta"));
 
-        logger.info("Cerrando caja...");
-
         BigDecimal saldoEsperado = calcularSaldoEsperado(caja);
-
-        logger.info("Saldo esperado en caja: ${}", saldoEsperado);
 
         caja.setSaldoEsperado(saldoEsperado);
         caja.setMontoFinal(request.getMontoFinal());
@@ -86,8 +74,6 @@ public class CajaService {
         caja.setEstado(EstadoCaja.CERRADA);
 
         cajaRepository.save(caja);
-
-        logger.info("Caja cerrada correctamente");
 
         return cajaMapper.toResponseDTO(caja);
     }
@@ -106,36 +92,25 @@ public class CajaService {
                         TipoMovimientoCaja.SALIDA
                 );
 
-        logger.info("Monto entradas de caja: ${}", entradas);
-        logger.info("Monto salidas de caja: ${}", salidas);
-
         return caja.getMontoInicial()
                 .add(entradas)
                 .subtract(salidas);
     }
 
     private BigDecimal calcularVentasEfectivo(Caja caja){
-        BigDecimal efectivo = pagoRepository
+        return pagoRepository
                 .sumarPagosPorCajaYMedio(
                         caja.getIdCaja(),
                         MedioPago.EFECTIVO
                 );
-
-        logger.info("Ventas en efectivo: ${}", efectivo);
-
-        return efectivo;
     }
 
     private BigDecimal calcularVentasTransferencia(Caja caja){
-        BigDecimal transferencia = pagoRepository
+        return pagoRepository
                 .sumarPagosPorCajaYMedio(
                         caja.getIdCaja(),
                         MedioPago.TRANSFERENCIA
                 );
-
-        logger.info("Ventas por transferencia: ${}", transferencia);
-
-        return transferencia;
     }
 
     @Transactional(readOnly = true)

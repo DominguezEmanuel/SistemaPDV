@@ -15,7 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/movimientos-stock")
 @AllArgsConstructor
-public class MovimientoController {
+public class MovimientoStockController {
 
     private final MovimientoStockService movimientoService;
 

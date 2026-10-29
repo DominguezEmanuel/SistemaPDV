@@ -27,6 +27,8 @@ public class DetalleVentaDTO {
     @NotNull(message = "La cantidad solicitada es obligatoria")
     @Min(message = "La cantidad solicitada no debe ser menor a 1", value = 1)
     private Integer cantidad;
+
     private BigDecimal precioUnitario;
+
     private BigDecimal subtotal;
 }

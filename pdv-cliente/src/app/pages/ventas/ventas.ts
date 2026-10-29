@@ -13,7 +13,6 @@ import { RouterLink } from '@angular/router';
 import { VentaService } from '../../core/services/venta-service';
 import { CanalService } from '../../core/services/canal-service';
 import { ToastrService } from 'ngx-toastr';
-import { Auth } from '../../core/services/auth';
 import { AlertService } from '../../core/services/alert-service';
 import { CajaService } from '../../core/services/caja-service';
 // Models
@@ -56,6 +55,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   carrito: ItemCarrito[] = [];
   sugerencias: VarianteVentaResponse[] = [];
   ventaValidada: boolean = false;
+  procesandoVenta: boolean = false;
   // Resumen de venta
   contador: number = 0;
   subtotalVenta: number = 0;
@@ -92,11 +92,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit(): void {
     this.cargarCanalesVenta();
     this.obtenerCajaAbierta();
-    //this.obtenerNombreUsuarioLogueado();
-    //this.actualizarFechaHora();
-    /*this.intervalSubscription = interval(30000).subscribe(() => {
-      this.actualizarFechaHora();
-    });*/
     this.busquedaControl.valueChanges.pipe(debounceTime(500)).subscribe(() => {
       this.buscarVariantesParaVenta();
     });
@@ -117,7 +112,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     private canalService: CanalService,
     private toastr: ToastrService,
     private alertService: AlertService,
-    private authService: Auth,
     private cajaService: CajaService,
   ) {}
 
@@ -172,12 +166,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       }
     });
   }
-
-  /*private obtenerNombreUsuarioLogueado(): void {
-    const nombre = this.authService.getUserLogued()?.nombre ?? '';
-    const apellido = this.authService.getUserLogued()?.apellido ?? '';
-    this.nombreUsuario = `${nombre} ${apellido}`;
-  }*/
 
   buscarVariantesParaVenta(): void {
     const busqueda = this.busquedaControl.value?.trim() ?? '';
@@ -234,16 +222,20 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
+    this.procesandoVenta = true;
+
     this.ventaService.registrarVenta(request).subscribe({
       next: (response) => {
         // Envía la venta registrada a 'VentaInfo' para mostrar el detalle de la venta
         this.nuevaVenta = response;
         this.mostrarDetalleVenta = true;
         this.ventaValidada = false;
+        this.procesandoVenta = false;
       },
       error: (error) => {
         this.toastr.error(error.error.mensaje, 'Error');
         this.ventaValidada = false;
+        this.procesandoVenta = false;
       },
     });
   }

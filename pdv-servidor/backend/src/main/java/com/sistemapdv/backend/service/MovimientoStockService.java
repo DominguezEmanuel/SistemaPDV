@@ -18,6 +18,7 @@ import com.sistemapdv.backend.utils.enums.TipoMovimientoStock;
 import lombok.AllArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -86,6 +87,12 @@ public class MovimientoStockService {
 
         Usuario usuarioAutenticado = authenticationService.obtenerUsuarioAutenticado();
 
+        return verificarMovimiento(stock, usuarioAutenticado, request);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public MovimientoStockResponseDTO verificarMovimiento(Stock stock, Usuario usuario, MovimientoStockRequestDTO request){
+
         validarCantidades(request);
 
         validarMotivo(request.getTipo(), request.getMotivo());
@@ -112,7 +119,7 @@ public class MovimientoStockService {
             );
         }
 
-        MovimientoStock nuevoMovimiento = movimientoMapper.toMovimiento(request, usuarioAutenticado,
+        MovimientoStock nuevoMovimiento = movimientoMapper.toMovimiento(request, usuario,
                 stock, stockAnterior, cantidadMovimiento);
 
         movimientoRepository.save(nuevoMovimiento);

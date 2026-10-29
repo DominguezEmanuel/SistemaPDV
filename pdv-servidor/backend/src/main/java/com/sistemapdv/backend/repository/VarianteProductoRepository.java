@@ -26,4 +26,15 @@ public interface VarianteProductoRepository extends JpaRepository<VarianteProduc
         WHERE v.idVariante IN :ids
     """)
     List<VarianteProducto> findAllByIdWithProducto(@Param("ids") Collection<Integer> ids);
+
+    @Query("""
+        SELECT v
+        FROM VarianteProducto v
+        JOIN FETCH v.producto p
+        WHERE p.idProducto IN :idsProductos
+          AND v.activo = true
+    """)
+    List<VarianteProducto> findActivasByProductoIdsWithProducto(
+            @Param("idsProductos") Collection<Integer> idsProductos
+    );
 }

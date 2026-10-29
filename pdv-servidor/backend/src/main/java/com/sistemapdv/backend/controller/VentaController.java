@@ -30,7 +30,7 @@ public class VentaController {
     }
 
     @PostMapping("/calcular-precios")
-    public ResponseEntity<List<DetalleVentaDTO>> calcularPrecios(@Valid @RequestBody CalculoPreciosRequest request){
+    public ResponseEntity<List<DetalleVentaDTO>> consultarPrecios(@Valid @RequestBody CalculoPreciosRequest request){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(precioVentaService.consultarPrecios(request));
     }
@@ -38,7 +38,7 @@ public class VentaController {
     @GetMapping("/{idVenta}")
     public ResponseEntity<VentaResponseDTO> obtenerPorId(@PathVariable Integer idVenta){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(ventaService.obtenerVentaPorId(idVenta));
+                .body(ventaService.obtenerPorId(idVenta));
     }
 
     @GetMapping("/variantes")

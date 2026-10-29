@@ -34,8 +34,4 @@ public class MovimientoCaja {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_caja", nullable = false)
     private Caja caja;
-
-    /*@ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_venta")
-    private Venta venta;*/
 }
