@@ -4,7 +4,10 @@ import { environment } from '../../../environment/environment';
 import { StockRequest, StockResponse } from '../../models/Stock';
 import { Observable } from 'rxjs';
 import { PageResponse } from '../../models/PageResponse';
-import { MovimientoRequest, MovimientoResponse } from '../../models/Movimiento';
+import {
+  MovimientoRequest,
+  MovimientoResponse,
+} from '../../models/MovimientoStock';
 
 @Injectable({
   providedIn: 'root',

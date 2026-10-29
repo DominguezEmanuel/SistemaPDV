@@ -48,6 +48,10 @@ CREATE INDEX idx_stock_variante
 CREATE INDEX idx_stock_canal
     ON stock (id_canal_venta);
 
+-- Optimiza búsquedas por estado de stock.
+CREATE INDEX idx_stock_estado
+    ON stock (estado);
+
 ---------------------------------------
 -- Indices para Caja
 ---------------------------------------

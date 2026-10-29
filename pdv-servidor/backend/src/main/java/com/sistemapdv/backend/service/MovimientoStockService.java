@@ -43,11 +43,11 @@ public class MovimientoStockService {
      * @return Datos del movimiento solicitado
      */
     @Transactional(readOnly = true)
-    public MovimientoStockResponseDTO obtenerPorId(Integer idMovimiento){
+    public MovimientoStockResponseDTO obtenerPorId(Integer idMovimiento) {
 
         MovimientoStock movimiento = movimientoRepository.findById(idMovimiento)
-                .orElseThrow( () -> new ResourceNotFoundException("Movimiento con ID "
-                + idMovimiento + " no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Movimiento con ID "
+                        + idMovimiento + " no encontrado"));
 
         return movimientoMapper.toResponseDTO(movimiento);
     }
@@ -59,9 +59,9 @@ public class MovimientoStockService {
      * @return Listado de los últimos movimientos
      */
     @Transactional(readOnly = true)
-    public List<MovimientoStockResponseDTO> obtenerUltimosMovimientos(Integer idStock){
+    public List<MovimientoStockResponseDTO> obtenerUltimosMovimientos(Integer idStock) {
 
-        if(!stockRepository.existsById(idStock)){
+        if (!stockRepository.existsById(idStock)) {
             throw new ResourceNotFoundException("Registro con ID " + idStock + " no encontrado");
         }
 
@@ -79,10 +79,10 @@ public class MovimientoStockService {
      * @return Nuevo registro de movimiento
      */
     @Transactional
-    public MovimientoStockResponseDTO registrarMovimiento(Integer idStock, MovimientoStockRequestDTO request){
+    public MovimientoStockResponseDTO registrarMovimiento(Integer idStock, MovimientoStockRequestDTO request) {
 
         Stock stock = stockRepository.findById(idStock)
-                .orElseThrow( () -> new ResourceNotFoundException("Registro con ID " + idStock +
+                .orElseThrow(() -> new ResourceNotFoundException("Registro con ID " + idStock +
                         " no encontrado"));
 
         Usuario usuarioAutenticado = authenticationService.obtenerUsuarioAutenticado();
@@ -91,7 +91,7 @@ public class MovimientoStockService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public MovimientoStockResponseDTO verificarMovimiento(Stock stock, Usuario usuario, MovimientoStockRequestDTO request){
+    public MovimientoStockResponseDTO verificarMovimiento(Stock stock, Usuario usuario, MovimientoStockRequestDTO request) {
 
         validarCantidades(request);
 
@@ -107,7 +107,7 @@ public class MovimientoStockService {
 
         // Verificar si el registro de Stock cambió de estado a 'STOCK_BAJO' o 'SIN_STOCK'
         // para enviar alerta al propietario
-        if(!stockService.tieneMismoEstado(stock)){
+        if (!stockService.tieneMismoEstado(stock)) {
 
             stock.setEstado(stockService.obtenerEstadoStock(stock.getCantidadDisponible(),
                     stock.getStockMinimo()));
@@ -133,13 +133,13 @@ public class MovimientoStockService {
      * Para 'ENTRADA': 'motivo' es opcional
      *
      * @param tipoMovimiento Tipo de movimiento de la request
-     * @param motivo Motivo por el cual se realiza la transacción
+     * @param motivo         Motivo por el cual se realiza la transacción
      */
-    public void validarMotivo(TipoMovimientoStock tipoMovimiento, String motivo){
-        if(tipoMovimiento.equals(TipoMovimientoStock.SALIDA)
+    public void validarMotivo(TipoMovimientoStock tipoMovimiento, String motivo) {
+        if (tipoMovimiento.equals(TipoMovimientoStock.SALIDA)
                 || tipoMovimiento.equals(TipoMovimientoStock.VENTA)
-                || tipoMovimiento.equals(TipoMovimientoStock.AJUSTE)){
-            if(motivo == null || motivo.isEmpty()){
+                || tipoMovimiento.equals(TipoMovimientoStock.AJUSTE)) {
+            if (motivo == null || motivo.isEmpty()) {
                 throw new IllegalArgumentException("El motivo es obligatorio para el tipo de movimiento '"
                         + tipoMovimiento + "'");
             }
@@ -153,14 +153,14 @@ public class MovimientoStockService {
      *
      * @param request Solicitud con los datos necesarios
      */
-    public void validarCantidades(MovimientoStockRequestDTO request){
-        if(request.getTipo().equals(TipoMovimientoStock.ENTRADA)
+    public void validarCantidades(MovimientoStockRequestDTO request) {
+        if (request.getTipo().equals(TipoMovimientoStock.ENTRADA)
                 || request.getTipo().equals(TipoMovimientoStock.SALIDA)
-                || request.getTipo().equals(TipoMovimientoStock.VENTA)){
-            if(request.getCantidad() == null || request.getCantidad() <= 0)
+                || request.getTipo().equals(TipoMovimientoStock.VENTA)) {
+            if (request.getCantidad() == null || request.getCantidad() <= 0)
                 throw new IllegalArgumentException("La cantidad enviada es inválida");
-        }else{
-            if(request.getStockFisico() == null || request.getStockFisico() < 0)
+        } else {
+            if (request.getStockFisico() == null || request.getStockFisico() < 0)
                 throw new IllegalArgumentException("El stock enviado es inválido");
         }
     }
@@ -168,13 +168,13 @@ public class MovimientoStockService {
     /**
      * Calcula la cantidad de unidades que va a modificar del registro de Stock
      *
-     * @param request Solicitud de dónde se obtiene el 'tipoMovimiento' y la cantidad para modificar
+     * @param request       Solicitud de dónde se obtiene el 'tipoMovimiento' y la cantidad para modificar
      * @param stockAnterior Cantidad disponible del Stock antes de realizar la solicitud
      * @return Cantidad que debe modificar del registro de Stock
      */
-    public int calcularCantidad(MovimientoStockRequestDTO request, int stockAnterior){
+    public int calcularCantidad(MovimientoStockRequestDTO request, int stockAnterior) {
         int cantidad;
-        switch (request.getTipo()){
+        switch (request.getTipo()) {
             case ENTRADA:
                 cantidad = request.getCantidad();
                 break;
@@ -182,14 +182,14 @@ public class MovimientoStockService {
             case SALIDA:
             case VENTA:
                 cantidad = -request.getCantidad();
-                if(stockAnterior + cantidad < 0){
+                if (stockAnterior + cantidad < 0) {
                     throw new InsufficientStockException("El stock es insuficiente");
                 }
                 break;
 
             case AJUSTE:
                 cantidad = request.getStockFisico() - stockAnterior;
-                if(cantidad == 0){
+                if (cantidad == 0) {
                     throw new BusinessException("El stock físico coincide con el stock actual");
                 }
                 break;

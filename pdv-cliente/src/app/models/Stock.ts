@@ -23,3 +23,8 @@ export interface StockRequest {
   idVariante: number;
   idCanalVenta: number;
 }
+
+export interface AlertasStock {
+  registrosConStockBajo: number;
+  registrosSinStock: number;
+}

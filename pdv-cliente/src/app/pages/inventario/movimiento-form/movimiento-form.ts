@@ -20,7 +20,7 @@ import { StockResponse } from '../../../models/Stock';
 import {
   MovimientoRequest,
   MovimientoResponse,
-} from '../../../models/Movimiento';
+} from '../../../models/MovimientoStock';
 // Services
 import { StockService } from '../../../core/services/stock-service';
 import { ToastrService } from 'ngx-toastr';

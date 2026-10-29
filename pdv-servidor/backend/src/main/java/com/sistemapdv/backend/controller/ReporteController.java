@@ -1,5 +1,6 @@
 package com.sistemapdv.backend.controller;
 
+import com.sistemapdv.backend.dto.response.AlertasStockResponse;
 import com.sistemapdv.backend.dto.response.RankingResponseDTO;
 import com.sistemapdv.backend.dto.response.ReporteVentasResponseDTO;
 import com.sistemapdv.backend.dto.response.StockResponseDTO;
@@ -41,5 +42,11 @@ public class ReporteController {
     public ResponseEntity<List<StockResponseDTO>> consultarAlertasStock(){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(reporteService.consultarAlertasStock());
+    }
+
+    @GetMapping("/cantidad-alertas")
+    public ResponseEntity<AlertasStockResponse> consultarCantidadAlertasStock(){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(reporteService.consultarCantidadAlertasStock());
     }
 }

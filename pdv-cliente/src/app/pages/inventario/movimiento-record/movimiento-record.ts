@@ -9,7 +9,7 @@ import {
 import { CommonModule } from '@angular/common';
 // Models
 import { StockResponse } from '../../../models/Stock';
-import { MovimientoResponse } from '../../../models/Movimiento';
+import { MovimientoResponse } from '../../../models/MovimientoStock';
 // Services
 import { MovimientoService } from '../../../core/services/movimiento-service';
 import { ToastrService } from 'ngx-toastr';
@@ -49,7 +49,6 @@ export class MovimientoRecord implements OnChanges {
       .obtenerUltimosMovimientosStock(this.stock.idStock)
       .subscribe({
         next: (response) => {
-          //console.log('Movimientos: ', response);
           this.movimientos = response;
         },
         error: (error) => {

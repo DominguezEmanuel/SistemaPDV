@@ -91,9 +91,10 @@ public class CanalVentaService {
 
         // Como solamente se puede editar el 'nombre'
         // Se controla que el nuevo nombre no esté registrado
-        if(canalRepository.existsByNombreIgnoreCase(request.getNombre().trim()))
+        if(canalRepository.existsByNombreIgnoreCase(request.getNombre().trim())) {
             throw new ResourceDuplicatedException("El canal " +
                     request.getNombre() + " ya se encuentra registrado");
+        }
 
         canal.setNombre(request.getNombre().trim());
 

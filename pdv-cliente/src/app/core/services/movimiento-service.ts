@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environment/environment';
 import { Observable } from 'rxjs';
-import { MovimientoResponse } from '../../models/Movimiento';
+import { MovimientoResponse } from '../../models/MovimientoStock';
 @Injectable({
   providedIn: 'root',
 })

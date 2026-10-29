@@ -8,7 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 // Models
 import { StockResponse } from '../../models/Stock';
 import { CanalResponse } from '../../models/Canal';
-import { MovimientoResponse } from '../../models/Movimiento';
+import { MovimientoResponse } from '../../models/MovimientoStock';
 // Others
 import { StockInfo } from './stock-info/stock-info';
 import { StockForm } from './stock-form/stock-form';

@@ -17,7 +17,7 @@ public class MovimientoStockMapper {
 
     public MovimientoStock toMovimiento(MovimientoStockRequestDTO request, Usuario usuario, Stock stock,
                                         int stockAnterior, int cantidadMovimiento){
-        MovimientoStock movimiento = MovimientoStock.builder()
+        return MovimientoStock.builder()
                 .fechaHora(OffsetDateTime.now())
                 .tipoMovimiento(request.getTipo())
                 .cantidad(abs(cantidadMovimiento))
@@ -27,11 +27,10 @@ public class MovimientoStockMapper {
                 .usuario(usuario)
                 .stock(stock)
                 .build();
-        return movimiento;
     }
 
     public MovimientoStockResponseDTO toResponseDTO(MovimientoStock movimientoStock){
-        MovimientoStockResponseDTO dto = MovimientoStockResponseDTO.builder()
+        return MovimientoStockResponseDTO.builder()
                 .idMovimiento(movimientoStock.getIdMovimiento())
                 .fechaHora(FormatterDates.formatearFechaRegistro(movimientoStock.getFechaHora()))
                 .tipo(movimientoStock.getTipoMovimiento())
@@ -39,10 +38,6 @@ public class MovimientoStockMapper {
                 .stockAnterior(movimientoStock.getStockAnterior())
                 .stockResultante(movimientoStock.getStockResultante())
                 .motivo(movimientoStock.getMotivo())
-                .idUsuario(movimientoStock.getUsuario().getIdUsuario())
-                .nombreUsuario(movimientoStock.getUsuario().getUsername())
-                .idStock(movimientoStock.getStock().getIdStock())
                 .build();
-        return dto;
     }
 }

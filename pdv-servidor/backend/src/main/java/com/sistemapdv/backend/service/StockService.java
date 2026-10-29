@@ -60,7 +60,7 @@ public class StockService {
     @Transactional(readOnly = true)
     public Page<StockResponseDTO> obtenerStocks(Pageable pageable){
 
-        Page<Stock> stocks = stockRepository.findAll(pageable);
+        Page<Stock> stocks = stockRepository.findAllWithDetails(pageable);
 
         return stocks.map(stockMapper::toResponseDTO);
     }

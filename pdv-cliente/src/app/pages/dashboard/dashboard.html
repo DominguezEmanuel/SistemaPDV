@@ -13,17 +13,14 @@
   <div
     *ngIf="!ventasCargando && !ventasError && ventas.length === 0"
     class="db-banner info"
-    id="dbBanner"
   >
     <div class="db-banner-info">
-      <div class="db-banner-icon" id="dbBannerIcon">
+      <div class="db-banner-icon">
         <i class="bi bi-sun"></i>
       </div>
       <div class="db-banner-texto">
-        <b id="dbBannerTitulo">
-          ¡Jornada iniciada! Todavía no hay ventas hoy
-        </b>
-        <span id="dbBannerTexto"
+        <b> ¡Jornada iniciada! Todavía no hay ventas hoy </b>
+        <span
           >Algunas estadísticas (productos más vendidos, medios de pago y
           promedio por venta) van a aparecer con la primera venta del día.</span
         >
@@ -94,11 +91,10 @@
         </div>
       </div>
       <div class="db-card-body">
-        <div class="db-chart-wrap" id="dbChartWrap">
+        <div class="db-chart-wrap">
           <div>
             <canvas #chartCanvas></canvas>
           </div>
-          <!--<div class="db-tooltip" id="dbTooltip"></div>-->
         </div>
         <p *ngIf="resumenDiarioCargando" role="status">
           Cargando el gráfico de ventas...
@@ -238,7 +234,7 @@
         } @else if (alertasError) {
         <p role="alert">No se pudieron cargar las alertas de stock.</p>
         } @else {
-        <div class="db-stock-grid" id="dbStockGrid">
+        <div class="db-stock-grid">
           <div class="db-stock-box bajo">
             <b>{{ registrosConStockBajo }}</b>
             <span>Stock bajo</span>
@@ -249,10 +245,14 @@
           </div>
         </div>
         <div class="db-stock-msg">
-          @if (alertas.length === 0) { No hay registros de stock para revisar. }
-          @else { Hay {{ alertas.length === 1 ? '1 registro' : alertas.length +
-          ' registros' }} de stock para revisar. Conviene reponerlos para no
-          perder ventas. }
+          @if (alertas === null) { No hay registros de stock para revisar. }
+          @else if (alertas.registrosConStockBajo + alertas.registrosSinStock
+          === 0) { No hay registros de stock para revisar. } @else if
+          (alertas.registrosConStockBajo + alertas.registrosSinStock === 1) {
+          Hay 1 registro de stock para revisar. Conviene reponerlo para no
+          perder ventas. } @else { Hay {{ alertas.registrosConStockBajo +
+          alertas.registrosSinStock }} registros de stock para revisar. Conviene
+          reponerlos para no perder ventas. }
         </div>
         }
         <a class="db-btn-inventario" routerLink="/pdv/inventario">

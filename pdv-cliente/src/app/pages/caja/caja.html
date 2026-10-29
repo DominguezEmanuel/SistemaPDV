@@ -85,11 +85,13 @@
   </div>
 
   <!-- Historial de sesiones de caja -->
-  <div class="historial-section">
+  <div *ngIf="cajas.length > 0" class="historial-section">
     <div class="historial-header">
       <div>
-        <h2 class="historial-title">Últimas sesiones de caja</h2>
-        <p class="historial-sub">Del {{ fechaInicio }} al {{ fechaFin }}:</p>
+        <h2 class="historial-title">Sesiones de caja</h2>
+        <p class="historial-sub">
+          Se observan las sesiones de cajas de los últimos 7 días:
+        </p>
       </div>
       <!-- Resumen -->
       <div class="historial-resumen">
@@ -122,7 +124,7 @@
               <label>Cierre</label><span class="hist-vacio">En curso</span>
             </div>
           </div>
-
+          <!-- Montos -->
           <div class="hist-montos">
             <div>
               <label>Monto inicial</label

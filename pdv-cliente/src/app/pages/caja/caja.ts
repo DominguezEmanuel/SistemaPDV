@@ -15,14 +15,11 @@ import { CajaCierre } from './caja-cierre/caja-cierre';
   styleUrl: './caja.css',
 })
 export class Caja implements OnInit {
-  // Variables para visibiidad de Modales
+  // Variables del componente
   modalAperturaCaja = false;
   modalCierreCaja = false;
   cajaActual: CajaResponse | null = null;
   cajas: CajaResponse[] = [];
-  // Fechas para el historial de sesiones de cajas
-  fechaInicio!: string;
-  fechaFin!: string;
 
   constructor(
     private toastr: ToastrService,
@@ -37,7 +34,6 @@ export class Caja implements OnInit {
   obtenerCajaAbierta(): void {
     this.cajaService.obtenerCajaAbierta().subscribe({
       next: (response) => {
-        console.log('Sesión de caja: ', response);
         this.cajaActual = response;
       },
       error: () => {
@@ -50,10 +46,6 @@ export class Caja implements OnInit {
     this.cajaService.obtenerHistorial().subscribe({
       next: (response) => {
         this.cajas = response;
-        this.fechaFin = this.cajas[0].fechaApertura.trim().split(' ')[0];
-        this.fechaInicio = response[this.cajas.length - 1].fechaCierre
-          .trim()
-          .split(' ')[0];
       },
       error: (error) => {
         this.toastr.error('Error al obtener el historial de cajas', 'Error');

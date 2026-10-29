@@ -34,8 +34,7 @@ public class DashboardService {
                         .map(venta -> new VentaDiariaDTO(
                                 venta.getFecha(),
                                 venta.getDiaMes(),
-                                venta.getTotalDia() != null
-                                ? venta.getTotalDia() : CERO
+                                venta.getTotalDia() != null ? venta.getTotalDia() : CERO
                         ))
                         .toList();
 

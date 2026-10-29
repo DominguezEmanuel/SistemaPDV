@@ -45,7 +45,7 @@ interface ItemCarrito extends VarianteVentaResponse {
     RouterLink,
   ],
   templateUrl: './ventas.html',
-  styleUrl: './ventas.css',
+  styleUrls: ['./ventas.css', './venta-pago.css'],
 })
 export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   // Estructuras/variables utilizadas del componente
@@ -182,9 +182,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       );
       return;
     }
-
-    //this.sugerencias = [];
-    //this.busquedaVacia = false;
 
     this.ventaService
       .obtenerVarianteParaVenta(busqueda, this.idCanalVenta)

@@ -210,7 +210,6 @@ export class Reportes implements OnInit {
     this.alertasCargando = true;
     this.reporteService.consultarAlertasStock().subscribe({
       next: (response) => {
-        console.log('Alertas: ', response);
         this.alertasStock = response;
         this.registrosConStockBajo = response.filter(
           (a) => a.estado === 'STOCK_BAJO',

@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 import { DashboardVentas } from '../../models/Dashboard';
 import { VentaResponse } from '../../models/Venta';
 import { ReporteVentasResponse, RankingProducto } from '../../models/Reporte';
+import { AlertasStock } from '../../models/Stock';
 // Services
 import { DashboardService } from '../../core/services/dashboard-service';
 import { ReporteService } from '../../core/services/reporte-service';
@@ -43,18 +44,18 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   rankingCargando = false;
   rankingError = false;
   // Alertas de stock
-  alertas: StockResponse[] = [];
+  alertas: AlertasStock | null = null;
   registrosConStockBajo: number = 0;
   registrosSinStock: number = 0;
   alertasCargando = true;
   alertasError = false;
   // Gráficos
   public chartVentas?: Chart;
-  private chartPagos?: Chart;
+  public chartPagos?: Chart;
 
   resumenDiarioCargando = true;
   resumenDiarioError = false;
-  private vistaLista = false;
+  vistaLista = false;
 
   @ViewChild('chartCanvas')
   private chartCanvas!: ElementRef<HTMLCanvasElement>;
@@ -70,7 +71,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.obtenerVentasDiarias();
+    this.obtenerVentasUltimaSemana();
     this.obtenerVentasDia();
     this.consultarAlertasStock();
   }
@@ -87,7 +88,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     this.chartPagos?.destroy();
   }
 
-  obtenerVentasDiarias(): void {
+  obtenerVentasUltimaSemana(): void {
     this.resumenDiarioCargando = true;
     this.resumenDiarioError = false;
     this.dashboardService.obtenerVentasDiarias().subscribe({
@@ -95,7 +96,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
         this.resumenDiario = response;
         this.resumenDiarioCargando = false;
         if (this.vistaLista) {
-          this.crearGrafico(response);
+          this.crearGrafico(this.resumenDiario);
         }
       },
       error: () => {
@@ -156,16 +157,12 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   consultarAlertasStock(): void {
     this.alertasCargando = true;
     this.alertasError = false;
-    this.reporteService.consultarAlertasStock().subscribe({
+    this.reporteService.consultarCantidadAlertas().subscribe({
       next: (response) => {
         this.alertas = response;
         this.alertasCargando = false;
-        this.registrosConStockBajo = response.filter(
-          (a) => a.estado === 'STOCK_BAJO',
-        ).length;
-        this.registrosSinStock = response.filter(
-          (a) => a.estado === 'SIN_STOCK',
-        ).length;
+        this.registrosConStockBajo = this.alertas.registrosConStockBajo;
+        this.registrosSinStock = this.alertas.registrosSinStock;
       },
       error: () => {
         this.alertasCargando = false;

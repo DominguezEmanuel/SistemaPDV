@@ -6,11 +6,6 @@ export interface MovimientoResponse {
   stockAnterior: number;
   stockResultante: number;
   motivo: String;
-
-  idUsuario: number;
-  nombreUsuario: String;
-
-  idStock: number;
 }
 
 export interface MovimientoRequest {

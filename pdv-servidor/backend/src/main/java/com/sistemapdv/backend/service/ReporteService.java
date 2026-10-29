@@ -15,6 +15,7 @@ import com.sistemapdv.backend.repository.DetalleVentaRepository;
 import com.sistemapdv.backend.repository.PagoRepository;
 import com.sistemapdv.backend.repository.StockRepository;
 import com.sistemapdv.backend.repository.VentaRepository;
+import com.sistemapdv.backend.utils.enums.EstadoStock;
 import com.sistemapdv.backend.utils.enums.PeriodoReporte;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -198,8 +199,26 @@ public class ReporteService {
     }
 
     @Transactional(readOnly = true)
-    public List<StockResponseDTO> consultarAlertasStock() {
-        List<Stock> alertas = stockRepository.findAllSinStockOrStockBajo();
+    public AlertasStockResponse consultarCantidadAlertasStock() {
+
+        ArrayList<EstadoStock> estados = new ArrayList<>(
+                Arrays.asList(EstadoStock.STOCK_BAJO, EstadoStock.SIN_STOCK)
+        );
+
+        List<Stock> alertas = stockRepository.findAllSinStockOrStockBajo(estados);
+
+        return stockMapper.toAlertasStock(alertas);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StockResponseDTO> consultarAlertasStock(){
+
+        ArrayList<EstadoStock> estados = new ArrayList<>(
+                Arrays.asList(EstadoStock.STOCK_BAJO, EstadoStock.SIN_STOCK)
+        );
+
+        List<Stock> alertas = stockRepository.findAllSinStockOrStockBajo(estados);
+
         return alertas.stream()
                 .map(stockMapper::toResponseDTO)
                 .toList();

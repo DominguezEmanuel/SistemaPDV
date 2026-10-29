@@ -139,7 +139,7 @@ public class CajaService {
     @Transactional(readOnly = true)
     public CajaResponseDTO obtenerPorId(Integer idCaja){
 
-        Caja caja = cajaRepository.findById(idCaja)
+        Caja caja = cajaRepository.findByIdWithUsuario(idCaja)
                 .orElseThrow(() -> new ResourceNotFoundException("Caja con ID " + idCaja
                         + " no encontrada"));
 
@@ -148,6 +148,7 @@ public class CajaService {
 
     @Transactional(readOnly = true)
     public List<CajaResponseDTO> obtenerHistorial(){
+
         OffsetDateTime ahora = OffsetDateTime.now();
         OffsetDateTime inicio = ahora.toLocalDate()
                 .minusDays(6)
@@ -155,7 +156,7 @@ public class CajaService {
                 .toOffsetDateTime();
 
         return cajaRepository
-                .findByFechaAperturaBetweenOrderByFechaAperturaDesc(inicio, ahora)
+                .findByFechaAperturaBetweenWithUsuario(inicio, ahora)
                 .stream()
                 .map(cajaMapper::toResponseDTO)
                 .toList();

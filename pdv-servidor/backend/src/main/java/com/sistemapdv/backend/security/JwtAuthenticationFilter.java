@@ -17,15 +17,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Filtro de autenticación JWT que se ejecuta una vez por cada request HTTP.
- * 
+ * Filtro de autenticación JWT que se ejecuta una vez por cada request HTTP.*
  * Este filtro:
  * 1. Intercepta cada request entrante
  * 2. Extrae el token JWT del header Authorization
  * 3. Valida que el token sea correcto y no haya expirado
  * 4. Carga el usuario autenticado en el contexto de seguridad de Spring
  * 5. Permite que la request continúe hacia el endpoint
- * 
  * Si el token es inválido, expirado o no existe, la request continúa sin autenticación,
  * y será rechazada por Spring Security en los endpoints que la requieren.
  */
@@ -96,10 +94,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     /**
      * Extrae el token JWT del header Authorization de la request.
-     * 
      * El formato esperado es:
      * Authorization: Bearer {token}
-     * 
      * Por ejemplo:
      * Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
      * 
