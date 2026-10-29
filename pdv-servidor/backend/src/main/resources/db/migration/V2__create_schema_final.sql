@@ -22,15 +22,6 @@ CREATE TABLE cajas (
                            CHECK (monto_inicial >= 0)
 );
 
-CREATE INDEX idx_cajas_usuario
-    ON cajas (id_usuario);
-
-CREATE INDEX idx_cajas_estado
-    ON cajas (estado);
-
-CREATE INDEX idx_cajas_fecha_apertura
-    ON cajas (fecha_apertura);
-
 -- =========================================================
 -- TABLA: ventas
 -- =========================================================
@@ -67,21 +58,6 @@ CREATE TABLE ventas (
                             CHECK (total >= 0)
 );
 
-CREATE INDEX idx_ventas_caja
-    ON ventas (id_caja);
-
--- Optimiza filtros por fecha y hora de venta.
-CREATE INDEX idx_ventas_fecha_hora
-    ON ventas (fecha_hora);
-
--- Acelera consultas por usuario responsable de la venta.
-CREATE INDEX idx_ventas_usuario
-    ON ventas (id_usuario);
-
--- Facilita búsquedas por estado de la venta.
-CREATE INDEX idx_ventas_estado
-    ON ventas (estado);
-
 -- =========================================================
 -- TABLA: detalle_ventas
 -- =========================================================
@@ -116,14 +92,6 @@ CREATE TABLE detalle_ventas (
                                     CHECK (subtotal >= 0)
 );
 
--- Optimiza consultas por venta asociada.
-CREATE INDEX idx_detalle_ventas_venta
-    ON detalle_ventas (id_venta);
-
--- Optimiza consultas por variante vendida.
-CREATE INDEX idx_detalle_ventas_variante
-    ON detalle_ventas (id_variante);
-
 -- =========================================================
 -- TABLA: pagos
 -- =========================================================
@@ -144,15 +112,6 @@ CREATE TABLE pagos (
                            CHECK (importe >= 0)
 );
 
--- Mejora el acceso por venta asociada.
-CREATE INDEX idx_pagos_venta
-    ON pagos (id_venta);
-
--- Facilita filtros por medio de pago.
-CREATE INDEX idx_pagos_medio_pago
-    ON pagos (medio_pago);
-
-
 -- =========================================================
 -- TABLA: movimientos_caja
 -- =========================================================
@@ -170,16 +129,6 @@ CREATE TABLE movimientos_caja (
                                           ON UPDATE CASCADE
                                           ON DELETE CASCADE
 );
-
-CREATE INDEX idx_movimientos_caja_caja
-    ON movimientos_caja (id_caja);
-
-CREATE INDEX idx_movimientos_caja_fecha_hora
-    ON movimientos_caja (fecha_hora);
-
-CREATE INDEX idx_movimientos_caja_tipo
-    ON movimientos_caja (tipo_movimiento);
-
 
 -- =========================================================
 -- TABLA: movimientos_stock
@@ -211,19 +160,3 @@ CREATE TABLE movimientos_stock (
                                    CONSTRAINT chk_movimientos_stock_cantidad
                                        CHECK (cantidad > 0)
 );
-
--- Optimiza consultas por fecha y hora del movimiento.
-CREATE INDEX idx_movimientos_stock_fecha_hora
-    ON movimientos_stock (fecha_hora);
-
--- Acelera búsquedas por usuario que realizó el movimiento.
-CREATE INDEX idx_movimientos_stock_usuario
-    ON movimientos_stock (id_usuario);
-
--- Mejora el acceso por stock asociado.
-CREATE INDEX idx_movimientos_stock_stock
-    ON movimientos_stock (id_stock);
-
--- Facilita filtros por tipo de movimiento.
-CREATE INDEX idx_movimientos_stock_tipo_movimiento
-    ON movimientos_stock (tipo_movimiento);

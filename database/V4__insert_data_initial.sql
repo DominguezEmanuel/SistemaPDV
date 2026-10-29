@@ -1,3 +1,7 @@
+------------------------------------------------
+-- Carga de datos maestros para la base de datos
+------------------------------------------------
+
 -- Categorías
 INSERT INTO categorias (nombre)
 VALUES
