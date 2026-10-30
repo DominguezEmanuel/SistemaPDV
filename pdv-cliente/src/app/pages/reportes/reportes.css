@@ -1,27 +1,8 @@
 .page-body {
-  padding: 32px 28px 60px;
   max-width: 1200px;
-  margin: 0 auto;
 }
-.breadcrumb-custom {
-  font-size: 0.78rem;
-  color: #5b6670;
-  margin-bottom: 6px;
-}
-.breadcrumb-custom span {
-  color: #1c5a85;
-  font-weight: 600;
-}
-.page-title {
-  font-family: "Playfair Display", serif;
-  font-style: italic;
-  color: #1c5a85;
-  font-size: 1.7rem;
-  margin-bottom: 4px;
-}
+
 .page-desc {
-  color: #5b6670;
-  font-size: 0.9rem;
   margin-bottom: 24px;
 }
 
@@ -386,24 +367,7 @@
 .rp-detalle-item b {
   color: #14181c;
 }
-.rp-num {
-  font-weight: 700;
-}
-.rp-mono {
-  color: #5b6670;
-  font-weight: 600;
-}
 
-.rp-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 4px 11px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
 .rp-pill .dot {
   width: 7px;
   height: 7px;
@@ -434,25 +398,12 @@
   background: #fbeaea;
   color: #c13b3b;
 }
-.rp-pill.efectivo {
-  background: #e7f7ed;
-  color: #2e9e5b;
-}
-.rp-pill.transferencia {
-  background: #dceef8;
-  color: #1c5a85;
-}
+
 .rp-pill.ambos {
   background: #efe7fb;
   color: #6b3fa0;
 }
 
-.acciones-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
 .btn-ver-detalles {
   width: 32px;
   height: 32px;

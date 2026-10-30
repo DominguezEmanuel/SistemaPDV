@@ -1,68 +1,6 @@
-.mv-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(20, 24, 28, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  z-index: 1050;
-}
-
-.mv-modal {
-  width: 100%;
-  max-width: 720px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background: #ffffff;
-  border-radius: 22px;
-  box-shadow: 0 30px 60px -20px rgba(28, 90, 133, 0.35);
-  font-family: "Outfit", sans-serif;
-  color: #14181c;
-}
-
-.mv-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 22px 26px;
-  background: linear-gradient(135deg, #3e93c7, #1c5a85);
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-.mv-header-info {
-  flex: 1;
-}
-.mv-title {
-  color: #ffffff;
-  font-family: "Playfair Display", serif;
-  font-style: italic;
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin: 0 0 4px;
-}
-
 .mv-title i {
   margin-right: 5px;
-}
-
-.mv-close-btn {
-  border: none;
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s ease;
-  flex-shrink: 0;
-}
-.mv-close-btn:hover {
-  background: rgba(255, 255, 255, 0.28);
+  opacity: 1;
 }
 
 /* TABS */
@@ -113,25 +51,6 @@
   padding: 24px 26px;
 }
 
-.mv-empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  text-align: center;
-  padding: 28px 18px;
-  color: #5b6670;
-  font-size: 0.9rem;
-  border: 1.5px dashed #dbe7ee;
-  border-radius: 14px;
-  background: #fbfdfe;
-}
-.mv-empty-state i {
-  font-size: 1.4rem;
-  color: #3e93c7;
-}
-
 .tabla-container {
   overflow-x: auto;
   max-height: 250px;
@@ -142,23 +61,6 @@
   width: 100%;
   border-collapse: collapse;
   min-width: 600px;
-}
-.mv-table thead th {
-  text-align: center;
-  font-size: 0.66rem;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  font-weight: 700;
-  color: #5b6670;
-  padding: 9px 12px;
-  border-bottom: 2px solid #e4edf3;
-}
-.mv-table tbody td {
-  text-align: center;
-  padding: 11px 12px;
-  font-size: 0.84rem;
-  color: #14181c;
-  border-bottom: 1px solid #e4edf3;
 }
 
 .mv-actions {
@@ -197,13 +99,7 @@
 }
 
 /* Footer */
-.mv-footer {
-  border-top: 1px solid #e4edf3;
-  padding: 16px 26px;
-  background: #f5fafd;
-  display: flex;
-  justify-content: flex-end;
-}
+
 .mv-btn-cerrar {
   border: 1.5px solid #e4edf3;
   color: #5b6670;

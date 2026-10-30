@@ -5,7 +5,6 @@ import lombok.*;
 
 /**
  * DTO que se retorna al cliente después de un login exitoso.
- * 
  * Contiene:
  * - token: JWT firmado que el cliente debe usar en futuras requests
  * - usuario: Información del usuario autenticado

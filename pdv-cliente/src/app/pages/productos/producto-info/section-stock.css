@@ -1,14 +1,3 @@
-.canal-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
-
 .mv-channel-name.local,
 .canal-badge.local {
   background: #dceef8;
@@ -27,34 +16,6 @@
 }
 
 /* Estilos para los estado del registro de Stock */
-.estado-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
-.estado-badge.disponible {
-  background: #e7f7ed;
-  color: #2e9e5b;
-}
-.estado-badge.stock-bajo {
-  background: #fff3de;
-  color: #a6710c;
-}
-.estado-badge.sin-stock {
-  background: #fbeaea;
-  color: #c13b3b;
-}
-.estado-badge .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
 
 .mv-stock-layout {
   justify-content: end;

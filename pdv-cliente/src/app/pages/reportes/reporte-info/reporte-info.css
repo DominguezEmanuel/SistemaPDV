@@ -241,29 +241,3 @@
 .vd-pago-total b {
   font-size: 1rem;
 }
-.rp-num {
-  font-weight: 700;
-}
-.rp-mono {
-  color: #5b6670;
-  font-weight: 600;
-}
-
-.rp-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 4px 11px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
-.rp-pill.efectivo {
-  background: #e7f7ed;
-  color: #2e9e5b;
-}
-.rp-pill.transferencia {
-  background: #dceef8;
-  color: #1c5a85;
-}

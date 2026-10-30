@@ -1,27 +1,4 @@
-.page-body {
-  padding: 32px 28px 60px;
-  max-width: 1280px;
-  margin: 0 auto;
-}
-.breadcrumb-custom {
-  font-size: 0.78rem;
-  color: #5b6670;
-  margin-bottom: 6px;
-}
-.breadcrumb-custom span {
-  color: #1c5a85;
-  font-weight: 600;
-}
-.page-title {
-  font-family: "Playfair Display", serif;
-  font-style: italic;
-  color: #1c5a85;
-  font-size: 1.7rem;
-  margin-bottom: 4px;
-}
 .page-desc {
-  color: #5b6670;
-  font-size: 0.9rem;
   margin-bottom: 24px;
 }
 
@@ -40,53 +17,7 @@
 }
 
 .search-box {
-  position: relative;
-  flex: 1;
-  min-width: 220px;
   max-width: 340px;
-}
-
-.search-box i {
-  position: absolute;
-  left: 13px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #a9b6bf;
-  pointer-events: none;
-}
-
-.search-box input {
-  width: 100%;
-  padding: 10px 14px 10px 38px;
-  border-radius: 10px;
-  border: 1.5px solid #e4edf3;
-  background: #fbfdfe;
-  font-size: 0.86rem;
-  color: #14181c;
-  font-family: "Outfit", sans-serif;
-}
-
-.search-box input:focus {
-  outline: none;
-  border-color: #3e93c7;
-  background: #ffffff;
-  box-shadow: 0 0 0 4px #dceef8;
-}
-
-.filtro-select {
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1.5px solid #e4edf3;
-  background: #fbfdfe;
-  font-size: 0.85rem;
-  color: #14181c;
-  font-family: "Outfit", sans-serif;
-  min-width: 170px;
-}
-.filtro-select:focus {
-  outline: none;
-  border-color: #3e93c7;
-  box-shadow: 0 0 0 4px #dceef8;
 }
 
 .btn-limpiar-filtros {
@@ -105,12 +36,6 @@
     background 0.15s ease,
     border-color 0.15s ease,
     color 0.15s ease;
-}
-
-.btn-limpiar-filtros:hover {
-  background: #fbeaea;
-  color: #c13b3b;
-  border-color: #c13b3b;
 }
 
 .btn-exportar-pdf {
@@ -157,15 +82,6 @@
   transform: translateY(-1px);
   filter: brightness(1.05);
   color: #ffffff;
-}
-
-.contador-resultados {
-  font-size: 0.8rem;
-  color: #5b6670;
-  margin-bottom: 16px;
-}
-.contador-resultados b {
-  color: #14181c;
 }
 
 /* ===== GRID DE PRODUCTOS ===== */
@@ -401,114 +317,19 @@
 }
 
 .acciones-cell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  justify-content: flex-start;
 }
 .btn-accion {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid #e4edf3;
-  background: #ffffff;
-  color: #5b6670;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
-  cursor: pointer;
 }
 .btn-accion.editar:hover {
   background: #dceef8;
   color: #1c5a85;
   border-color: #3e93c7;
 }
-.btn-accion.deshabilitar:hover {
-  background: #fff3de;
-  color: #a6710c;
-  border-color: #e7b75c;
-}
-.btn-accion.habilitar:hover {
-  background: #e7f7ed;
-  color: #2e9e5b;
-  border-color: #2e9e5b;
-}
-.btn-accion.visualizar:hover {
-  background: #dceef8;
-  color: #1c5a85;
-  border-color: #3e93c7;
-}
-
-/* Contenedor de paginación */
-.paginacion {
-  display: flex;
-  justify-content: right;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 0;
-}
-
-/* Botones */
-.paginacion button {
-  min-width: 36px;
-  height: 36px;
-  padding: 0 10px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid #dcdcdc;
-  border-radius: 6px;
-
-  background: #ffffff;
-  color: #333333;
-
-  font-size: 14px;
-  font-weight: 500;
-
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-/* Hover */
-.paginacion button:hover:not(:disabled):not(.active) {
-  background-color: #f5f5f5;
-  border-color: #bdbdbd;
-}
-
-/* Página actual */
-.paginacion button.active {
-  background-color: #333333;
-  border-color: #333333;
-  color: #ffffff;
-  font-weight: 600;
-}
-
-/* Botones deshabilitados */
-.paginacion button:disabled {
-  background-color: #f5f5f5;
-  border-color: #e5e5e5;
-  color: #aaaaaa;
-  cursor: not-allowed;
-}
 
 /* Anterior / Siguiente */
-.paginacion button:first-child,
-.paginacion button:last-child {
-  padding: 0 14px;
-}
-
-.footer-tabla {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 20px;
-  padding: 0 4px;
-}
 
 @media (max-width: 576px) {
   .productos-grid {

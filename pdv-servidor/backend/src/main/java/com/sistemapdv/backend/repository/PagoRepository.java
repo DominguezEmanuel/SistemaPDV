@@ -24,11 +24,11 @@ public interface PagoRepository extends JpaRepository<Pago, Integer> {
     List<Pago> findAllByVentaIds(@Param("idsVentas") Collection<Integer> idsVentas);
 
     @Query("""
-    SELECT COALESCE(SUM(p.importe), 0)
-    FROM Pago p
-    JOIN p.venta v
-    WHERE v.caja.idCaja = :idCaja
-      AND p.medioPago = :medioPago
+        SELECT COALESCE(SUM(p.importe), 0)
+        FROM Pago p
+        JOIN p.venta v
+        WHERE v.caja.idCaja = :idCaja
+          AND p.medioPago = :medioPago
     """)
     BigDecimal sumarPagosPorCajaYMedio(
             @Param("idCaja") Integer idCaja,
