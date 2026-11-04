@@ -86,7 +86,12 @@
         >
           <span class="dot"></span>{{ producto.activo ? 'Activo' : 'Inactivo' }}
         </div>
-        <img [src]="producto.imagen" [alt]="producto.nombre" />
+        <img
+          [src]="producto.imagen"
+          [alt]="producto.nombre"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
       <div class="producto-body">
         <!-- CATEGORIA DEL PRODUCTO -->

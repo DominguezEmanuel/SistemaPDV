@@ -14,6 +14,25 @@
   margin: 0;
 }
 
+.mp-optimizing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.mp-optimizing i {
+  animation: mp-spin 1s linear infinite;
+}
+
+@keyframes mp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .nu-btn-guardar {
   cursor: pointer;
 }

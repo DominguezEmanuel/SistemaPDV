@@ -2,6 +2,7 @@ import {
   Component,
   OnInit,
   OnChanges,
+  OnDestroy,
   SimpleChanges,
   EventEmitter,
   Input,
@@ -19,14 +20,16 @@ import {
   Validators,
 } from '@angular/forms';
 // Models
-import { ProductoRequest, ProductoResponse } from '../../../models/Producto';
+import { ProductoResponse } from '../../../models/Producto';
 import { CategoriaResponse } from '../../../models/Categoria';
 // Services
 import { CategoriaService } from '../../../core/services/categoria-service';
 import { ProductoService } from '../../../core/services/producto-service';
 import { ToastrService } from 'ngx-toastr';
+import { ImageService } from '../../../core/services/image-service';
 // Others
 import { finalize } from 'rxjs';
+import { environment } from '../../../../environment/environment';
 
 @Component({
   selector: 'app-producto-form',
@@ -34,7 +37,7 @@ import { finalize } from 'rxjs';
   templateUrl: './producto-form.html',
   styleUrl: './producto-form.css',
 })
-export class ProductoForm implements OnInit, OnChanges {
+export class ProductoForm implements OnInit, OnChanges, OnDestroy {
   // Variables de entrada y salida del componente
   @Input() productoForm: ProductoResponse | null = null;
   @Input() visible = false;
@@ -54,12 +57,14 @@ export class ProductoForm implements OnInit, OnChanges {
   imagenOriginal: string | null = null;
   modo: 'crear' | 'editar' = 'crear';
   guardando = false;
+  optimizando = false;
 
   constructor(
     private fb: FormBuilder,
     private categoriaService: CategoriaService,
     private productoService: ProductoService,
     private toastr: ToastrService,
+    private imageService: ImageService,
   ) {
     this.formProducto = this.fb.group(this.getControlesFormulario());
   }
@@ -107,6 +112,7 @@ export class ProductoForm implements OnInit, OnChanges {
     this.imagenOriginal = this.productoForm.imagen;
 
     // La mostramos inicialmente
+    this.liberarPreview();
     this.previewImagen = this.productoForm.imagen;
 
     // Todavía no se seleccionó una nueva imagen
@@ -134,7 +140,7 @@ export class ProductoForm implements OnInit, OnChanges {
     this.formProducto.markAsUntouched();
 
     this.imagenSeleccionada = null;
-    this.previewImagen = null;
+    this.liberarPreview();
     this.imagenOriginal = null;
     this.guardando = false;
     this.modo = 'crear';
@@ -185,6 +191,10 @@ export class ProductoForm implements OnInit, OnChanges {
   }
 
   procesarFormulario(): void {
+    if (this.optimizando) {
+      return;
+    }
+
     if (this.formProducto.invalid) {
       this.formProducto.markAllAsTouched();
       return;
@@ -228,7 +238,11 @@ export class ProductoForm implements OnInit, OnChanges {
           this.cerrarModal();
         },
         error: (error) => {
-          this.toastr.error(error.error.mensaje, 'Error');
+          const mensaje =
+            error.error?.mensaje ??
+            error.error?.errores?.join(', ') ??
+            'No se pudo guardar el producto';
+          this.toastr.error(mensaje, 'Error');
         },
       });
   }
@@ -255,7 +269,11 @@ export class ProductoForm implements OnInit, OnChanges {
         },
 
         error: (error) => {
-          this.toastr.error(error.error.mensaje, 'Error');
+          const mensaje =
+            error.error?.mensaje ??
+            error.error?.errores?.join(', ') ??
+            'No se pudo guardar el producto';
+          this.toastr.error(mensaje, 'Error');
         },
       });
   }
@@ -314,45 +332,72 @@ export class ProductoForm implements OnInit, OnChanges {
       });
   }
 
-  handleImagenChange(event: Event): void {
+  async handleImagenChange(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
 
-    if (!input.files?.length) {
+    if (!archivo) {
       return;
     }
 
-    const archivo = input.files[0];
-
-    if (!['image/jpeg', 'image/png'].includes(archivo.type)) {
+    if (
+      archivo.type === 'image/heic' ||
+      archivo.type === 'image/heif' ||
+      /\.(heic|heif)$/i.test(archivo.name)
+    ) {
       this.toastr.warning(
-        'La imagen debe estar en formato JPG, JPEG o PNG',
-        'Imagen no válida',
+        'El formato HEIC no está soportado. Convertí la imagen a JPG o PNG.',
+        'Formato no válido',
       );
-
+      input.value = '';
       return;
     }
 
-    // Controla que el archivo no supere 2MB
-    if (archivo.size > 2 * 1024 * 1024) {
+    if (
+      archivo.type &&
+      !['image/jpeg', 'image/jpg', 'image/png'].includes(
+        archivo.type.toLowerCase(),
+      )
+    ) {
+      this.toastr.warning('La imagen debe ser JPG o PNG', 'Imagen no válida');
+      input.value = '';
+      return;
+    }
+
+    // Controla que el archivo no supere el tamaño máximo permitido
+    if (archivo.size > environment.maxImagenMb * 1024 * 1024) {
       this.toastr.warning(
-        'La imagen no puede superar los 2 MB',
+        `La imagen no puede superar los ${environment.maxImagenMb} MB`,
         'Imagen demasiado grande',
       );
-
+      input.value = '';
       return;
     }
 
-    this.imagenSeleccionada = archivo;
+    this.optimizando = true;
 
-    this.formProducto.get('imagen')?.setValue(archivo.name);
+    try {
+      const optimizada = await this.imageService.optimizar(archivo);
+      this.liberarPreview();
 
-    const reader = new FileReader();
+      this.imagenSeleccionada = optimizada;
+      this.formProducto.get('imagen')?.setValue(optimizada.name);
+      this.previewImagen = URL.createObjectURL(optimizada);
 
-    reader.onload = () => {
-      this.previewImagen = reader.result as string;
-    };
+      this.formProducto.get('imagen')?.markAsTouched();
+    } catch {
+      this.toastr.error('No se pudo optimizar la imagen', 'Error');
+      input.value = '';
+    } finally {
+      this.optimizando = false;
+    }
+  }
 
-    reader.readAsDataURL(archivo);
+  private liberarPreview(): void {
+    if (this.previewImagen?.startsWith('blob:')) {
+      URL.revokeObjectURL(this.previewImagen);
+    }
+    this.previewImagen = null;
   }
 
   quitarImagen(event: Event): void {
@@ -362,6 +407,7 @@ export class ProductoForm implements OnInit, OnChanges {
     this.imagenSeleccionada = null;
 
     // Volver a mostrar la imagen original
+    this.liberarPreview();
     this.previewImagen = this.imagenOriginal;
 
     // Restaurar el valor original del formulario
@@ -376,6 +422,10 @@ export class ProductoForm implements OnInit, OnChanges {
   cerrarModal(): void {
     this.resetearFormulario();
     this.cerrar.emit();
+  }
+
+  ngOnDestroy(): void {
+    this.liberarPreview();
   }
 
   detenerPropagacion(evento: MouseEvent): void {

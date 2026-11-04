@@ -123,8 +123,13 @@
 
               <div class="mp-dz-text">Hacé clic para agregar una imagen</div>
 
-              <div class="mp-dz-hint">JPG o PNG</div>
+              <div class="mp-dz-hint">JPG o PNG - Hasta 10 MB</div>
             </ng-template>
+
+            <div class="mp-optimizing" *ngIf="optimizando">
+              <i class="bi bi-arrow-repeat"></i>
+              Optimizando imagen...
+            </div>
 
             <input
               #inputImagen
@@ -335,12 +340,13 @@
         }
         <!-- BOTÓN GUARDAR -->
         <button
-          [disabled]="formProducto.invalid || guardando"
+          [disabled]="formProducto.invalid || guardando || optimizando"
           type="submit"
           class="nu-btn-guardar"
         >
           <i class="bi bi-floppy-fill"></i>
-          {{ guardando ? 'Guardando...' : 'Guardar producto' }}
+          {{ optimizando ? 'Optimizando imagen...' : guardando ? 'Guardando...'
+          : 'Guardar producto' }}
         </button>
       </form>
     </div>
