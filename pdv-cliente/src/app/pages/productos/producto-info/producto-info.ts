@@ -172,12 +172,12 @@ export class ProductViewModalComponent implements OnChanges {
 
     if (event.accion === 'crear') {
       this.toastr.success(
-        'La configuración comercial se creó correctamente',
+        'Configuración creada correctamente',
         'Configuración creada',
       );
     } else {
       this.toastr.success(
-        'Los cambios de la configuración comercial se guardaron correctamente',
+        'Configuración actualizada correctamente',
         'Configuración actualizada',
       );
     }

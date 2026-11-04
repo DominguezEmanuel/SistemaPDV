@@ -251,8 +251,13 @@ public class ProductoService {
             throw new IllegalArgumentException("La imagen es obligatoria para crear el producto");
         }
 
+        String codigoBarras = request.getCodigoBarras();
+        if(codigoBarras != null && codigoBarras.isBlank()){
+            codigoBarras = null;
+        }
+
         // Validar que para un producto CON VARIANTES, no se ingrese un código de barras para registrarlo
-        if (request.getTieneVariantes() && !request.getCodigoBarras().isEmpty()) {
+        if (Boolean.TRUE.equals(request.getTieneVariantes()) && codigoBarras != null) {
             throw new IllegalArgumentException("El código de barras debe registrarse individualmente en cada variante");
         }
 
@@ -264,7 +269,7 @@ public class ProductoService {
 
         // Crear variante 'UNICA' si corresponde
         if(!nuevoProducto.getTieneVariantes()){
-            crearVarianteUnica(nuevoProducto, request.getCodigoBarras());
+            crearVarianteUnica(nuevoProducto, codigoBarras);
         }
 
         return productoMapper.toResponseDTO(nuevoProducto);
@@ -278,7 +283,7 @@ public class ProductoService {
      */
     private void crearVarianteUnica(Producto producto, String codigoBarras){
 
-        if(codigoBarras != null){
+        if(codigoBarras != null && !codigoBarras.isBlank()){
             if(varianteRepository.existsByCodigoBarras(codigoBarras)){
                 throw new ResourceDuplicatedException("El código de barras ya se encuentra registrado");
             }

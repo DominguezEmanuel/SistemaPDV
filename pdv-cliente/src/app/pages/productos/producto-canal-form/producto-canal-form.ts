@@ -85,11 +85,7 @@ export class ProductoCanalForm implements OnInit, OnChanges {
         validators: [Validators.required],
       }),
       limiteMayorista: new FormControl<number | null>(null, {
-        validators: [
-          Validators.required,
-          Validators.min(1),
-          Validators.pattern(/^[0-9]+$/),
-        ],
+        validators: [Validators.required, Validators.min(1)],
       }),
     };
   }
@@ -126,14 +122,14 @@ export class ProductoCanalForm implements OnInit, OnChanges {
       return;
     }
 
-    this.guardando = true;
-
     const request = this.asignarValores();
 
     if (!request) {
       this.toastr.error('Error al crear la configuración', 'Error');
       return;
     }
+
+    this.guardando = true;
 
     if (this.modo === 'crear') {
       this.guardarConfiguracion(request);
@@ -155,7 +151,7 @@ export class ProductoCanalForm implements OnInit, OnChanges {
           this.cerrarModal();
         },
         error: (error) => {
-          this.toastr.error(error.error.mensaje, 'Error');
+          this.toastr.error(this.obtenerMensajeError(error), 'Error');
         },
       });
   }
@@ -180,9 +176,17 @@ export class ProductoCanalForm implements OnInit, OnChanges {
           this.cerrarModal();
         },
         error: (error) => {
-          this.toastr.error(error.error.mensaje, 'Error');
+          this.toastr.error(this.obtenerMensajeError(error), 'Error');
         },
       });
+  }
+
+  private obtenerMensajeError(error: any): string {
+    return (
+      error.error?.mensaje ??
+      error.error?.errores?.join(' ') ??
+      'Ocurrió un error inesperado'
+    );
   }
 
   private asignarValores(): ProductoCanalRequest | null {

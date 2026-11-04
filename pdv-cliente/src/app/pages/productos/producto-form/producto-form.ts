@@ -122,10 +122,13 @@ export class ProductoForm implements OnInit, OnChanges {
       precioMayorista: null,
       minimoMayorista: null,
       tieneVariantes: false,
+      codigoBarras: '',
     });
 
     // Re-habilitar el campo tieneVariantes para modo crear
     this.formProducto.get('tieneVariantes')?.enable();
+
+    this.formProducto.get('codigoBarras')?.enable();
 
     this.formProducto.markAsPristine();
     this.formProducto.markAsUntouched();
@@ -133,7 +136,6 @@ export class ProductoForm implements OnInit, OnChanges {
     this.imagenSeleccionada = null;
     this.previewImagen = null;
     this.imagenOriginal = null;
-    //this.nuevoProducto = null;
     this.guardando = false;
     this.modo = 'crear';
 
@@ -198,8 +200,8 @@ export class ProductoForm implements OnInit, OnChanges {
 
     const formData = this.crearFormData();
 
-    /* Mostrar contenido de FormData para depuración
-    const formDataDebug: { [key: string]: any } = {};
+    // Mostrar contenido de FormData para depuración
+    /*const formDataDebug: { [key: string]: any } = {};
     formData.forEach((value, key) => {
       formDataDebug[key] = value instanceof File ? value.name : value;
     });
@@ -270,7 +272,12 @@ export class ProductoForm implements OnInit, OnChanges {
     formData.append('minimoMayorista', formValues.minimoMayorista);
     formData.append('idCategoria', formValues.categoria);
     formData.append('tieneVariantes', formValues.tieneVariantes);
-    formData.append('codigoBarras', formValues.codigoBarras);
+
+    // Código de barras (opcional)
+    const codigoBarras = (formValues.codigoBarras ?? '').trim();
+    if (codigoBarras) {
+      formData.append('codigoBarras', codigoBarras);
+    }
     // Solamente enviar la imagen si el usuario seleccionó una nueva
     if (this.imagenSeleccionada) {
       formData.append('imagen', this.imagenSeleccionada);
