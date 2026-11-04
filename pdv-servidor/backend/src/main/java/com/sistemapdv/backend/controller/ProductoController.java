@@ -49,9 +49,11 @@ public class ProductoController {
     }
 
     @GetMapping("/filtrar/nombre")
-    public ResponseEntity<List<ProductoResponseDTO>> filtrarPorNombre(@RequestParam String nombre){
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(productoService.filtrarPorNombre(nombre));
+    public PagedModel<ProductoResponseDTO> filtrarPorNombre(@RequestParam String nombre,
+                                                            @PageableDefault(sort = "nombre",
+                                                                    direction = Sort.Direction.ASC)
+                                                            Pageable pageable){
+        return new PagedModel<>(productoService.filtrarPorNombre(nombre, pageable));
     }
 
     @GetMapping("/")

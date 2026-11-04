@@ -53,7 +53,7 @@
   white-space: nowrap;
 }
 
-.btn-exportar-pdf:disabled{
+.btn-exportar-pdf:disabled {
   background: #c7cdd1;
   color: #f5f6f7;
   cursor: not-allowed;

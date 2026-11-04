@@ -13,7 +13,13 @@ import java.util.Optional;
 @Repository
 public interface VarianteProductoRepository extends JpaRepository<VarianteProducto, Integer> {
 
-    List<VarianteProducto> findByProductoIdProducto(Integer idProducto);
+    @Query("""
+        SELECT v
+        FROM VarianteProducto v
+        JOIN FETCH v.producto p
+        WHERE p.idProducto = :idProducto
+    """)
+    List<VarianteProducto> findByProductoIdProducto(@Param("idProducto") Integer idProducto);
 
     Optional<VarianteProducto> findByCodigoBarras(String codigoBarras);
 

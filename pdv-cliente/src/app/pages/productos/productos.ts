@@ -39,6 +39,7 @@ export class Productos implements OnInit {
   tamanioPagina: number = 12;
   totalProductos: number = 0;
   totalPaginas: number = 0;
+  paginas: number[] = [];
 
   // Variables para visibilidad de Modal/Formulario
   modalVisible = false;
@@ -82,6 +83,7 @@ export class Productos implements OnInit {
           this.totalProductos = response.page.totalElements;
           this.totalPaginas = response.page.totalPages;
           this.paginaActual = response.page.number;
+          this.actualizarPaginas();
         },
         error: (error) => {
           this.toastr.error(error.error.mensaje, 'Error');
@@ -173,6 +175,7 @@ export class Productos implements OnInit {
           this.totalPaginas = response.page.totalPages;
           this.paginaActual = response.page.number;
           this.productos = response.content;
+          this.actualizarPaginas();
         },
         error: (error) => {
           this.toastr.error('Error al cargar los productos', 'Error');
@@ -226,8 +229,26 @@ export class Productos implements OnInit {
     }
   }
 
-  get paginas(): number[] {
-    return Array.from({ length: this.totalPaginas }, (_, i) => i);
+  private actualizarPaginas(): void {
+    const cantidadBotones = 7;
+
+    const total = this.totalPaginas;
+
+    if (total <= cantidadBotones) {
+      this.paginas = Array.from({ length: total }, (_, i) => i);
+      return;
+    }
+
+    let inicio = this.paginaActual - 3;
+
+    inicio = Math.max(0, inicio);
+
+    inicio = Math.min(inicio, total - cantidadBotones);
+
+    this.paginas = Array.from(
+      { length: cantidadBotones },
+      (_, i) => inicio + i,
+    );
   }
 
   cambiarPagina(pagina: number): void {

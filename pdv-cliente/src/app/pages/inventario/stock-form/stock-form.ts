@@ -69,7 +69,13 @@ export class StockForm implements OnInit {
       .subscribe((texto) => {
         const busqueda = texto?.trim() ?? '';
 
-        if (busqueda.length < 3) {
+        const longitudBusqueda = busqueda.length;
+
+        if (longitudBusqueda < 3 && longitudBusqueda > 0) {
+          this.toastr.info(
+            'Ingresa más caracteres para obtener una búsqueda más precisa',
+            'Búsqueda productos',
+          );
           return;
         }
 
@@ -132,7 +138,7 @@ export class StockForm implements OnInit {
     // Filtra los productos que contengan 'nombre' y están activos
     this.productoService.filtrarPorNombre(nombre).subscribe({
       next: (response) => {
-        this.productos = response;
+        this.productos = response.content;
         if (this.productos.length === 0) {
           this.toastr.info(
             'Verifica que hayas escrito bien el nombre del producto',

@@ -83,12 +83,20 @@ export class ProductoService {
     });
   }
 
-  filtrarPorNombre(nombre: string): Observable<ProductoResponse[]> {
-    const params = new HttpParams().set('nombre', nombre.trim());
+  filtrarPorNombre(
+    nombre: string,
+    page: number = 0,
+    size: number = 10,
+  ): Observable<PageResponse<ProductoResponse>> {
+    const params = new HttpParams()
+      .set('nombre', nombre.trim())
+      .set('page', page)
+      .set('size', size);
 
-    return this.http.get<ProductoResponse[]>(`${this.hostBase}filtrar/nombre`, {
-      params,
-    });
+    return this.http.get<PageResponse<ProductoResponse>>(
+      `${this.hostBase}filtrar/nombre`,
+      { params },
+    );
   }
 
   crearProducto(formData: FormData): Observable<ProductoResponse> {

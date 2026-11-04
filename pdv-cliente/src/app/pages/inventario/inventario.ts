@@ -57,6 +57,7 @@ export class Inventario implements OnInit {
   tamanioPagina: number = 12;
   totalRegistros: number = 0;
   totalPaginas: number = 0;
+  paginas: number[] = [];
 
   constructor(
     private stockService: StockService,
@@ -83,6 +84,7 @@ export class Inventario implements OnInit {
           this.totalRegistros = response.page.totalElements;
           this.totalPaginas = response.page.totalPages;
           this.paginaActual = response.page.number;
+          this.actualizarPaginas();
           this.cargarTarjetasResumen();
         },
         error: (error) => {
@@ -147,6 +149,7 @@ export class Inventario implements OnInit {
           this.totalRegistros = response.page.totalElements;
           this.totalPaginas = response.page.totalPages;
           this.paginaActual = response.page.number;
+          this.actualizarPaginas();
           this.cargarTarjetasResumen();
         },
         error: (error) => {
@@ -192,8 +195,26 @@ export class Inventario implements OnInit {
     this.registroStockSeleccionado = null;
   }
 
-  get paginas(): number[] {
-    return Array.from({ length: this.totalPaginas }, (_, i) => i);
+  private actualizarPaginas(): void {
+    const cantidadBotones = 7;
+
+    const total = this.totalPaginas;
+
+    if (total <= cantidadBotones) {
+      this.paginas = Array.from({ length: total }, (_, i) => i);
+      return;
+    }
+
+    let inicio = this.paginaActual - 3;
+
+    inicio = Math.max(0, inicio);
+
+    inicio = Math.min(inicio, total - cantidadBotones);
+
+    this.paginas = Array.from(
+      { length: cantidadBotones },
+      (_, i) => inicio + i,
+    );
   }
 
   cambiarPagina(pagina: number): void {

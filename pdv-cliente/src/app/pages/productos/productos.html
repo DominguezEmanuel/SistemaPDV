@@ -69,7 +69,7 @@
 
   <!-- TARJETAS DE PRODUCTOS -->
   <div class="productos-grid">
-    @for (producto of productos; track producto.idProducto) {
+    @for (producto of productos; let i = $index; track producto.idProducto) {
     <div class="producto-card" [class.inactivo]="!producto.activo">
       <div
         class="producto-imagen"

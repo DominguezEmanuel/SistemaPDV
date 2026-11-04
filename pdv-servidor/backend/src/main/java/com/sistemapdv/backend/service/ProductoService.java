@@ -148,10 +148,11 @@ public class ProductoService {
      * Busca productos activos que coinciden con el nombre indicado.
      *
      * @param nombre nombre o texto para filtrar
-     * @return lista de productos coincidentes
+     * @param pageable configuración de paginación
+     * @return página de productos coincidentes
      */
     @Transactional(readOnly = true)
-    public List<ProductoResponseDTO> filtrarPorNombre(String nombre){
+    public Page<ProductoResponseDTO> filtrarPorNombre(String nombre, Pageable pageable){
         Specification<Producto> specification =
                 (root, query, cb) -> null;
 
@@ -166,10 +167,8 @@ public class ProductoService {
         }
 
         return productoRepository
-                .findAll(specification)
-                .stream()
-                .map(productoMapper::toResponseDTO)
-                .toList();
+                .findAll(specification, pageable)
+                .map(productoMapper::toResponseDTO);
     }
 
     /**
@@ -213,8 +212,9 @@ public class ProductoService {
     @Transactional(readOnly = true)
     public List<VarianteProductoResponseDTO> obtenerVariantesProducto(Integer idProducto){
 
-        if(!productoRepository.existsById(idProducto))
+        if(!productoRepository.existsById(idProducto)){
             throw new ResourceNotFoundException("Producto con ID " + idProducto + " no encontrado");
+        }
 
         // Buscar las variantes del producto
         List<VarianteProducto> variantes = varianteRepository.findByProductoIdProducto(idProducto);
