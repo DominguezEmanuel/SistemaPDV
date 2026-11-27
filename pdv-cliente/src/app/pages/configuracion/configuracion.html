@@ -226,6 +226,108 @@
       </table>
     </div>
   </div>
+
+  <!-- ===== 4. IMPRESIÓN DE TICKETS ===== -->
+  <div class="section-label">
+    <span class="step-num">4</span>
+    Impresión de tickets
+  </div>
+
+  <div class="section-card impresion-card">
+    <div class="impresion-header">
+      <div>
+        <h5><i class="bi bi-printer"></i> Ticket de venta</h5>
+        <p>Configurá la impresora térmica y la impresión automática.</p>
+      </div>
+      <span class="badge-pill activo" *ngIf="electronDisponible">
+        <i class="bi bi-record-fill"></i>
+        Aplicación de escritorio
+      </span>
+    </div>
+
+    <div class="impresion-grid">
+      <div class="impresion-field">
+        <label for="impresora-ticket">Impresora</label>
+        <div class="impresion-select-row">
+          <select
+            id="impresora-ticket"
+            [(ngModel)]="configImpresion.impresora"
+            [disabled]="!electronDisponible || cargandoImpresoras"
+          >
+            <option value="">Impresora predeterminada de Windows</option>
+            <option
+              *ngIf="impresoraSeleccionadaNoListada"
+              [value]="configImpresion.impresora"
+            >
+              {{ configImpresion.impresora }} (no disponible)
+            </option>
+            <option
+              *ngFor="let impresora of impresoras"
+              [value]="impresora.name"
+            >
+              {{ impresora.displayName
+              }}{{ impresora.isDefault ? " (predeterminada)" : "" }}
+            </option>
+          </select>
+          <button
+            type="button"
+            class="btn-accion"
+            title="Actualizar impresoras"
+            (click)="cargarImpresoras()"
+            [disabled]="!electronDisponible || cargandoImpresoras"
+          >
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+        <small>
+          XPrinter XP-V320N (80 mm). La impresora debe estar instalada en
+          Windows con su driver.
+        </small>
+      </div>
+
+      <div class="impresion-field">
+        <label class="impresion-check">
+          <input
+            type="checkbox"
+            [(ngModel)]="configImpresion.ajustarAlContenido"
+            [disabled]="!electronDisponible"
+          />
+          <span>Ajustar la página al contenido (recomendado para 80 mm)</span>
+        </label>
+        <small>
+          El ticket se imprime solo cuando el cajero presiona "Imprimir
+          comprobante" en el detalle de la venta.
+        </small>
+      </div>
+    </div>
+
+    <div class="impresion-actions">
+      <button
+        type="button"
+        class="btn-solid-brand"
+        (click)="guardarConfigImpresion()"
+        [disabled]="!electronDisponible || guardandoImpresion"
+      >
+        <i class="bi bi-check2-circle"></i>
+        {{ guardandoImpresion ? "Guardando..." : "Guardar configuración" }}
+      </button>
+      <button
+        type="button"
+        class="btn-prueba-impresion"
+        (click)="imprimirPrueba()"
+        [disabled]="imprimiendoPrueba"
+      >
+        <i class="bi bi-printer"></i>
+        {{ imprimiendoPrueba ? "Imprimiendo..." : "Imprimir prueba" }}
+      </button>
+    </div>
+
+    <div *ngIf="!electronDisponible" class="impresion-aviso">
+      <i class="bi bi-info-circle"></i>
+      La selección de impresora y la impresión automática están disponibles en
+      la aplicación de escritorio.
+    </div>
+  </div>
 </div>
 
 <app-usuario-form

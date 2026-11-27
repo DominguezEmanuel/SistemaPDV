@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ToastrService } from 'ngx-toastr';
 // Models
 import { VentaResponse } from '../../../models/Venta';
 // Services
-import { TicketService } from '../../../core/services/ticket-service';
+import { PrintService } from '../../../core/services/print-service';
 
 @Component({
   selector: 'app-venta-info',
@@ -17,15 +18,34 @@ export class VentaInfo {
   @Input() visible = false;
   @Output() cerrar = new EventEmitter<void>();
 
-  constructor(private ticketService: TicketService) {}
+  imprimiendo = false;
 
-  imprimirComprobante(): void {
-    if (!this.venta) {
+  constructor(
+    private printService: PrintService,
+    private toastr: ToastrService,
+  ) {}
+
+  async imprimirComprobante(): Promise<void> {
+    if (!this.venta || this.imprimiendo) {
       return;
     }
 
-    this.ticketService.imprimirVenta(this.venta);
-    this.cerrarModal();
+    this.imprimiendo = true;
+
+    try {
+      await this.printService.imprimir(this.venta);
+      this.cerrarModal();
+    } catch (error) {
+      this.toastr.error(this.obtenerMensajeError(error), 'Error de impresión');
+    } finally {
+      this.imprimiendo = false;
+    }
+  }
+
+  private obtenerMensajeError(error: unknown): string {
+    return error instanceof Error
+      ? error.message
+      : 'No se pudo imprimir el ticket.';
   }
 
   cerrarModal(): void {

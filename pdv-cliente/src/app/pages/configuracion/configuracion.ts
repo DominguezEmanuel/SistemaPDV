@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 // Models
 import { UsuarioResponse } from '../../models/Usuario';
 import { CanalResponse } from '../../models/Canal';
+import { ConfigImpresion, ImpresoraInfo } from '../../models/Impresion';
 // Components
 import { UsuarioForm } from '../usuarios/usuario-form/usuario-form';
 import { CanalForm } from '../canales/canal-form/canal-form';
@@ -10,12 +12,13 @@ import { CanalForm } from '../canales/canal-form/canal-form';
 import { UsuarioService } from '../../core/services/usuario-service';
 import { Auth } from '../../core/services/auth';
 import { CanalService } from '../../core/services/canal-service';
+import { PrintService } from '../../core/services/print-service';
 import { ToastrService } from 'ngx-toastr';
 import { AlertService } from '../../core/services/alert-service';
 
 @Component({
   selector: 'app-configuracion',
-  imports: [CommonModule, UsuarioForm, CanalForm],
+  imports: [CommonModule, FormsModule, UsuarioForm, CanalForm],
   templateUrl: './configuracion.html',
   styleUrl: './configuracion.css',
 })
@@ -28,17 +31,129 @@ export class Configuracion implements OnInit {
   modalVisible = false;
   formularioCanal = false;
 
+  // Configuración de impresión
+  configImpresion: ConfigImpresion = {
+    impresora: '',
+    ajustarAlContenido: true,
+  };
+  impresoras: ImpresoraInfo[] = [];
+  cargandoImpresoras = false;
+  guardandoImpresion = false;
+  imprimiendoPrueba = false;
+  electronDisponible = false;
+
   constructor(
     private usuarioService: UsuarioService,
     private authService: Auth,
     private canalService: CanalService,
     private toastr: ToastrService,
     private alertService: AlertService,
+    private printService: PrintService,
   ) {}
 
   ngOnInit() {
+    this.electronDisponible = this.printService.electronDisponible;
     this.cargarUsuarios();
     this.cargarCanalesVentas();
+    this.cargarConfigImpresion();
+    this.cargarImpresoras();
+  }
+
+  get impresoraSeleccionadaNoListada(): boolean {
+    return (
+      !!this.configImpresion.impresora &&
+      !this.impresoras.some(
+        (impresora) => impresora.name === this.configImpresion.impresora,
+      )
+    );
+  }
+
+  private cargarConfigImpresion(): void {
+    this.printService.obtenerConfig().then((config) => {
+      this.configImpresion = config;
+    });
+  }
+
+  cargarImpresoras(): void {
+    if (!this.electronDisponible) {
+      this.impresoras = [];
+      return;
+    }
+
+    this.cargandoImpresoras = true;
+
+    this.printService
+      .listarImpresoras()
+      .then((impresoras) => {
+        this.impresoras = impresoras;
+      })
+      .finally(() => {
+        this.cargandoImpresoras = false;
+      });
+  }
+
+  async guardarConfigImpresion(mostrarMensaje = true): Promise<void> {
+    if (!this.electronDisponible) {
+      if (mostrarMensaje) {
+        this.toastr.info(
+          'La configuración de impresión se guarda en la aplicación de escritorio.',
+          'Impresión',
+        );
+      }
+      return;
+    }
+
+    this.guardandoImpresion = true;
+
+    try {
+      this.configImpresion = await this.printService.guardarConfig(
+        this.configImpresion,
+      );
+
+      if (mostrarMensaje) {
+        this.toastr.success(
+          'Configuración de impresión guardada',
+          'Impresión',
+        );
+      }
+    } catch (error) {
+      this.toastr.error(this.obtenerMensajeError(error), 'Error de impresión');
+    } finally {
+      this.guardandoImpresion = false;
+    }
+  }
+
+  async imprimirPrueba(): Promise<void> {
+    if (this.imprimiendoPrueba) {
+      return;
+    }
+
+    this.imprimiendoPrueba = true;
+
+    try {
+      if (this.electronDisponible) {
+        this.configImpresion = await this.printService.guardarConfig(
+          this.configImpresion,
+        );
+      }
+
+      await this.printService.imprimirPrueba();
+
+      this.toastr.success(
+        'Ticket de prueba enviado a la impresora',
+        'Impresión',
+      );
+    } catch (error) {
+      this.toastr.error(this.obtenerMensajeError(error), 'Error de impresión');
+    } finally {
+      this.imprimiendoPrueba = false;
+    }
+  }
+
+  private obtenerMensajeError(error: unknown): string {
+    return error instanceof Error
+      ? error.message
+      : 'No se pudo completar la operación.';
   }
 
   abrirModal(usuario?: UsuarioResponse): void {

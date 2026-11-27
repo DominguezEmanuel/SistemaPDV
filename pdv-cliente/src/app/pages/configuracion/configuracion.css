@@ -275,6 +275,170 @@
   color: #c13b3b;
 }
 
+/* ===== IMPRESIÓN DE TICKETS ===== */
+.impresion-card {
+  padding: 24px 28px;
+}
+
+.impresion-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.impresion-header h5 {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #14181c;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.impresion-header h5 i {
+  color: #1c5a85;
+}
+
+.impresion-header p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #5b6670;
+}
+
+.impresion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px 28px;
+}
+
+.impresion-field > label:not(.impresion-check) {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #5b6670;
+  margin-bottom: 8px;
+}
+
+.impresion-select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.impresion-select-row select {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1.5px solid #e4edf3;
+  border-radius: 10px;
+  background: #fbfdfe;
+  color: #14181c;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.impresion-select-row select:focus {
+  outline: none;
+  border-color: #3e93c7;
+  box-shadow: 0 0 0 3px rgba(62, 147, 199, 0.15);
+}
+
+.impresion-select-row select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.impresion-field small {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: #5b6670;
+}
+
+.impresion-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #14181c;
+  cursor: pointer;
+}
+
+.impresion-check input {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  accent-color: #1c5a85;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.impresion-check input:disabled {
+  cursor: not-allowed;
+}
+
+.impresion-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e4edf3;
+}
+
+.btn-prueba-impresion {
+  border: 1.5px solid #3e93c7;
+  background: #ffffff;
+  color: #1c5a85;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 9px 18px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.15s ease;
+}
+
+.btn-prueba-impresion:hover:not(:disabled) {
+  background: #dceef8;
+}
+
+.btn-prueba-impresion:disabled,
+.impresion-actions .btn-solid-brand:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.impresion-aviso {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fbfdfe;
+  border: 1px solid #e4edf3;
+  color: #5b6670;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.impresion-aviso i {
+  color: #3e93c7;
+}
+
 @media (max-width: 576px) {
   .empresa-card {
     padding: 24px;

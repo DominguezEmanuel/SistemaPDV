@@ -26,10 +26,13 @@
         class="btn-imprimir-comprobante"
         type="button"
         (click)="imprimirComprobante()"
-        [disabled]="!venta"
+        [disabled]="!venta || imprimiendo"
       >
-        <i class="bi bi-printer"></i>
-        Imprimir comprobante
+        <i
+          class="bi"
+          [ngClass]="imprimiendo ? 'bi-arrow-repeat' : 'bi-printer'"
+        ></i>
+        {{ imprimiendo ? 'Imprimiendo...' : 'Imprimir comprobante' }}
       </button>
       <button
         class="btn-continuar-sin-imprimir"

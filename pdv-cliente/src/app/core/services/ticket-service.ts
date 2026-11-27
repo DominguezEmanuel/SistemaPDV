@@ -9,167 +9,204 @@ import {
   providedIn: 'root',
 })
 export class TicketService {
-  imprimirVenta(venta: VentaResponse): void {
-    const ventana = window.open(
-      '',
-      '_blank',
-      'width=450,height=700,resizable=yes,scrollbars=yes',
-    );
+  private readonly formateadorMoneda = new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
-    if (!ventana) {
-      console.error('No se pudo abrir la ventana de impresión.');
-      return;
+  /**
+   * Genera el documento HTML completo del ticket, listo para imprimir.
+   * El tamaño de página lo define el proceso de impresión (Electron o navegador).
+   */
+  generarHtml(venta: VentaResponse): string {
+    return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Venta_${this.formatearIdRegistro(venta.idVenta)}</title>
+  <style>
+    @page {
+      margin: 0;
     }
 
-    const contenido = this.generarTicket(venta);
+    * {
+      box-sizing: border-box;
+    }
 
-    ventana.document.title = `Venta N°-${this.formatearIdRegistro(venta.idVenta)}`;
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
 
-    ventana.document.head.innerHTML = `
-    <meta charset="UTF-8">
-    <title>Venta_${this.formatearIdRegistro(venta.idVenta)}</title>
+    body {
+      width: 72mm;
+      margin: 0 auto;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      line-height: 1.25;
+      color: #000000;
+    }
 
-    <style>
+    .ticket {
+      width: 72mm;
+      padding: 5mm 0 10mm;
+    }
 
-          @page {
-            size: 80mm auto;
-            margin: 0;
-          }
+    .centrado {
+      text-align: center;
+    }
 
-          * {
-            box-sizing: border-box;
-          }
+    .derecha {
+      text-align: right;
+    }
 
-          html,
-          body {
-            width: 80mm;
-            margin: 0;
-            padding: 0;
-          }
+    .izquierda {
+      text-align: left;
+    }
 
-          body {
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 11px;
-            color: #000;
-          }
+    .negrita {
+      font-weight: bold;
+    }
 
-          .ticket {
-            width: 80mm;
-            padding: 5mm 4mm;
-          }
+    .comercio {
+      font-size: 24px;
+      margin-bottom: 3px;
+    }
 
-          .centrado {
-            text-align: center;
-          }
+    .titulo {
+      font-size: 13px;
+      font-weight: bold;
+      margin: 8px 0;
+    }
 
-          .derecha {
-            text-align: right;
-          }
+    .info {
+      margin-bottom: 8px;
+    }
 
-          .izquierda {
-            text-align: left;
-          }
+    .info-header {
+      margin-top: 4px;
+    }
 
-          .negrita {
-            font-weight: bold;
-          }
+    .separador {
+      border-top: 1px dashed #000000;
+      margin: 7px 0;
+    }
 
-          .comercio {
-            font-size: 24px;
-            margin-bottom: 3px;
-          }
+    .detalle {
+      margin-bottom: 7px;
+      break-inside: avoid;
+    }
 
-          .titulo {
-            font-size: 13px;
-            font-weight: bold;
-            margin: 8px 0;
-          }
+    .producto {
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
 
-          .info {
-            margin-bottom: 8px;
-          }
+    .variante {
+      font-size: 10px;
+      margin-top: 2px;
+    }
 
-          .info-header {
-            margin-top: 4px;
-          }
+    .detalle-linea {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
 
-          .separador {
-            border-top: 1px dashed #000;
-            margin: 7px 0;
-          }
+    .totales {
+      margin-top: 5px;
+      break-inside: avoid;
+    }
 
-          .detalle {
-            margin-bottom: 7px;
-          }
+    .total {
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 5px;
+    }
 
-          .producto {
-            font-weight: bold;
-            word-wrap: break-word;
-          }
+    .pago {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 3px 0;
+      break-inside: avoid;
+    }
 
-          .variante {
-            font-size: 10px;
-            margin-top: 2px;
-          }
+    .gracias {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
 
-          .detalle-linea {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 2px;
-          }
+    .pie {
+      margin-top: 5px;
+      text-align: center;
+      font-size: 9px;
+    }
+  </style>
+</head>
+<body>
+  ${this.generarTicket(venta)}
+</body>
+</html>`;
+  }
 
-          .totales {
-            margin-top: 5px;
-          }
+  /**
+   * Ticket de muestra para validar la configuración de impresión.
+   */
+  generarHtmlPrueba(): string {
+    const venta: VentaResponse = {
+      idVenta: 999999,
+      fechaHora: this.generarFecha(),
+      subtotal: 2500,
+      descuento: 0,
+      total: 2500,
+      estado: 'COMPLETADA',
+      detalles: [
+        {
+          idDetalleVenta: 1,
+          idVariante: 1,
+          nombreVariante: 'Presentación de prueba',
+          nombreProducto: 'Producto de prueba',
+          cantidad: 2,
+          precioUnitario: 1000,
+          subtotal: 2000,
+        },
+        {
+          idDetalleVenta: 2,
+          idVariante: 2,
+          nombreVariante: 'Otra presentación',
+          nombreProducto: 'Segundo producto de prueba',
+          cantidad: 1,
+          precioUnitario: 500,
+          subtotal: 500,
+        },
+      ],
+      pagos: [
+        {
+          idPago: 1,
+          medioPago: 'EFECTIVO',
+          importe: 2500,
+        },
+      ],
+    };
 
-          .total {
-            font-size: 15px;
-            font-weight: bold;
-            margin-top: 5px;
-          }
-
-          .pago {
-            display: flex;
-            justify-content: space-between;
-            margin: 3px 0;
-          }
-
-          .gracias {
-            margin-top: 15px;
-            text-align: center;
-            font-weight: bold;
-          }
-
-          .pie {
-            margin-top: 5px;
-            text-align: center;
-            font-size: 9px;
-          }
-
-        </style>
-    `;
-
-    ventana.document.body.innerHTML = contenido;
-
-    ventana.document.body.style.margin = '0';
-    ventana.document.body.style.padding = '0';
-
-    setTimeout(() => {
-      ventana.focus();
-      ventana.print();
-    }, 500);
-
-    ventana.addEventListener('afterprint', () => {
-      ventana.close();
-    });
+    return this.generarHtml(venta);
   }
 
   private generarTicket(venta: VentaResponse): string {
-    const detalles = venta.detalles
+    const detalles = (venta.detalles ?? [])
       .map((detalle) => this.generarDetalle(detalle))
       .join('');
 
-    const pagos = venta.pagos.map((pago) => this.generarPago(pago)).join('');
+    const pagos = (venta.pagos ?? [])
+      .map((pago) => this.generarPago(pago))
+      .join('');
 
     return `
         <div class="ticket">
@@ -196,6 +233,10 @@ export class TicketService {
 
           <div class="gracias">
             ¡Gracias por su compra!
+          </div>
+
+          <div class="pie">
+            Documento no válido como factura
           </div>
 
         </div>
@@ -277,6 +318,20 @@ export class TicketService {
   }
 
   private generarTotales(venta: VentaResponse): string {
+    const descuento = Number(venta.descuento ?? 0);
+
+    const lineaDescuento =
+      descuento > 0
+        ? `
+        <div class="detalle-linea">
+          <span>Descuento</span>
+          <span>
+            - ${this.formatearMoneda(descuento)}
+          </span>
+        </div>
+      `
+        : '';
+
     return `
       <div class="totales">
 
@@ -287,12 +342,7 @@ export class TicketService {
           </span>
         </div>
 
-        <div class="detalle-linea">
-          <span>Descuento</span>
-          <span>
-            - ${this.formatearMoneda(venta.descuento)}
-          </span>
-        </div>
+        ${lineaDescuento}
 
         <div class="detalle-linea total">
           <span>TOTAL</span>
@@ -310,7 +360,7 @@ export class TicketService {
       <div class="pago">
 
         <span>
-          ${this.formatearTipoPago(pago.medioPago)}
+          ${this.escapeHtml(this.formatearTipoPago(pago.medioPago))}
         </span>
 
         <span>
@@ -322,10 +372,12 @@ export class TicketService {
   }
 
   private formatearIdRegistro(id: number): string {
-    return `V-${id.toString().padStart(6, '0')}`;
+    const numero = Number.isFinite(id) ? id : 0;
+
+    return `V-${numero.toString().padStart(6, '0')}`;
   }
 
-  private formatearTipoPago(tipo: string): string {
+  private formatearTipoPago(tipo: string | null | undefined): string {
     switch (tipo) {
       case 'EFECTIVO':
         return 'Efectivo';
@@ -334,16 +386,12 @@ export class TicketService {
         return 'Transferencia';
 
       default:
-        return tipo;
+        return tipo ? String(tipo) : '-';
     }
   }
 
-  private formatearMoneda(valor: number): string {
-    return new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'ARS',
-      minimumFractionDigits: 2,
-    }).format(valor);
+  private formatearMoneda(valor: number | null | undefined): string {
+    return this.formateadorMoneda.format(Number(valor ?? 0));
   }
 
   private generarFecha(): string {
@@ -353,8 +401,8 @@ export class TicketService {
     }).format(new Date());
   }
 
-  private escapeHtml(valor: string): string {
-    return valor
+  private escapeHtml(valor: string | null | undefined): string {
+    return String(valor ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
