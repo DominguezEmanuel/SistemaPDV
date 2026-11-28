@@ -1,9 +1,9 @@
-# Impresión de tickets — XPrinter XP-V320N
+# Impresión de Tickets - XPrinter XP-V320N
 
 Guía de configuración de la impresión del ticket de venta en la aplicación de
 escritorio (Electron).
 
-## Requisitos
+## 1. Requisitos
 
 - XPrinter XP-V320N conectada por USB.
 - Driver oficial de XPrinter instalado en Windows.
@@ -22,7 +22,7 @@ escritorio (Electron).
 > 72 mm. El ticket se genera con ese ancho para evitar que se corte el borde
 > derecho.
 
-## Configuración en la aplicación
+## 2. Configuración en la aplicación
 
 1. Abrir **Configuración → Impresión de tickets**.
 2. Seleccionar la **XPrinter XP-V320N** en el desplegable.
@@ -30,13 +30,7 @@ escritorio (Electron).
 4. Presionar **Guardar configuración**.
 5. Presionar **Imprimir prueba** y verificar el resultado en papel.
 
-La configuración se guarda por PC en:
-
-```
-%APPDATA%\<nombre de la aplicación>\impresion.json
-```
-
-## Funcionamiento
+## 3. Funcionamiento
 
 - La impresión es **opcional**: se dispara únicamente cuando el cajero presiona
   **Imprimir comprobante** en el modal que aparece después de registrar la
@@ -50,12 +44,12 @@ La configuración se guarda por PC en:
   modal permanece abierto para reintentar la impresión.
 - Las impresiones se encolan para que dos tickets seguidos no se superpongan.
 
-## Si el ticket no sale como se espera
+## 4. Posibles casos (si el ticket no sale como se espera)
 
 ### No aparece la impresora en la lista
 
 - Verificar que el driver esté instalado y la impresora encendida.
-- Presionar el botón de actualizar (⟳) al lado del desplegable.
+- Presionar el botón de actualizar, al lado del desplegable.
 - Probar con **Impresora predeterminada de Windows**.
 
 ### El ticket se corta a la derecha
