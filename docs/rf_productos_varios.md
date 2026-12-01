@@ -1,11 +1,8 @@
 # REQUERIMIENTO FUNCIONAL - PRODUCTOS VARIOS
 
-> **Estado:** Borrador para revisión y edición\
 > **Fecha:** 28/11/2026\
 > **Objetivo:** Documentar el nuevo requerimiento comunicado por el
 > cliente y analizar su impacto funcional y técnico sobre SistemaPDV.
-
----
 
 ## 1. Contexto y objetivo
 
@@ -74,10 +71,6 @@ Reglas de validación propuestas:
 - El backend debe validar los datos y calcular el subtotal; no debe
   confiar exclusivamente en el cálculo realizado por Angular.
 
-> **Pendiente de definición:** determinar si se admiten precios con
-> decimales y qué precisión monetaria utiliza el sistema. La validación
-> debe respetar la convención ya utilizada por SistemaPDV.
-
 ### 3.3. Incorporación al carrito
 
 Una vez confirmados los datos, el producto vario se agregará al carrito
@@ -141,20 +134,10 @@ por el usuario es el importe que se registra para ese detalle.
 
 Su importe sí se suma al total de la venta.
 
-**Decisión pendiente:** definir si el importe de los productos varios
-participa en el umbral monetario de \$15.000 utilizado actualmente por
-el sistema para habilitar el cálculo mayorista.
-
-- **Alternativa A:** sí participa. Para el umbral se considera el
-  total de la venta, incluidos los productos varios. Estos siguen
-  excluidos del conteo de cantidades mínimas.
-- **Alternativa B:** no participa. Para el umbral se considera
-  únicamente el importe de los productos registrados del catálogo.
-
-**Recomendación inicial:** alternativa A, porque el importe de los
-productos varios forma parte del total de la venta y el requerimiento
-solamente establece que no deben participar en las cantidades mínimas.
-Esta recomendación queda sujeta a confirmación del cliente.
+**Decisión tomada:** El importe de los productos varios sí
+participa en el umbral monetario de \$15.000, utilizado actualmente por
+el sistema para habilitar el cálculo mayorista. Los productos varios están excluídos
+del conteo de cantidades mínimas.
 
 ### 3.7. Descuentos
 
@@ -188,8 +171,6 @@ Como alternativa de presentación, estos detalles podrían agruparse bajo
 una categoría o agrupación denominada «PRODUCTOS VARIOS», manteniendo la
 descripción individual en el detalle de cada venta.
 
----
-
 ## 4. Reglas de negocio consolidadas
 
 1.  La funcionalidad estará disponible para todos los usuarios
@@ -204,26 +185,14 @@ descripción individual en el detalle de cada venta.
 8.  El subtotal se calcula como precio unitario por cantidad.
 9.  El backend valida los datos y calcula los importes que persiste.
 10. Cada producto vario se registra como un detalle independiente.
-11. Los productos varios no modifican el inventario ni generan
-    movimientos de stock.
-12. Los productos varios no participan en las cantidades mínimas para
-    acceder al precio mayorista.
+11. Los productos varios no modifican el inventario ni generan movimientos de stock.
+12. Los productos varios no participan en las cantidades mínimas para acceder al precio mayorista.
 13. Los productos varios no reciben un precio mayorista.
 14. Su importe se suma al total de la venta.
-15. Los descuentos generales continúan aplicándose según las reglas
-    actuales.
-16. Los datos del producto vario deben conservarse en el historial y en
-    los comprobantes.
-17. Las ventas anteriores deben seguir siendo compatibles con los
-    cambios.
-
----
+15. Los descuentos generales continúan aplicándose según las reglas actuales.
+16. Los datos del producto vario deben conservarse en el historial y en los comprobantes.
 
 ## 5. Análisis de impacto técnico
-
-La arquitectura actual de SistemaPDV utiliza Angular 20 para el
-frontend, Spring Boot 3.5.5 para el backend y PostgreSQL como base de
-datos.
 
 La funcionalidad puede incorporarse reutilizando la estructura existente
 de ventas y detalles de venta. No se recomienda crear una entidad de
@@ -238,48 +207,28 @@ La tabla `detalle_venta` debe poder representar dos clases de detalles:
 - Un producto registrado en el catálogo.
 - Un producto vario ingresado manualmente durante la venta.
 
-Estructura conceptual propuesta:
+### Estructura conceptual propuesta: Incorporar dos campos y modificar una restricción existente
 
----
-
-Campo Producto registrado Producto vario
-
----
-
-`id_detalle_venta` Obligatorio Obligatorio
-
-`id_venta` Obligatorio Obligatorio
-
-`id_producto` Obligatorio `NULL`
-
-`id_variante` Según corresponda `NULL`
-
-`descripcion` Nombre del producto al Descripción ingresada o
-vender valor predeterminado
-
-`precio_unitario` Precio aplicado Precio ingresado
-
-`cantidad` Obligatorio Obligatorio
-
-`subtotal` Obligatorio Obligatorio
-
-`tipo_detalle` `PRODUCTO` `PRODUCTO_VARIOS`
-
----
+| Campo              |      Tipo      |  Modificación   |
+| :----------------- | :------------: | :-------------: |
+| `id_detalle_venta` |      int4      |   Sin cambios   |
+| `id_venta`         |      int4      |   Sin cambios   |
+| `id_variante`      |      int4      | Permitir `NULL` |
+| `cantidad`         |      int4      |   Sin cambios   |
+| `precio_unitario`  | numeric(10, 2) |   Sin cambios   |
+| `subtotal`         | numeric(10, 2) |   Sin cambios   |
+| `descripcion`      |  varchar(150)  |      Nuevo      |
+| `tipo_detalle`     |  varchar(20)   |      Nuevo      |
 
 Consideraciones:
 
-1.  Permitir que `id_producto` acepte `NULL` para los productos varios.
-2.  Permitir que `id_variante` sea `NULL` cuando corresponda.
-3.  Conservar una descripción histórica dentro del detalle de venta.
-4.  Conservar el precio unitario, cantidad y subtotal como datos
+1.  Permitir que `id_variante` sea `NULL` cuando corresponda.
+2.  `descripcion` permite guardar el nombre o descripción del artículo. Ej: "Bolsa de regalo".
+    Para productos normales podemos obtener la descripción mediante la variante y el producto.
+3.  Conservar el precio unitario, cantidad y subtotal como datos
     históricos.
-5.  Incorporar un discriminador, por ejemplo `tipo_detalle`, para
-    identificar explícitamente el tipo de detalle.
-
-Antes de agregar columnas, verificar si la tabla ya contiene un campo
-que almacene la descripción o el nombre histórico del producto. No
-duplicar información si ya existe un campo adecuado.
+4.  Incorporar un discriminador, por ejemplo `tipo_detalle`, para
+    identificar explícitamente el tipo de detalle (`PRODUCTO` o `PRODUCTO_VARIO`).
 
 Se recomienda establecer restricciones de integridad en PostgreSQL para
 impedir combinaciones inválidas. Por ejemplo:
@@ -287,9 +236,6 @@ impedir combinaciones inválidas. Por ejemplo:
 - Un detalle de tipo `PRODUCTO` debe tener un producto asociado.
 - Un detalle de tipo `PRODUCTO_VARIOS` no debe requerir producto ni
   variante.
-
-La implementación concreta de estas restricciones debe contemplar las
-relaciones y restricciones que ya existan en el esquema.
 
 **No se recomienda:**
 
@@ -301,51 +247,7 @@ relaciones y restricciones que ya existan en el esquema.
 Los productos varios representan conceptos particulares de una venta, no
 artículos permanentes del catálogo.
 
-### 5.2. Backend: entidad `DetalleVenta`
-
-**Impacto: requiere modificaciones.**
-
-Se recomienda reutilizar la entidad existente `DetalleVenta` y permitir
-que represente ambos escenarios.
-
-Estructura conceptual (adaptar a los nombres y relaciones reales del
-proyecto):
-
-```java
-public class DetalleVenta {
-
-    private Long idDetalleVenta;
-
-    private Venta venta;
-
-    private Producto producto; // Nullable para productos varios
-    private VarianteProducto variante; // Nullable cuando corresponda
-
-    private String descripcion;
-
-    private BigDecimal precioUnitario;
-
-    private Integer cantidad;
-
-    private BigDecimal subtotal;
-
-    private TipoDetalle tipoDetalle;
-}
-```
-
-Enumerado conceptual:
-
-```java
-public enum TipoDetalle {
-    PRODUCTO,
-    PRODUCTO_VARIOS
-}
-```
-
-La nulabilidad de las relaciones debe reflejarse tanto en el mapeo JPA
-como en las restricciones de la base de datos.
-
-### 5.3. Servicio de ventas
+### 5.2. Servicio de ventas
 
 **Impacto: requiere adaptar el procesamiento de detalles.**
 
@@ -389,7 +291,7 @@ Es importante que el procesamiento de productos varios no invoque
 accidentalmente servicios o métodos que descuenten stock o generen
 movimientos de inventario.
 
-### 5.4. DTO y comunicación frontend/backend
+### 5.3. DTO y comunicación frontend/backend
 
 **Impacto: requiere adaptar el DTO utilizado para registrar ventas.**
 
@@ -397,43 +299,51 @@ Ejemplo conceptual de un detalle de producto vario:
 
 ```json
 {
-  "tipoDetalle": "PRODUCTO_VARIOS",
+  "tipo": "PRODUCTO_VARIO",
   "descripcion": "Hebilla para cabello",
   "precioUnitario": 1500,
   "cantidad": 3
 }
 ```
 
+Ejemplo de un detalle de producto registrado en el sistema:
+
+```json
+{
+  "idVariante": 14,
+  "cantidad": 1
+}
+```
+
 Los productos registrados deben continuar enviando los identificadores y
-datos que actualmente requiere el backend.
+datos que actualmente requiere el backend. Actualmente solo se envía el ID de la variante (todo producto tiene al menos una variante registrada), el sistema busca la variante en la base de datos y extrae todos los datos relacionados al producto asociado. Luego, realiza los cálculos necesarios.
 
 Consideraciones:
 
 - El tipo de detalle debe ser explícito.
-- El backend debe validar que los campos sean coherentes con el tipo
-  recibido.
-- No se debe exigir `idProducto` ni `idVariante` para un producto
-  vario.
+- El backend debe validar que los campos sean coherentes con el tipo recibido.
+- No se debe exigir `idVariante` para un producto vario.
 - El backend debe calcular el subtotal.
 - El backend debe evitar que un detalle declarado como producto vario
   provoque operaciones de inventario.
-- No confiar en un subtotal enviado por el frontend.
 
-### 5.5. Frontend: pantalla de ventas
+### 5.4. Frontend: pantalla de ventas
 
 **Impacto: requiere modificaciones.**
 
 Se recomienda incorporar un botón independiente, próximo a los controles
 actuales de búsqueda o selección de productos:
 
-- «Buscar producto»: permite seleccionar productos registrados.
 - «Agregar producto vario»: permite ingresar un artículo manualmente.
 
-Al seleccionar «Agregar producto vario», se abrirá un formulario con:
+Al seleccionar «Agregar producto vario», se pedirán los siguientes datos:
 
 - Descripción (opcional).
 - Precio unitario (obligatorio).
 - Cantidad (obligatoria).
+
+**Decisión pendiente: Elegir forma de pedir los datos**
+Se debe encontrar una forma de pedirle los datos al usuario (modal, formulario, etc.). La forma elegida debe ser la que más sea cómoda para el usuario que utilizará el sistema.
 
 Al confirmar, el concepto se agregará al carrito existente.
 
@@ -445,50 +355,21 @@ Se recomienda permitir modificar o eliminar el producto vario antes de
 confirmar la venta, manteniendo una experiencia coherente con los
 controles actuales del carrito.
 
-### 5.6. Otras funcionalidades afectadas
+### 5.5. Otras funcionalidades afectadas
 
----
-
-Funcionalidad Impacto esperado
-
----
-
-Registro de ventas Adaptar el procesamiento de
-detalles para admitir ambos tipos.
-
-Inventario Sin modificaciones para productos
-varios.
-
-Movimientos de stock No generar movimientos por
-productos varios.
-
-Precios mayoristas Excluir productos varios del conteo
-de cantidades mínimas; definir su
-participación en el umbral
-monetario.
-
-Descuentos Verificar compatibilidad con la
-lógica actual.
-
-Caja No requiere cambios estructurales.
-
-Pagos No requiere cambios estructurales.
-
-Historial de ventas Adaptar la visualización de los
-detalles.
-
-Reportes Revisar consultas y agrupaciones
-por producto.
-
-Dashboard Incluir sus importes en los totales
-generales.
-
-Ticket Mostrar descripción, cantidad,
-precio unitario y subtotal.
-
----
-
----
+| Funcionalidad        |                        Impacto esperado                        |
+| :------------------- | :------------------------------------------------------------: |
+| Registro de ventas   | Adaptar el procesamiento de detalles para admitir ambos tipos. |
+| Inventario           |           Sin modificaciones para productos varios.            |
+| Movimientos de stock |          No generar movimientos por productos varios.          |
+| Precios mayoristas   |   Excluir productos varios del conteo de cantidades mínimas.   |
+| Descuentos           |         Verificar compatibilidad con la lógica actual.         |
+| Caja                 |               No requiere cambios estructurales.               |
+| Pagos                |               No requiere cambios estructurales.               |
+| Historial de ventas  |           Adaptar la visualización de los detalles.            |
+| Reportes             |         Revisar consultas y agrupaciones por producto.         |
+| Dashboard            |         Incluir sus importes en los totales generales.         |
+| Ticket de compra     |   Mostrar descripción, cantidad, precio unitario y subtotal.   |
 
 ## 6. Riesgos y aspectos que requieren especial atención
 
@@ -552,132 +433,56 @@ autorización actuales.
 El backend debe validar los datos recibidos y no depender exclusivamente
 de las validaciones del formulario Angular.
 
----
-
 ## 7. Plan de implementación sugerido
 
-### Etapa 1 --- Base de datos y backend
+### Etapa 1 - Base de datos y backend
 
-- [ ] Revisar la estructura actual de `detalle_venta`.
-- [ ] Verificar si ya existe un campo para conservar la descripción
-      histórica.
-- [ ] Definir el campo discriminador `tipo_detalle`.
-- [ ] Preparar una migración compatible con los registros históricos.
-- [ ] Adaptar la entidad `DetalleVenta`.
-- [ ] Crear el enumerado `TipoDetalle`.
-- [ ] Adaptar los DTO de registro y respuesta.
-- [ ] Implementar el procesamiento de productos varios.
-- [ ] Garantizar que no intervengan en inventario.
-- [ ] Adaptar el cálculo mayorista.
+- Revisar la estructura actual de `detalle_venta`.
+- Definir el campo discriminador `tipo_detalle` y el campo `descripcion`.
+- Preparar una migración compatible con los registros históricos.
+- Adaptar la entidad `DetalleVenta`.
+- Crear el enumerado `TipoDetalle`.
+- Adaptar los DTO de registro y respuesta.
+- Implementar el procesamiento de productos varios.
+- Garantizar que no intervengan en inventario.
 
-### Etapa 2 --- Frontend
+### Etapa 2 - Frontend
 
-- [ ] Incorporar el botón «Agregar producto vario».
-- [ ] Crear el formulario de ingreso.
-- [ ] Validar descripción opcional, precio y cantidad.
-- [ ] Integrar el detalle al carrito existente.
-- [ ] Permitir modificar o eliminar el detalle antes de confirmar.
-- [ ] Mostrar correctamente precio unitario, cantidad y subtotal.
+- Incorporar el botón «Agregar producto vario».
+- Crear el formulario de ingreso.
+- Validar descripción opcional, precio y cantidad.
+- Integrar el detalle al carrito existente.
+- Permitir modificar cantidad o eliminar el detalle antes de confirmar.
+- Mostrar correctamente precio unitario, cantidad y subtotal.
 
-### Etapa 3 --- Integración con el sistema
+### Etapa 3 - Integración con el sistema
 
-- [ ] Revisar cálculo de descuentos.
-- [ ] Revisar historial de ventas.
-- [ ] Adaptar ticket.
-- [ ] Revisar reportes.
-- [ ] Revisar dashboard.
-- [ ] Verificar que los importes generales incluyan los productos
-      varios.
+- Revisar cálculo de descuentos.
+- Revisar historial de ventas.
+- Adaptar ticket.
+- Revisar reportes.
+- Revisar dashboard.
+- Verificar que los importes generales incluyan los productos varios.
 
-### Etapa 4 --- Pruebas
+### Etapa 4 - Pruebas
 
-- [ ] Registrar una venta compuesta exclusivamente por productos
-      varios.
-- [ ] Registrar una venta combinada de productos registrados y varios.
-- [ ] Registrar varios productos varios con la misma descripción.
-- [ ] Registrar un producto vario sin descripción.
-- [ ] Intentar registrar precio cero o negativo.
-- [ ] Intentar registrar cantidad cero, negativa o decimal.
-- [ ] Verificar que no se generen movimientos de stock.
-- [ ] Verificar que no se modifique el inventario.
-- [ ] Verificar el cálculo del total.
-- [ ] Verificar descuentos.
-- [ ] Verificar una venta que cumple las condiciones mayoristas.
-- [ ] Verificar una venta que no cumple las condiciones mayoristas.
-- [ ] Verificar el historial y el ticket.
-- [ ] Verificar reportes y dashboard.
-- [ ] Verificar que las ventas anteriores sigan consultándose
-      correctamente.
+- Registrar una venta compuesta exclusivamente por productos varios.
+- Registrar una venta combinada de productos registrados y varios.
+- Registrar varios productos varios con la misma descripción.
+- Registrar un producto vario sin descripción.
+- Intentar registrar precio cero o negativo.
+- Intentar registrar cantidad cero, negativa o decimal.
+- Verificar que no se generen movimientos de stock.
+- Verificar que no se modifique el inventario.
+- Verificar el cálculo del total.
+- Verificar descuentos.
+- Verificar una venta que cumple las condiciones mayoristas.
+- Verificar una venta que no cumple las condiciones mayoristas.
+- Verificar el historial y el ticket.
+- Verificar reportes y dashboard.
+- Verificar que las ventas anteriores sigan consultándose correctamente.
 
----
-
-## 8. Decisiones tomadas y decisiones pendientes
-
-### 8.1. Decisiones confirmadas por el cliente
-
----
-
-Tema Decisión
-
----
-
-Forma de ingreso El usuario selecciona una acción
-para agregar un producto vario.
-
-Datos Descripción opcional, precio
-unitario y cantidad.
-
-Inventario No se modifica el inventario.
-
-Historial de venta Cada artículo se registra como un
-detalle independiente.
-
-Cantidades mayoristas Los productos varios no participan
-en las cantidades mínimas.
-
-Importe de venta El importe de los productos varios
-se suma al total.
-
-Usuarios habilitados Administrador y cajero.
-
----
-
-### 8.2. Decisiones técnicas recomendadas
-
-Tema Recomendación
-
----
-
-Nueva tabla No crearla.
-Nueva entidad No crear una entidad `ProductoVario`.
-Entidad existente Reutilizar `DetalleVenta`.
-Identificador de producto Permitir `NULL` para productos varios.
-Tipo de detalle Incorporar `tipoDetalle`.
-Stock No intervenir para productos varios.
-Carrito Reutilizar el carrito actual.
-Historial Conservar descripción e importes históricos.
-Migración Mantener compatibilidad con ventas anteriores.
-
-### 8.3. Decisiones pendientes de confirmar
-
-- [ ] ¿Los productos varios participan en el umbral monetario de
-      \$15.000 para habilitar el mayorista?
-  - [ ] Sí: se considera el total de la venta, incluidos los
-        productos varios.
-  - [ ] No: se considera únicamente el importe de los productos
-        registrados.
-- [ ] ¿Se admiten precios con decimales? ¿Qué precisión monetaria debe
-      utilizarse?
-- [ ] ¿La descripción vacía debe persistirse como `PRODUCTO VARIO` o
-      guardarse vacía y mostrar ese texto únicamente en pantalla?
-- [ ] ¿Los productos varios pueden modificarse o eliminarse del
-      carrito antes de confirmar la venta?
-- [ ] ¿El ticket debe mostrar los productos varios con una etiqueta o
-      formato particular?
-
----
-
-## 9. Conclusión
+## 8. Conclusión
 
 La incorporación de PRODUCTOS VARIOS representa una mejora de impacto
 moderado y localizado en SistemaPDV.
@@ -696,9 +501,4 @@ La implementación debe priorizar:
 2.  La compatibilidad con las ventas históricas.
 3.  La exclusión de los productos varios del inventario.
 4.  La correcta aplicación de las reglas mayoristas.
-5.  La consistencia de los importes en carrito, backend, historial,
-    ticket y reportes.
-
-**Estado final del documento:** borrador editable. Las decisiones
-pendientes deben resolverse antes de cerrar la especificación y comenzar
-la implementación.
+5.  La consistencia de los importes en carrito, backend, historial, ticket y reportes.
