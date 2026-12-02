@@ -50,8 +50,7 @@ public class ProductoController {
 
     @GetMapping("/filtrar/nombre")
     public PagedModel<ProductoResponseDTO> filtrarPorNombre(@RequestParam String nombre,
-                                                            @PageableDefault(sort = "nombre",
-                                                                    direction = Sort.Direction.ASC)
+                                                            @PageableDefault(sort = "nombre", direction = Sort.Direction.ASC)
                                                             Pageable pageable){
         return new PagedModel<>(productoService.filtrarPorNombre(nombre, pageable));
     }

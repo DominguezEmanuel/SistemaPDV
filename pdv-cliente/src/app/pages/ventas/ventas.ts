@@ -18,6 +18,7 @@ import { CajaService } from '../../core/services/caja-service';
 // Models
 import {
   DetalleVentaResponse,
+  TipoDetalle,
   VarianteVentaResponse,
   VentaResponse,
 } from '../../models/Venta';
@@ -29,10 +30,30 @@ import { CalculoPreciosRequest } from '../../models/Venta';
 import { CajaResponse } from '../../models/Caja';
 //Others
 import { VentaInfo } from './venta-info/venta-info';
+// NUEVO (PRODUCTOS VARIOS): componente del modal de alta.
+import {
+  ProductoVarioForm,
+  ProductoVarioFormValue,
+} from './producto-vario-form/producto-vario-form';
 import { Subscription, debounceTime } from 'rxjs';
 
-interface ItemCarrito extends VarianteVentaResponse {
+// NUEVO (PRODUCTOS VARIOS): el carrito ahora puede contener productos del
+// catálogo y productos varios. La clave 'key' permite identificarlos de forma
+// única, porque los productos varios no tienen idVariante.
+interface ItemCarrito {
+  key: string;
+  tipoDetalle: TipoDetalle;
+
+  idVariante: number | null;
+  nombreProducto: string;
+  nombreVariante: string | null;
+  codigoBarras: string | null;
+  stockDisponible: number | null;
+
+  descripcion: string | null;
+
   cantidad: number;
+  precioUnitario: number;
 }
 
 @Component({
@@ -42,6 +63,8 @@ interface ItemCarrito extends VarianteVentaResponse {
     FormsModule,
     ReactiveFormsModule,
     VentaInfo,
+    // NUEVO (PRODUCTOS VARIOS): se registra el modal en el componente.
+    ProductoVarioForm,
     RouterLink,
   ],
   templateUrl: './ventas.html',
@@ -64,6 +87,11 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   // Variables para mostrar el modal de detalle de venta
   nuevaVenta: VentaResponse | null = null;
   mostrarDetalleVenta: boolean = false;
+
+  // NUEVO (PRODUCTOS VARIOS): estado del modal de alta y contador para
+  // generar una clave única por cada línea vario agregada al carrito.
+  mostrarModalProductoVario: boolean = false;
+  private contadorLineasVarios: number = 0;
 
   @ViewChild('busquedaInput')
   private busquedaInput!: ElementRef<HTMLInputElement>;
@@ -306,12 +334,25 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     const detalles: DetalleVentaRequest[] = [];
 
     for (const c of this.carrito) {
-      const nuevoDetalle: DetalleVentaRequest = {
+      // NUEVO (PRODUCTOS VARIOS): el request se arma según el tipo de línea.
+      // Los productos del catálogo envían su variante; los productos varios
+      // envían descripción, precio y cantidad, sin idVariante.
+      if (c.tipoDetalle === 'PRODUCTO_VARIO') {
+        detalles.push({
+          tipoDetalle: 'PRODUCTO_VARIO',
+          idVariante: null,
+          descripcion: c.descripcion,
+          precioUnitario: c.precioUnitario,
+          cantidad: c.cantidad,
+        });
+        continue;
+      }
+
+      detalles.push({
+        tipoDetalle: 'PRODUCTO',
         idVariante: c.idVariante,
         cantidad: c.cantidad,
-      };
-
-      detalles.push(nuevoDetalle);
+      });
     }
 
     return detalles;
@@ -374,8 +415,68 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.montoRecibido = 0;
     this.vuelto = 0;
     this.saldoPendiente = 0;
+    // NUEVO (PRODUCTOS VARIOS): se cierra el modal y se reinicia el
+    // generador de claves de las líneas varias.
+    this.mostrarModalProductoVario = false;
+    this.contadorLineasVarios = 0;
     this.limpiarBusqueda();
     this.enfocarBusqueda();
+  }
+
+  // NUEVO (PRODUCTOS VARIOS): apertura y cierre del modal de alta.
+  abrirModalProductoVario(): void {
+    if (!this.cajaAbierta) {
+      return;
+    }
+
+    this.mostrarModalProductoVario = true;
+  }
+
+  cerrarModalProductoVario(): void {
+    this.mostrarModalProductoVario = false;
+  }
+
+  /**
+   * NUEVO (PRODUCTOS VARIOS)
+   * Agrega al carrito el artículo confirmado en el modal. Se crea una línea
+   * independiente por cada producto vario, aunque tenga la misma descripción
+   * o el mismo precio que otro detalle.
+   */
+  agregarProductoVario(producto: ProductoVarioFormValue): void {
+    this.carrito.push({
+      key: `vario-${++this.contadorLineasVarios}`,
+      tipoDetalle: 'PRODUCTO_VARIO',
+      idVariante: null,
+      nombreProducto: producto.descripcion ?? 'PRODUCTO VARIO',
+      nombreVariante: null,
+      codigoBarras: null,
+      stockDisponible: null,
+      descripcion: producto.descripcion,
+      cantidad: producto.cantidad,
+      precioUnitario: producto.precioUnitario,
+    });
+
+    this.contador += producto.cantidad;
+    this.cerrarModalProductoVario();
+    this.consultarPrecios();
+  }
+
+  // NUEVO (PRODUCTOS VARIOS): clave de seguimiento para las filas del carrito.
+  trackByItemKey(_index: number, item: ItemCarrito): string {
+    return item.key;
+  }
+
+  // NUEVO (PRODUCTOS VARIOS): helpers usados por la tabla del carrito.
+  stockMaximoAlcanzado(item: ItemCarrito): boolean {
+    return (
+      item.tipoDetalle === 'PRODUCTO' &&
+      item.stockDisponible !== null &&
+      item.cantidad >= item.stockDisponible
+    );
+  }
+
+  puedeAumentarCantidad(item: ItemCarrito): boolean {
+    return !this.stockMaximoAlcanzado(item);
   }
 
   private enfocarBusqueda(): void {
@@ -392,8 +493,22 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
+    // NUEVO (PRODUCTOS VARIOS): si la venta solo tiene productos varios no
+    // hace falta consultar precios. El endpoint devuelve únicamente detalles
+    // del catálogo; los productos varios conservan el precio ingresado.
+    const hayProductosCatalogo = this.carrito.some(
+      (item) => item.tipoDetalle === 'PRODUCTO',
+    );
+
+    if (!hayProductosCatalogo) {
+      this.actualizarResumenVenta();
+      return;
+    }
+
     const requestCalculoPrecios: CalculoPreciosRequest = {
       idCanalVenta: this.idCanalVenta,
+      // Se envían todos los detalles para que el backend incluya el importe
+      // de los productos varios en el umbral mayorista de $15.000.
       detalles: this.crearDetalles(),
     };
 
@@ -409,9 +524,18 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
   actualizarPrecios(detallesActualizados: DetalleVentaResponse[]): void {
     for (const d of detallesActualizados) {
+      // NUEVO (PRODUCTOS VARIOS): la respuesta de /calcular-precios contiene
+      // solo productos del catálogo. Los productos varios mantienen el precio
+      // que ingresó el usuario.
+      if (d.tipoDetalle !== 'PRODUCTO' || d.idVariante === null) {
+        continue;
+      }
+
       // Buscar el item en el carrito por idVariante
       const item = this.carrito.find(
-        (detalle) => detalle.idVariante === d.idVariante,
+        (detalle) =>
+          detalle.tipoDetalle === 'PRODUCTO' &&
+          detalle.idVariante === d.idVariante,
       );
       // Actualizar el precio unitario del item
       if (item) {
@@ -423,14 +547,21 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   }
 
   sumarAlCarrito(varianteVenta: VarianteVentaResponse): void {
-    // Verificar si el item ya existe dentro del carrito
+    // Verificar si el item ya existe dentro del carrito.
+    // NUEVO (PRODUCTOS VARIOS): solo se comparan productos del catálogo;
+    // los productos varios siempre se agregan como líneas independientes.
     const itemExistente = this.carrito.find(
-      (item) => item.idVariante === varianteVenta.idVariante,
+      (item) =>
+        item.tipoDetalle === 'PRODUCTO' &&
+        item.idVariante === varianteVenta.idVariante,
     );
 
     if (itemExistente) {
       // Escanear una variante que ya se encuentra en el carrito
-      if (itemExistente.cantidad < itemExistente.stockDisponible) {
+      if (
+        itemExistente.stockDisponible !== null &&
+        itemExistente.cantidad < itemExistente.stockDisponible
+      ) {
         itemExistente.cantidad++;
         this.contador++;
       } else {
@@ -441,8 +572,20 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         return;
       }
     } else {
-      // Agregar una variante al carrito con cantidad inicial = 1
-      this.carrito.push({ ...varianteVenta, cantidad: 1 });
+      // Agregar una variante al carrito con cantidad inicial = 1.
+      // NUEVO (PRODUCTOS VARIOS): se completa el nuevo modelo de línea.
+      this.carrito.push({
+        key: `producto-${varianteVenta.idVariante}`,
+        tipoDetalle: 'PRODUCTO',
+        idVariante: varianteVenta.idVariante,
+        nombreProducto: varianteVenta.nombreProducto,
+        nombreVariante: varianteVenta.nombreVariante,
+        codigoBarras: varianteVenta.codigoBarras,
+        stockDisponible: varianteVenta.stockDisponible,
+        descripcion: null,
+        cantidad: 1,
+        precioUnitario: varianteVenta.precioUnitario,
+      });
       this.contador++;
     }
     this.limpiarBusqueda();
@@ -461,20 +604,31 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   }
 
   quitarDelCarrito(itemQuitado: ItemCarrito): void {
-    // Actualiza el contador de productos en el carrito y elimina el item del carrito
+    // Actualiza el contador de productos en el carrito y elimina el item del carrito.
+    // NUEVO (PRODUCTOS VARIOS): se elimina por la clave de línea para no
+    // borrar todos los productos varios que tengan idVariante null.
     this.contador = this.contador - itemQuitado.cantidad;
     this.carrito = this.carrito.filter(
-      (item) => item.idVariante !== itemQuitado.idVariante,
+      (item) => item.key !== itemQuitado.key,
     );
     this.consultarPrecios();
   }
 
   aumentarCantidad(item: ItemCarrito): void {
-    if (item.cantidad < item.stockDisponible) {
-      item.cantidad++;
-      this.contador++;
-      this.consultarPrecios();
+    // NUEVO (PRODUCTOS VARIOS): el límite de stock solo aplica a productos
+    // del catálogo. Un producto vario no consulta ni descuenta inventario.
+    const alcanzoStock =
+      item.tipoDetalle === 'PRODUCTO' &&
+      item.stockDisponible !== null &&
+      item.cantidad >= item.stockDisponible;
+
+    if (alcanzoStock) {
+      return;
     }
+
+    item.cantidad++;
+    this.contador++;
+    this.consultarPrecios();
   }
 
   disminuirCantidad(item: ItemCarrito): void {

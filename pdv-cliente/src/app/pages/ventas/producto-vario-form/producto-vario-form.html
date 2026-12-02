@@ -1,0 +1,113 @@
+<!-- NUEVO (PRODUCTOS VARIOS): modal de alta de un artículo manual. -->
+<div class="pv-overlay" (click)="cerrarModal()">
+  <div
+    class="pv-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pv-titulo"
+    (click)="detenerPropagacion($event)"
+  >
+    <div class="pv-header">
+      <div class="pv-header-info">
+        <div class="pv-icon">
+          <i class="bi bi-tag"></i>
+        </div>
+        <div>
+          <h3 id="pv-titulo">Agregar producto vario</h3>
+          <p>Ingresá los datos del artículo que no está en el catálogo.</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="pv-cerrar"
+        title="Cerrar"
+        aria-label="Cerrar"
+        (click)="cerrarModal()"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="pv-body">
+      <div class="pv-campo">
+        <label for="pv-descripcion">
+          Descripción
+          <span class="pv-opcional">(opcional)</span>
+        </label>
+        <input
+          id="pv-descripcion"
+          type="text"
+          maxlength="150"
+          autocomplete="off"
+          placeholder="Ej: Bolsa de regalo"
+          [(ngModel)]="descripcion"
+          autofocus
+        />
+        <small class="pv-ayuda">
+          Si no ingresás una descripción, se mostrará «PRODUCTO VARIO».
+        </small>
+      </div>
+
+      <div class="pv-fila">
+        <div class="pv-campo">
+          <label for="pv-precio">
+            Precio unitario
+            <span class="pv-obligatorio">*</span>
+          </label>
+          <input
+            id="pv-precio"
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="0,00"
+            [(ngModel)]="precioUnitario"
+            [class.invalido]="precioInvalido"
+          />
+          @if (precioInvalido) {
+          <small class="pv-error">
+            Ingresá un precio mayor a cero.
+          </small>
+          }
+        </div>
+
+        <div class="pv-campo">
+          <label for="pv-cantidad">
+            Cantidad
+            <span class="pv-obligatorio">*</span>
+          </label>
+          <input
+            id="pv-cantidad"
+            type="number"
+            min="1"
+            step="1"
+            placeholder="1"
+            [(ngModel)]="cantidad"
+            [class.invalido]="cantidadInvalida"
+          />
+          @if (cantidadInvalida) {
+          <small class="pv-error">
+            Ingresá un número entero mayor o igual a 1.
+          </small>
+          }
+        </div>
+      </div>
+
+      <!-- Subtotal automático: precio unitario por cantidad. -->
+      <div class="pv-subtotal">
+        <span>Subtotal</span>
+        <b>{{ formatearMoneda(subtotal) }}</b>
+      </div>
+    </div>
+
+    <div class="pv-footer">
+      <button type="button" class="pv-btn-cancelar" (click)="cerrarModal()">
+        Cancelar
+      </button>
+      <button type="button" class="pv-btn-agregar" (click)="confirmar()">
+        <i class="bi bi-plus-lg"></i>
+        Agregar al carrito
+      </button>
+    </div>
+  </div>
+</div>

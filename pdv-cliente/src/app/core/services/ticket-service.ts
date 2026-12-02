@@ -170,6 +170,9 @@ export class TicketService {
       detalles: [
         {
           idDetalleVenta: 1,
+          // NUEVO (PRODUCTOS VARIOS): campos incorporados al modelo de detalle.
+          tipoDetalle: 'PRODUCTO',
+          descripcion: null,
           idVariante: 1,
           nombreVariante: 'Presentación de prueba',
           nombreProducto: 'Producto de prueba',
@@ -179,6 +182,9 @@ export class TicketService {
         },
         {
           idDetalleVenta: 2,
+          // NUEVO (PRODUCTOS VARIOS): campos incorporados al modelo de detalle.
+          tipoDetalle: 'PRODUCTO',
+          descripcion: null,
           idVariante: 2,
           nombreVariante: 'Otra presentación',
           nombreProducto: 'Segundo producto de prueba',

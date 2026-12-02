@@ -1,4 +1,11 @@
 <div class="page-body">
+  <!-- ============================================================
+       NUEVO (PRODUCTOS VARIOS)
+       Cambios respecto de la versión anterior de la sección Ventas:
+       1. Botón "Agregar producto vario" en el encabezado del carrito.
+       2. Filas del carrito preparadas para productos de catálogo y varios.
+       3. Modal <app-producto-vario-form> al final del template.
+       ============================================================ -->
   <div class="breadcrumb-custom">Sistema / <span>Ventas</span></div>
 
   <!-- Sesión de Caja (abierta/cerrada) -->
@@ -149,7 +156,22 @@
             <i class="bi bi-cart2"></i>
             Productos de la venta
           </h5>
-          <span class="contador-items">{{ contador }} productos</span>
+
+          <!-- NUEVO (PRODUCTOS VARIOS): grupo alineado a la derecha con el
+               indicador de cantidad y el botón para agregar un artículo manual. -->
+          <div class="venta-card-header-acciones">
+            <span class="contador-items">{{ contador }} productos</span>
+            <button
+              type="button"
+              class="btn-agregar-vario"
+              title="Agregar un artículo que no está en el catálogo"
+              [disabled]="!cajaAbierta"
+              (click)="abrirModalProductoVario()"
+            >
+              <i class="bi bi-plus-square"></i>
+              Agregar producto vario
+            </button>
+          </div>
         </div>
 
         <!-- Mensaje (carrito vacío) -->
@@ -174,22 +196,37 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let item of carrito">
+              <!-- NUEVO (PRODUCTOS VARIOS): se usa trackBy con la clave de
+                   línea y se distingue visualmente un producto vario. -->
+              <tr *ngFor="let item of carrito; trackBy: trackByItemKey">
                 <!-- Producto info -->
                 <td class="item-prod">
                   <b>{{ item.nombreProducto }} </b>
+
+                  @if (item.tipoDetalle === 'PRODUCTO_VARIO') {
+                  <span class="item-vario-etiqueta">
+                    <i class="bi bi-tag"></i>
+                    Producto vario
+                  </span>
+                  } @else {
                   <span
                     >{{ item.nombreVariante }} · Cód: {{ item.codigoBarras ?
                     item.codigoBarras : '-' }}</span
                   >
+                  }
+
+                  <!-- NUEVO (PRODUCTOS VARIOS): el stock solo se muestra
+                       para productos del catálogo. -->
+                  @if (item.tipoDetalle === 'PRODUCTO') {
                   <div
                     class="item-stock-hint"
-                    [class.alerta]="item.cantidad >= item.stockDisponible"
+                    [class.alerta]="stockMaximoAlcanzado(item)"
                   >
-                    @if (item.cantidad >= item.stockDisponible){ Stock
-                    disponible: {{ item.stockDisponible }} (máximo alcanzado) }
-                    @else{ Stock disponible: {{ item.stockDisponible }} }
+                    @if (stockMaximoAlcanzado(item)){ Stock disponible: {{
+                    item.stockDisponible }} (máximo alcanzado) } @else{ Stock
+                    disponible: {{ item.stockDisponible }} }
                   </div>
+                  }
                 </td>
                 <!-- Cantidad -->
                 <td>
@@ -207,7 +244,7 @@
                       class="qty-btn"
                       type="button"
                       (click)="aumentarCantidad(item)"
-                      [disabled]="item.cantidad >= item.stockDisponible"
+                      [disabled]="!puedeAumentarCantidad(item)"
                     >
                       <i class="bi bi-plus-circle"></i>
                     </button>
@@ -445,3 +482,12 @@
   (cerrar)="cerrarModal()"
 >
 </app-venta-info>
+
+<!-- NUEVO (PRODUCTOS VARIOS): modal de alta de artículos manuales.
+     Se crea con *ngIf para que el formulario se reinicie en cada apertura. -->
+<app-producto-vario-form
+  *ngIf="mostrarModalProductoVario"
+  (cerrar)="cerrarModalProductoVario()"
+  (agregar)="agregarProductoVario($event)"
+>
+</app-producto-vario-form>

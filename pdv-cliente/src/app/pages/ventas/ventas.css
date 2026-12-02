@@ -238,6 +238,60 @@
   border-radius: 20px;
 }
 
+/* ===== NUEVO (PRODUCTOS VARIOS): acciones del encabezado del carrito ===== */
+.venta-card-header-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-agregar-vario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid #3e93c7;
+  border-radius: 10px;
+  background: #eaf4fa;
+  color: #1c5a85;
+  font-family: "Outfit", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.btn-agregar-vario:hover:not(:disabled) {
+  background: #dceef8;
+  border-color: #1c5a85;
+}
+
+.btn-agregar-vario:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* NUEVO (PRODUCTOS VARIOS): identificación visual en la tabla del carrito. */
+.item-prod .item-vario-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #1c5a85;
+  background: #eaf4fa;
+  border-radius: 20px;
+  padding: 2px 8px;
+}
+
 /* ===== 3. TABLA CARRITO ===== */
 .tabla-carrito-wrap {
   overflow-x: auto;
