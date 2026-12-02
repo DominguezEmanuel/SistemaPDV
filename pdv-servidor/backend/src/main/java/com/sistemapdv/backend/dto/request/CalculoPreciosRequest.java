@@ -21,5 +21,5 @@ public class CalculoPreciosRequest {
 
     @NotEmpty(message = "Debe enviar al menos un detalle de venta")
     @Valid
-    private List<DetalleVentaDTO> detalles;
+    private List<DetalleVentaRequestDTO> detalles;
 }

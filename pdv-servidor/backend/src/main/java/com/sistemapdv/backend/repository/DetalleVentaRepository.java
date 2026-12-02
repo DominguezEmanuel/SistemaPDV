@@ -15,8 +15,8 @@ public interface DetalleVentaRepository extends JpaRepository<DetalleVenta, Inte
     @Query("""
             SELECT d
             FROM DetalleVenta d
-            JOIN FETCH d.variante v
-            JOIN FETCH v.producto
+            LEFT JOIN FETCH d.variante v
+            LEFT JOIN FETCH v.producto
             WHERE d.venta.idVenta = :idVenta
     """)
     List<DetalleVenta> findByVentaIdVentaWithVarianteAndProducto(@Param("idVenta") Integer idVenta);
@@ -24,8 +24,8 @@ public interface DetalleVentaRepository extends JpaRepository<DetalleVenta, Inte
     @Query("""
         SELECT d
         FROM DetalleVenta d
-        JOIN FETCH d.variante v
-        JOIN FETCH v.producto
+        LEFT JOIN FETCH d.variante v
+        LEFT JOIN FETCH v.producto
         WHERE d.venta.idVenta IN :idsVentas
     """)
     List<DetalleVenta> findAllByVentaIdsWithVarianteAndProducto(

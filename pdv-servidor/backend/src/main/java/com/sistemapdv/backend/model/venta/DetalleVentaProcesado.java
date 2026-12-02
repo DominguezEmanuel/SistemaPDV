@@ -12,16 +12,10 @@ import java.math.BigDecimal;
 public class DetalleVentaProcesado {
 
     private VarianteProducto variante;
-
     private Producto producto;
-
     private ProductoCanal productoCanal;
-
     private Stock stock;
-
     private Integer cantidad;
-
     private BigDecimal precioUnitario;
-
     private BigDecimal subtotal;
 }

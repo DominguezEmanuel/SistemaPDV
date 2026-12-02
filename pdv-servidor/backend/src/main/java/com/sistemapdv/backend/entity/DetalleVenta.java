@@ -1,5 +1,6 @@
 package com.sistemapdv.backend.entity;
 
+import com.sistemapdv.backend.utils.enums.TipoDetalle;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -28,11 +29,18 @@ public class DetalleVenta {
     @Column(name = "subtotal", nullable = false)
     private BigDecimal subtotal;
 
+    @Column(name = "descripcion", length = 150)
+    private String descripcion;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_detalle", nullable = false, length = 20)
+    private TipoDetalle tipoDetalle;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_venta", nullable = false)
     private Venta venta;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_variante", nullable = false)
+    @JoinColumn(name = "id_variante")
     private VarianteProducto variante;
 }

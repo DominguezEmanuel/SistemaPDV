@@ -299,8 +299,9 @@ Ejemplo conceptual de un detalle de producto vario:
 
 ```json
 {
-  "tipo": "PRODUCTO_VARIO",
+  "tipoDetalle": "PRODUCTO_VARIO",
   "descripcion": "Hebilla para cabello",
+  "idVariante": null,
   "precioUnitario": 1500,
   "cantidad": 3
 }
@@ -310,7 +311,10 @@ Ejemplo de un detalle de producto registrado en el sistema:
 
 ```json
 {
+  "tipoDetalle": "PRODUCTO",
+  "descripcion": null,
   "idVariante": 14,
+  "precioUnitario": null,
   "cantidad": 1
 }
 ```

@@ -1,6 +1,5 @@
 package com.sistemapdv.backend.dto.request;
 
-import com.sistemapdv.backend.dto.DetalleVentaDTO;
 import com.sistemapdv.backend.dto.PagoDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -30,7 +29,7 @@ public class VentaRequestDTO {
 
     @NotEmpty(message = "Debe enviar al menos un detalle de venta")
     @Valid
-    private List<DetalleVentaDTO> detalles;
+    private List<DetalleVentaRequestDTO> detalles;
 
     @NotEmpty(message = "Debe enviar al menos un pago de la venta")
     @Valid
