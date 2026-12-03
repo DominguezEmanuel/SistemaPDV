@@ -103,9 +103,17 @@ public class VentaService {
 
         BigDecimal subtotalVenta = obtenerTotalVenta(grupos).add(totalProductosVarios);
 
+        if(subtotalVenta.compareTo(MAX_MONETARIO) > 0){
+            throw new InvalidSaleException("El subtotal de la venta supera el máximo permitido");
+        }
+
         validarDescuento(request.getDescuento(), subtotalVenta);
 
         Venta nuevaVenta = ventaMapper.toVenta(caja, usuarioAutenticado, subtotalVenta, request.getDescuento());
+
+        if(nuevaVenta.getTotal().compareTo(MAX_MONETARIO) > 0){
+            throw new InvalidSaleException("El total de la venta supera el máximo permitido");
+        }
 
         validarPagos(request.getPagos(), nuevaVenta.getTotal());
 
@@ -158,6 +166,12 @@ public class VentaService {
         return new ArrayList<>(detallesAgrupados.values());
     }
 
+    /**
+     * Obtiene el tipo del detalle de venta y rechaza los detalles que no lo especifican.
+     *
+     * @param detalle detalle cuyo tipo se resolverá
+     * @return tipo de detalle indicado en la solicitud
+     */
     private TipoDetalle resolverTipo(DetalleVentaRequestDTO detalle){
         if(detalle.getTipoDetalle() == null){
             throw new InvalidSaleException("El tipo de detalle es obligatorio");
@@ -165,6 +179,12 @@ public class VentaService {
         return detalle.getTipoDetalle();
     }
 
+    /**
+     * Selecciona los detalles de productos del catálogo y valida sus identificadores de variante.
+     *
+     * @param detalles detalles de venta que se filtrarán
+     * @return detalles correspondientes a productos del catálogo
+     */
     public List<DetalleVentaRequestDTO> filtrarProductos(List<DetalleVentaRequestDTO> detalles){
         List<DetalleVentaRequestDTO> productos = new ArrayList<>();
 
@@ -178,6 +198,11 @@ public class VentaService {
         return productos;
     }
 
+    /**
+     * Comprueba que un detalle de producto del catálogo tenga un identificador de variante válido.
+     *
+     * @param detalle detalle de producto que se validará
+     */
     private void validarDetalleProducto(DetalleVentaRequestDTO detalle){
         if(detalle.getIdVariante() == null || detalle.getIdVariante() <= 0){
             throw new InvalidSaleException("El ID de la variante es obligatorio para " +
@@ -185,6 +210,12 @@ public class VentaService {
         }
     }
 
+    /**
+     * Procesa los detalles que representan productos varios, sin variante del catálogo.
+     *
+     * @param detalles detalles de venta que se revisarán
+     * @return productos varios validados y calculados
+     */
     public List<ProductoVarioProcesado> procesarProductosVarios(List<DetalleVentaRequestDTO> detalles){
         List<ProductoVarioProcesado> productosVarios = new ArrayList<>();
 
@@ -197,6 +228,12 @@ public class VentaService {
         return  productosVarios;
     }
 
+    /**
+     * Valida un producto vario y calcula su precio y subtotal.
+     *
+     * @param detalle detalle de producto vario recibido en la solicitud
+     * @return producto vario procesado
+     */
     private ProductoVarioProcesado procesarProductoVario(DetalleVentaRequestDTO detalle) {
 
         if (detalle.getIdVariante() != null) {
@@ -241,6 +278,12 @@ public class VentaService {
         return procesado;
     }
 
+    /**
+     * Recorta los espacios de una descripción y convierte los valores vacíos en {@code null}.
+     *
+     * @param descripcion descripción que se normalizará
+     * @return descripción recortada o {@code null} si no contiene texto
+     */
     private String normalizarDescripcion(String descripcion){
         if(descripcion == null){
             return null;
@@ -251,6 +294,12 @@ public class VentaService {
         return recortada.isEmpty() ? null : recortada;
     }
 
+    /**
+     * Suma los subtotales de los productos varios procesados.
+     *
+     * @param productosVarios productos cuyos subtotales se sumarán
+     * @return importe total de los productos varios
+     */
     public BigDecimal obtenerTotalProductosVarios(List<ProductoVarioProcesado> productosVarios){
         return productosVarios.stream()
                 .map(ProductoVarioProcesado::getSubtotal)
@@ -404,6 +453,7 @@ public class VentaService {
      *
      * @param grupos detalles procesados agrupados por producto
      * @param canalVenta canal cuyos límites mayoristas y stock se tendrán en cuenta
+     * @param totalConProductosVarios subtotal de la venta incluyendo productos varios
      */
     public void verificarTipoVenta(Map<Producto, List<DetalleVentaProcesado>> grupos,
                                    CanalVenta canalVenta,
@@ -613,6 +663,7 @@ public class VentaService {
      * Persiste los detalles de la venta, descuenta el stock y prepara sus datos de respuesta.
      *
      * @param grupos detalles procesados agrupados por producto
+     * @param productosVarios productos varios procesados que se incluirán en la venta
      * @param venta  venta a la que se asociarán los detalles
      * @param usuario usuario que realiza la venta y queda asociado a los movimientos de stock
      * @return detalles de venta persistidos en formato DTO

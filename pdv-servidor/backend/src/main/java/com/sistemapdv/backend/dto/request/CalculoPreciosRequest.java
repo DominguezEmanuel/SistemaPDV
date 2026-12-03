@@ -1,6 +1,5 @@
 package com.sistemapdv.backend.dto.request;
 
-import com.sistemapdv.backend.dto.DetalleVentaDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

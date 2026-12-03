@@ -88,7 +88,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   nuevaVenta: VentaResponse | null = null;
   mostrarDetalleVenta: boolean = false;
 
-  // NUEVO (PRODUCTOS VARIOS): estado del modal de alta y contador para
+  // Estado del modal de alta y contador para
   // generar una clave única por cada línea vario agregada al carrito.
   mostrarModalProductoVario: boolean = false;
   private contadorLineasVarios: number = 0;
@@ -249,6 +249,8 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
     this.procesandoVenta = true;
 
+    console.log('Request de venta: ', request);
+
     this.ventaService.registrarVenta(request).subscribe({
       next: (response) => {
         // Envía la venta registrada a 'VentaInfo' para mostrar el detalle de la venta
@@ -334,7 +336,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     const detalles: DetalleVentaRequest[] = [];
 
     for (const c of this.carrito) {
-      // NUEVO (PRODUCTOS VARIOS): el request se arma según el tipo de línea.
+      // El request se arma según el tipo de línea.
       // Los productos del catálogo envían su variante; los productos varios
       // envían descripción, precio y cantidad, sin idVariante.
       if (c.tipoDetalle === 'PRODUCTO_VARIO') {
@@ -415,7 +417,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.montoRecibido = 0;
     this.vuelto = 0;
     this.saldoPendiente = 0;
-    // NUEVO (PRODUCTOS VARIOS): se cierra el modal y se reinicia el
+    // Se cierra el modal y se reinicia el
     // generador de claves de las líneas varias.
     this.mostrarModalProductoVario = false;
     this.contadorLineasVarios = 0;
@@ -423,7 +425,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.enfocarBusqueda();
   }
 
-  // NUEVO (PRODUCTOS VARIOS): apertura y cierre del modal de alta.
+  // Apertura y cierre del modal de alta.
   abrirModalProductoVario(): void {
     if (!this.cajaAbierta) {
       return;
@@ -437,7 +439,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /**
-   * NUEVO (PRODUCTOS VARIOS)
    * Agrega al carrito el artículo confirmado en el modal. Se crea una línea
    * independiente por cada producto vario, aunque tenga la misma descripción
    * o el mismo precio que otro detalle.
@@ -461,12 +462,12 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.consultarPrecios();
   }
 
-  // NUEVO (PRODUCTOS VARIOS): clave de seguimiento para las filas del carrito.
+  // Clave de seguimiento para las filas del carrito.
   trackByItemKey(_index: number, item: ItemCarrito): string {
     return item.key;
   }
 
-  // NUEVO (PRODUCTOS VARIOS): helpers usados por la tabla del carrito.
+  // Helpers usados por la tabla del carrito.
   stockMaximoAlcanzado(item: ItemCarrito): boolean {
     return (
       item.tipoDetalle === 'PRODUCTO' &&
@@ -493,7 +494,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    // NUEVO (PRODUCTOS VARIOS): si la venta solo tiene productos varios no
+    // Si la venta solo tiene productos varios no
     // hace falta consultar precios. El endpoint devuelve únicamente detalles
     // del catálogo; los productos varios conservan el precio ingresado.
     const hayProductosCatalogo = this.carrito.some(
@@ -512,6 +513,8 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       detalles: this.crearDetalles(),
     };
 
+    console.log('Request cálculo precios: ', requestCalculoPrecios);
+
     this.ventaService.consultarPrecios(requestCalculoPrecios).subscribe({
       next: (response) => {
         this.actualizarPrecios(response);
@@ -524,7 +527,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
   actualizarPrecios(detallesActualizados: DetalleVentaResponse[]): void {
     for (const d of detallesActualizados) {
-      // NUEVO (PRODUCTOS VARIOS): la respuesta de /calcular-precios contiene
+      // La respuesta de /calcular-precios contiene
       // solo productos del catálogo. Los productos varios mantienen el precio
       // que ingresó el usuario.
       if (d.tipoDetalle !== 'PRODUCTO' || d.idVariante === null) {
@@ -548,7 +551,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
   sumarAlCarrito(varianteVenta: VarianteVentaResponse): void {
     // Verificar si el item ya existe dentro del carrito.
-    // NUEVO (PRODUCTOS VARIOS): solo se comparan productos del catálogo;
+    // Solo se comparan productos del catálogo;
     // los productos varios siempre se agregan como líneas independientes.
     const itemExistente = this.carrito.find(
       (item) =>
@@ -573,7 +576,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       }
     } else {
       // Agregar una variante al carrito con cantidad inicial = 1.
-      // NUEVO (PRODUCTOS VARIOS): se completa el nuevo modelo de línea.
+      // Se completa el nuevo modelo de línea.
       this.carrito.push({
         key: `producto-${varianteVenta.idVariante}`,
         tipoDetalle: 'PRODUCTO',
@@ -605,17 +608,15 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
 
   quitarDelCarrito(itemQuitado: ItemCarrito): void {
     // Actualiza el contador de productos en el carrito y elimina el item del carrito.
-    // NUEVO (PRODUCTOS VARIOS): se elimina por la clave de línea para no
+    // Se elimina por la clave de línea para no
     // borrar todos los productos varios que tengan idVariante null.
     this.contador = this.contador - itemQuitado.cantidad;
-    this.carrito = this.carrito.filter(
-      (item) => item.key !== itemQuitado.key,
-    );
+    this.carrito = this.carrito.filter((item) => item.key !== itemQuitado.key);
     this.consultarPrecios();
   }
 
   aumentarCantidad(item: ItemCarrito): void {
-    // NUEVO (PRODUCTOS VARIOS): el límite de stock solo aplica a productos
+    // El límite de stock solo aplica a productos
     // del catálogo. Un producto vario no consulta ni descuenta inventario.
     const alcanzoStock =
       item.tipoDetalle === 'PRODUCTO' &&

@@ -1,6 +1,5 @@
 <div class="page-body">
   <!-- ============================================================
-       NUEVO (PRODUCTOS VARIOS)
        Cambios respecto de la versión anterior de la sección Ventas:
        1. Botón "Agregar producto vario" en el encabezado del carrito.
        2. Filas del carrito preparadas para productos de catálogo y varios.
@@ -157,8 +156,8 @@
             Productos de la venta
           </h5>
 
-          <!-- NUEVO (PRODUCTOS VARIOS): grupo alineado a la derecha con el
-               indicador de cantidad y el botón para agregar un artículo manual. -->
+          <!--Grupo alineado a la derecha con el
+              indicador de cantidad y el botón para agregar un artículo manual. -->
           <div class="venta-card-header-acciones">
             <span class="contador-items">{{ contador }} productos</span>
             <button
@@ -196,7 +195,7 @@
               </tr>
             </thead>
             <tbody>
-              <!-- NUEVO (PRODUCTOS VARIOS): se usa trackBy con la clave de
+              <!-- Se usa trackBy con la clave de
                    línea y se distingue visualmente un producto vario. -->
               <tr *ngFor="let item of carrito; trackBy: trackByItemKey">
                 <!-- Producto info -->
@@ -215,8 +214,7 @@
                   >
                   }
 
-                  <!-- NUEVO (PRODUCTOS VARIOS): el stock solo se muestra
-                       para productos del catálogo. -->
+                  <!-- El stock solo se muestra para productos del catálogo. -->
                   @if (item.tipoDetalle === 'PRODUCTO') {
                   <div
                     class="item-stock-hint"
@@ -476,6 +474,7 @@
   </div>
 </div>
 
+<!-- Modal de detalle de venta -->
 <app-venta-info
   [venta]="nuevaVenta"
   [visible]="mostrarDetalleVenta"
@@ -483,8 +482,7 @@
 >
 </app-venta-info>
 
-<!-- NUEVO (PRODUCTOS VARIOS): modal de alta de artículos manuales.
-     Se crea con *ngIf para que el formulario se reinicie en cada apertura. -->
+<!-- Modal de alta de artículos manuales -->
 <app-producto-vario-form
   *ngIf="mostrarModalProductoVario"
   (cerrar)="cerrarModalProductoVario()"

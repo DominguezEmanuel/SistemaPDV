@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 /**
- * NUEVO (PRODUCTOS VARIOS)
  * Datos que el modal entrega a la pantalla de ventas cuando el usuario
  * confirma un producto vario.
  */
@@ -13,11 +12,6 @@ export interface ProductoVarioFormValue {
   cantidad: number;
 }
 
-/**
- * NUEVO (PRODUCTOS VARIOS)
- * Modal sencillo para ingresar artículos que no están cargados en el catálogo.
- * El subtotal se calcula automáticamente mientras se completan los campos.
- */
 @Component({
   selector: 'app-producto-vario-form',
   imports: [CommonModule, FormsModule],

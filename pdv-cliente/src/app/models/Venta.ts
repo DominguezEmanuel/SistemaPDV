@@ -1,4 +1,4 @@
-// NUEVO (PRODUCTOS VARIOS): tipo que distingue un producto del catálogo
+// Tipo que distingue un producto del catálogo
 // de un artículo ingresado manualmente durante la venta.
 export type TipoDetalle = 'PRODUCTO' | 'PRODUCTO_VARIO';
 
@@ -33,12 +33,12 @@ export interface VentaRequest {
 export interface DetalleVentaResponse {
   idDetalleVenta: number;
 
-  // NUEVO (PRODUCTOS VARIOS): el backend ahora identifica el tipo de detalle
+  // El backend ahora identifica el tipo de detalle
   // y devuelve la descripción ingresada para los productos varios.
   tipoDetalle: TipoDetalle;
   descripcion: string | null;
 
-  // NUEVO (PRODUCTOS VARIOS): estos campos son nulos en un producto vario,
+  // Estos campos son nulos en un producto vario,
   // porque no está asociado a una variante del catálogo.
   idVariante: number | null;
   nombreVariante: string | null;
@@ -51,11 +51,11 @@ export interface DetalleVentaResponse {
 }
 
 export interface DetalleVentaRequest {
-  // NUEVO (PRODUCTOS VARIOS): tipo obligatorio para que el backend sepa
+  // Tipo obligatorio para que el backend sepa
   // cómo procesar el detalle. Los productos del catálogo envían 'PRODUCTO'.
   tipoDetalle: TipoDetalle;
 
-  // NUEVO (PRODUCTOS VARIOS): solo se envían para los productos varios.
+  // Solo se envían para los productos varios.
   descripcion?: string | null;
   precioUnitario?: number | null;
 
@@ -81,18 +81,9 @@ export interface PagoRequest {
 export interface VarianteVentaResponse {
   idVariante: number;
   nombreVariante: string;
-
-  //idProducto: number;
   nombreProducto: string;
-
   codigoBarras: string;
-  //codigoInterno: string;
-
-  //precioMinorista: number;
-  //precioMayorista: number;
-
   precioUnitario: number;
-
   stockDisponible: number;
 }
 
