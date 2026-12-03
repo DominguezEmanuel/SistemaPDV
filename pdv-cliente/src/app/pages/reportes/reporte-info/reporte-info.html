@@ -3,13 +3,6 @@
     <!-- HEADER -->
     <div class="vd-header">
       <h2><i class="bi bi-receipt"></i>Detalle de la venta</h2>
-      <!--<div class="vd-sub">
-          <span class="vd-chip"
-            >{{ formatearIdRegistro(detalleVenta.idVenta) }}</span
-          >
-          span id="vdFechaHora">-</span>
-          <span id="vdCanal"></span>
-        </div>-->
 
       <button
         type="button"
@@ -45,7 +38,7 @@
             <tr *ngFor="let d of detalleVenta.detalles">
               <td class="vd-prod">{{ d.nombreProducto }}</td>
               <td class="text-center">
-                {{ d.nombreVariante === 'Unica' ? '-' : d.nombreVariante }}
+                {{ formatearVariante(d.nombreVariante) }}
               </td>
               <td class="num">{{ d.cantidad }}</td>
               <td class="num">{{ formatearMoneda(d.precioUnitario) }}</td>

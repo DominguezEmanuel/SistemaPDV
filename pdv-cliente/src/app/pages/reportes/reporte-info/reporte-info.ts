@@ -40,6 +40,14 @@ export class ReporteInfo {
     return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
   }
 
+  formatearVariante(nombreVariante: string | null | undefined): string {
+    if (!nombreVariante) {
+      return '-';
+    }
+
+    return nombreVariante === 'Unica' ? '-' : nombreVariante;
+  }
+
   cerrarModal(): void {
     this.detalleVenta = null;
     this.cerrar.emit();

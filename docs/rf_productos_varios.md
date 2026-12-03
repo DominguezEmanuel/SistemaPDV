@@ -167,6 +167,12 @@ Los reportes que agrupen información por producto requieren una revisión
 particular: no deben intentar buscar en la tabla `producto` un registro
 para un detalle que no tiene producto asociado.
 
+**Decisión tomada:** El ranking de productos (más y menos vendidos) se
+mantiene exclusivo de los productos del catálogo. Los detalles
+`PRODUCTO_VARIO` no se incluyen en ese ranking porque no tienen producto
+ni variante asociados; sí se incluyen en los totales generales, en las
+unidades vendidas del reporte diario y en el detalle de cada venta.
+
 Como alternativa de presentación, estos detalles podrían agruparse bajo
 una categoría o agrupación denominada «PRODUCTOS VARIOS», manteniendo la
 descripción individual en el detalle de cada venta.

@@ -163,14 +163,13 @@ export class TicketService {
     const venta: VentaResponse = {
       idVenta: 999999,
       fechaHora: this.generarFecha(),
-      subtotal: 2500,
+      subtotal: 4500,
       descuento: 0,
-      total: 2500,
+      total: 4500,
       estado: 'COMPLETADA',
       detalles: [
         {
           idDetalleVenta: 1,
-          // NUEVO (PRODUCTOS VARIOS): campos incorporados al modelo de detalle.
           tipoDetalle: 'PRODUCTO',
           descripcion: null,
           idVariante: 1,
@@ -182,7 +181,6 @@ export class TicketService {
         },
         {
           idDetalleVenta: 2,
-          // NUEVO (PRODUCTOS VARIOS): campos incorporados al modelo de detalle.
           tipoDetalle: 'PRODUCTO',
           descripcion: null,
           idVariante: 2,
@@ -192,12 +190,34 @@ export class TicketService {
           precioUnitario: 500,
           subtotal: 500,
         },
+        {
+          idDetalleVenta: 3,
+          tipoDetalle: 'PRODUCTO_VARIO',
+          descripcion: 'Servicio de prueba',
+          idVariante: null,
+          nombreVariante: null,
+          nombreProducto: 'Servicio de prueba',
+          cantidad: 1,
+          precioUnitario: 1500,
+          subtotal: 1500,
+        },
+        {
+          idDetalleVenta: 4,
+          tipoDetalle: 'PRODUCTO_VARIO',
+          descripcion: null,
+          idVariante: null,
+          nombreVariante: null,
+          nombreProducto: 'PRODUCTO VARIO',
+          cantidad: 1,
+          precioUnitario: 500,
+          subtotal: 500,
+        },
       ],
       pagos: [
         {
           idPago: 1,
           medioPago: 'EFECTIVO',
-          importe: 2500,
+          importe: 4500,
         },
       ],
     };
@@ -270,7 +290,7 @@ export class TicketService {
         </div>
 
         <div class="info-header">
-          Fecha: ${this.generarFecha()}
+          Fecha: ${this.formatearFechaVenta(venta.fechaHora)}
         </div>
 
         <div class="info-header">
@@ -282,9 +302,13 @@ export class TicketService {
   }
 
   private generarDetalle(detalle: DetalleVentaResponse): string {
-    const nombreProducto = detalle.nombreProducto;
+    const nombreProducto =
+      detalle.nombreProducto?.trim() ||
+      detalle.descripcion?.trim() ||
+      (detalle.tipoDetalle === 'PRODUCTO_VARIO' ? 'PRODUCTO VARIO' : '');
 
-    const variante = detalle.nombreVariante;
+    const variante =
+      detalle.tipoDetalle === 'PRODUCTO_VARIO' ? null : detalle.nombreVariante;
 
     const cantidad = detalle.cantidad;
 
@@ -401,10 +425,68 @@ export class TicketService {
   }
 
   private generarFecha(): string {
+    return this.formatearFecha(new Date());
+  }
+
+  /**
+   * Formatea la fecha de la venta con el mismo formato que generarFecha().
+   * El backend envía fechaHora como "dd/MM - hh:mm a", por lo que se parsea
+   * ese formato antes de reformatearlo. Si no se puede interpretar, se usa
+   * la fecha actual.
+   */
+  private formatearFechaVenta(fechaHora: string | null | undefined): string {
+    const fecha = this.parsearFechaVenta(fechaHora);
+
+    return this.formatearFecha(fecha ?? new Date());
+  }
+
+  private parsearFechaVenta(fechaHora: string | null | undefined): Date | null {
+    const texto = String(fechaHora ?? '').trim();
+
+    if (!texto) {
+      return null;
+    }
+
+    // Si ya viene en un formato parseable (por ejemplo ISO), se usa directo.
+    const directa = new Date(texto);
+
+    if (!Number.isNaN(directa.getTime())) {
+      return directa;
+    }
+
+    // Formato del backend: "dd/MM - hh:mm a" (p. ej. "03/12 - 10:30 a. m.").
+    const coincidencia = texto.match(
+      /^(\d{1,2})\/(\d{1,2})\s*-\s*(\d{1,2}):(\d{2})\s*([ap])\.?\s*m?\.?$/i,
+    );
+
+    if (!coincidencia) {
+      return null;
+    }
+
+    const [, dia, mes, horas12, minutos, meridiano] = coincidencia;
+
+    let horas = Number(horas12) % 12;
+
+    if (meridiano.toLowerCase() === 'p') {
+      horas += 12;
+    }
+
+    const fecha = new Date(
+      new Date().getFullYear(),
+      Number(mes) - 1,
+      Number(dia),
+      horas,
+      Number(minutos),
+    );
+
+    return Number.isNaN(fecha.getTime()) ? null : fecha;
+  }
+
+  private formatearFecha(fecha: Date): string {
     return new Intl.DateTimeFormat('es-AR', {
       dateStyle: 'short',
       timeStyle: 'short',
-    }).format(new Date());
+    }).format(fecha);
   }
 
   private escapeHtml(valor: string | null | undefined): string {
