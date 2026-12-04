@@ -30,14 +30,20 @@ import { CalculoPreciosRequest } from '../../models/Venta';
 import { CajaResponse } from '../../models/Caja';
 //Others
 import { VentaInfo } from './venta-info/venta-info';
-// NUEVO (PRODUCTOS VARIOS): componente del modal de alta.
 import {
   ProductoVarioForm,
   ProductoVarioFormValue,
 } from './producto-vario-form/producto-vario-form';
-import { Subscription, debounceTime } from 'rxjs';
+import {
+  EMPTY,
+  Observable,
+  Subscription,
+  debounceTime,
+  map,
+  switchMap,
+} from 'rxjs';
 
-// NUEVO (PRODUCTOS VARIOS): el carrito ahora puede contener productos del
+// El carrito ahora puede contener productos del
 // catálogo y productos varios. La clave 'key' permite identificarlos de forma
 // única, porque los productos varios no tienen idVariante.
 interface ItemCarrito {
@@ -63,7 +69,6 @@ interface ItemCarrito {
     FormsModule,
     ReactiveFormsModule,
     VentaInfo,
-    // NUEVO (PRODUCTOS VARIOS): se registra el modal en el componente.
     ProductoVarioForm,
     RouterLink,
   ],
@@ -120,9 +125,20 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit(): void {
     this.cargarCanalesVenta();
     this.obtenerCajaAbierta();
-    this.busquedaControl.valueChanges.pipe(debounceTime(500)).subscribe(() => {
-      this.buscarVariantesParaVenta();
-    });
+    this.busquedaControl.valueChanges
+      .pipe(
+        map((valor) => (valor ?? '').trim()),
+        debounceTime(300),
+        switchMap((busqueda) => this.buscarVariantesParaVenta(busqueda)),
+      )
+      .subscribe({
+        next: (response) => this.procesarSugerencias(response),
+        error: (error) =>
+          this.toastr.error(
+            error?.error?.mensaje ?? 'Error al buscar productos',
+            'Error',
+          ),
+      });
   }
 
   ngAfterViewInit(): void {
@@ -195,12 +211,17 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  buscarVariantesParaVenta(): void {
-    const busqueda = this.busquedaControl.value?.trim() ?? '';
+  /**
+   * Devuelve las variantes que coinciden con la búsqueda. Si el texto es
+   * demasiado corto o no hay canal seleccionado, no emite resultados.
+   */
+  private buscarVariantesParaVenta(
+    busqueda: string,
+  ): Observable<VarianteVentaResponse[]> {
+    this.sugerencias = [];
 
-    // Evita realizar la búsqueda si la longitud de la cadena es menor a 5 caracteres
-    if (busqueda.length < 5) {
-      return;
+    if (busqueda.length < 3) {
+      return EMPTY;
     }
 
     if (this.idCanalVenta === null) {
@@ -208,28 +229,47 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
         'Seleccioná un canal de venta y buscá un producto',
         'Error',
       );
+      return EMPTY;
+    }
+
+    return this.ventaService.obtenerVarianteParaVenta(
+      busqueda,
+      this.idCanalVenta,
+    );
+  }
+
+  /**
+   * Define el comportamiento según la respuesta del backend:
+   * - Sin resultados: informa que no se encontraron coincidencias.
+   * - Un resultado con stock: lo agrega directamente al carrito.
+   * - Un resultado sin stock: informa el caso "sin stock" y limpia la búsqueda.
+   * - Varios resultados: muestra las sugerencias.
+   */
+  private procesarSugerencias(response: VarianteVentaResponse[]): void {
+    if (response.length === 0) {
+      this.sugerencias = [];
+      this.toastr.info(
+        'No se encontraron productos que coincidan con la búsqueda',
+        'Sin resultados',
+      );
       return;
     }
 
-    this.ventaService
-      .obtenerVarianteParaVenta(busqueda, this.idCanalVenta)
-      .subscribe({
-        next: (response) => {
-          if (response.length === 0) {
-            this.toastr.info(
-              'No se encontraron productos que coincidan con la búsqueda',
-              'Sin resultados',
-            );
-          } else if (response.length === 1) {
-            this.sumarAlCarrito(response[0]);
-          } else {
-            this.sugerencias = response;
-          }
-        },
-        error: (error) => {
-          this.toastr.error(error.error.mensaje, 'Error');
-        },
-      });
+    if (response.length === 1) {
+      const producto = response[0];
+
+      if (producto.stockDisponible <= 0) {
+        this.sugerencias = [];
+        this.limpiarBusqueda();
+        this.toastr.info('El producto no tiene stock disponible', 'Sin stock');
+        return;
+      }
+
+      this.sumarAlCarrito(producto);
+      return;
+    }
+
+    this.sugerencias = response;
   }
 
   registrarVenta(): void {
@@ -421,6 +461,7 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     // generador de claves de las líneas varias.
     this.mostrarModalProductoVario = false;
     this.contadorLineasVarios = 0;
+    this.ventaValidada = false;
     this.limpiarBusqueda();
     this.enfocarBusqueda();
   }
@@ -490,7 +531,14 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
   }
 
   consultarPrecios(): void {
-    if (this.idCanalVenta === null || this.carrito.length === 0) {
+    if (this.carrito.length === 0) {
+      this.subtotalVenta = 0;
+      this.totalVenta = 0;
+      this.actualizarPago();
+      return;
+    }
+
+    if (this.idCanalVenta === null) {
       return;
     }
 
@@ -512,8 +560,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
       // de los productos varios en el umbral mayorista de $15.000.
       detalles: this.crearDetalles(),
     };
-
-    console.log('Request cálculo precios: ', requestCalculoPrecios);
 
     this.ventaService.consultarPrecios(requestCalculoPrecios).subscribe({
       next: (response) => {
@@ -612,6 +658,12 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     // borrar todos los productos varios que tengan idVariante null.
     this.contador = this.contador - itemQuitado.cantidad;
     this.carrito = this.carrito.filter((item) => item.key !== itemQuitado.key);
+
+    if (this.carrito.length === 0) {
+      this.cancelarVenta();
+      return;
+    }
+
     this.consultarPrecios();
   }
 
@@ -714,16 +766,6 @@ export class Ventas implements OnInit, OnDestroy, AfterViewInit {
     this.mostrarDetalleVenta = false;
     this.cancelarVenta();
   }
-
-  /*actualizarFechaHora(): void {
-    const ahora = new Date();
-    const fecha = ahora.toLocaleDateString('es-AR');
-    const hora = ahora.toLocaleTimeString('es-AR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    this.fechaHora = `${fecha} - ${hora}`;
-  }*/
 
   formatearMoneda(valor: number): string {
     return valor.toLocaleString('es-AR', {

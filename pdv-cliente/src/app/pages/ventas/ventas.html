@@ -156,14 +156,13 @@
             Productos de la venta
           </h5>
 
-          <!--Grupo alineado a la derecha con el
-              indicador de cantidad y el botón para agregar un artículo manual. -->
+          <!-- Indicador de cantidad y el botón para agregar un artículo manual -->
           <div class="venta-card-header-acciones">
             <span class="contador-items">{{ contador }} productos</span>
             <button
               type="button"
               class="btn-agregar-vario"
-              title="Agregar un artículo que no está en el catálogo"
+              title="Agregar artículo vario"
               [disabled]="!cajaAbierta"
               (click)="abrirModalProductoVario()"
             >

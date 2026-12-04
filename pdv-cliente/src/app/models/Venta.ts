@@ -81,9 +81,12 @@ export interface PagoRequest {
 export interface VarianteVentaResponse {
   idVariante: number;
   nombreVariante: string;
+
   nombreProducto: string;
+
   codigoBarras: string;
   precioUnitario: number;
+
   stockDisponible: number;
 }
 

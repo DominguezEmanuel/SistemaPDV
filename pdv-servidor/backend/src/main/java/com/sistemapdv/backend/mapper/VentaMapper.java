@@ -74,13 +74,21 @@ public class VentaMapper {
     }
 
     public VarianteVentaResponseDTO toVarianteVenta(VarianteProducto variante, Stock stock){
+        return toVarianteVenta(
+                variante,
+                stock != null ? stock.getCantidadDisponible() : 0
+        );
+    }
+
+    public VarianteVentaResponseDTO toVarianteVenta(VarianteProducto variante,
+                                                    Integer stockDisponible){
         return VarianteVentaResponseDTO.builder()
                 .idVariante(variante.getIdVariante())
                 .nombreVariante(variante.getNombre())
                 .nombreProducto(variante.getProducto().getNombre())
                 .codigoBarras(variante.getCodigoBarras())
                 .precioUnitario(variante.getProducto().getPrecioMinorista())
-                .stockDisponible(stock.getCantidadDisponible())
+                .stockDisponible(stockDisponible)
                 .build();
     }
 }

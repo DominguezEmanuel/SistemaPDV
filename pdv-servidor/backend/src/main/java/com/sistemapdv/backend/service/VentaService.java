@@ -772,7 +772,7 @@ public class VentaService {
      * Busca productos que coincidan con el texto indicado y devuelve sus variantes
      * activas con stock disponible en el canal seleccionado.
      *
-     * @param busqueda     patrón que debe tener el nombre del producto y/o nombre o código de barras de variantes
+     * @param busqueda patrón que debe tener el nombre del producto y/o nombre o código de barras de variantes
      * @param idCanalVenta identificador del canal de venta
      * @return variantes disponibles para la venta
      */
@@ -784,6 +784,18 @@ public class VentaService {
                     + idCanalVenta + " no encontrado");
         }
 
+        String texto = busqueda.trim();
+
+        // 1) Escaneo de código de barras: coincidencia exacta y única.
+        //    Devuelve solo la variante escaneada, nunca las demás del producto.
+        Optional<VarianteProducto> variantePorCodigo =
+                varianteProductoRepository.findByCodigoBarras(texto);
+
+        if (variantePorCodigo.isPresent()) {
+            return buscarPorCodigoBarrasExacto(variantePorCodigo.get(), idCanalVenta);
+        }
+
+        // 2) Búsqueda por nombre de producto o variante
         Specification<Producto> specification =
                 ProductoSpecification.tieneCanalVenta(idCanalVenta)
                         .and(ProductoSpecification.contieneTexto(busqueda.trim()))
@@ -791,6 +803,7 @@ public class VentaService {
 
         Pageable limite = PageRequest.of(0, 10);
 
+        // Realiza una búsqueda de hasta 10 productos que complan con los criterios
         List<Integer> idsProductos = productoRepository.findAll(specification, limite)
                 .getContent()
                 .stream()
@@ -801,10 +814,44 @@ public class VentaService {
             return List.of();
         }
 
+        // Busca las variantes activas de los productos filtrados
         List<VarianteProducto> variantes =
                 varianteProductoRepository.findActivasByProductoIdsWithProducto(idsProductos);
 
         return filtrarVariantes(variantes, idCanalVenta);
+    }
+
+    /**
+     * Resuelve una búsqueda por código de barras exacto. Solo devuelve la
+     * variante escaneada si está activa, su producto está activo y pertenece
+     * al canal de venta. Si existe stock, se informa el disponible; si no hay
+     * stock, se devuelve con stock 0 para que el frontend distinga el caso
+     * "sin stock" del caso "no encontrado".
+     */
+    private List<VarianteVentaResponseDTO> buscarPorCodigoBarrasExacto(
+            VarianteProducto variante, Integer idCanalVenta) {
+
+        Producto producto = variante.getProducto();
+
+        boolean vendible = Boolean.TRUE.equals(variante.getActivo())
+                && Boolean.TRUE.equals(producto.getActivo())
+                && productoCanalRepository
+                        .existsByProductoIdProductoAndCanalVentaIdCanalVenta(
+                                producto.getIdProducto(),
+                                idCanalVenta);
+
+        if (!vendible) {
+            return List.of();
+        }
+
+        Integer stockDisponible = stockRepository
+                .findByVarianteProductoIdVarianteAndCanalVentaIdCanalVenta(
+                        variante.getIdVariante(),
+                        idCanalVenta)
+                .map(Stock::getCantidadDisponible)
+                .orElse(0);
+
+        return List.of(ventaMapper.toVarianteVenta(variante, stockDisponible));
     }
 
     /**
