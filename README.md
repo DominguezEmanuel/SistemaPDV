@@ -148,6 +148,8 @@ Módulo central del sistema, destinado a agilizar y simplificar las operaciones 
 - Registro de ventas y sus respectivos detalles.
 - Registro de **productos varios** (ver más abajo).
 - Impresión opcional del comprobante al finalizar la venta.
+- Exportación opcional del comprobante a PDF tras la venta (**EXPORTAR COMO
+  PDF**), en formato ticket de 72 mm.
 
 #### Productos varios
 
@@ -269,6 +271,10 @@ La guía completa está en [`docs/impresion-ticket.md`](docs/impresion-ticket.md
 - Exportación del listado de productos a PDF mediante OpenPDF.
 - Filtros opcionales por nombre, categoría y estado.
 - Generación del PDF en el backend y descarga desde el cliente.
+- Exportación del ticket de venta a PDF desde la aplicación de escritorio
+  (**EXPORTAR COMO PDF**), en formato ticket de 72 mm. Se genera localmente en
+  Electron y se guarda en `Descargas\SistemaPDV`. Ver
+  [`docs/exportar-como-pdf.md`](docs/exportar-como-pdf.md).
 
 <a id="f13"></a>
 
@@ -444,7 +450,8 @@ SistemaPDV/
 ├── docs/                        # Documentación funcional y técnica
 │   ├── modelo_dominio.png
 │   ├── rf_productos_varios.md
-│   └── impresion-ticket.md
+│   ├── impresion-ticket.md
+│   └── exportar-como-pdf.md
 ├── migraciones-flyway/          # Copia legada V1–V4 (no se usa en runtime)
 └── README.md
 ```
@@ -966,21 +973,24 @@ El proyecto incluye la configuración de Karma + Jasmine para pruebas unitarias 
 La impresión es opcional y se dispara desde el modal posterior al registro de la venta.
 
 - Electron imprime en modo silencioso (`silent: true`), una sola copia.
-- No se genera un PDF ni un archivo en disco.
+- La impresión en sí no genera un PDF ni un archivo en disco. Para obtener el
+  ticket en PDF se usa la acción **Exportar como PDF**, documentada en
+  [`docs/exportar-como-pdf.md`](docs/exportar-como-pdf.md).
 - Si la impresora falla, la venta queda registrada y el modal permite reintentar.
 - Las impresiones se encolan para evitar superposiciones.
 - La configuración se guarda en `app.getPath("userData")/impresion.json`.
 
 Canales IPC utilizados:
 
-| Canal                   | Uso                                      |
-| ----------------------- | ---------------------------------------- |
-| `ticket:imprimir`       | Envía el HTML del ticket a la impresora. |
-| `ticket:impresoras`     | Lista las impresoras disponibles.        |
-| `ticket:config:leer`    | Lee la configuración de impresión.       |
-| `ticket:config:guardar` | Guarda la configuración de impresión.    |
+| Canal                   | Uso                                                      |
+| ----------------------- | -------------------------------------------------------- |
+| `ticket:imprimir`       | Envía el HTML del ticket a la impresora.                 |
+| `ticket:exportar-pdf`   | Genera el PDF del ticket y lo guarda en Descargas.       |
+| `ticket:impresoras`     | Lista las impresoras disponibles.                        |
+| `ticket:config:leer`    | Lee la configuración de impresión.                       |
+| `ticket:config:guardar` | Guarda la configuración de impresión.                    |
 
-La guía paso a paso, incluida la configuración de la XPrinter XP-V320N y la resolución de problemas, está en [`docs/impresion-ticket.md`](docs/impresion-ticket.md).
+La guía paso a paso de la impresión, incluida la configuración de la XPrinter XP-V320N y la resolución de problemas, está en [`docs/impresion-ticket.md`](docs/impresion-ticket.md).
 
 ---
 
@@ -993,6 +1003,7 @@ La guía paso a paso, incluida la configuración de la XPrinter XP-V320N y la re
 | [`docs/modelo_dominio.png`](docs/modelo_dominio.png)         | Diagrama del modelo de dominio.                                 |
 | [`docs/rf_productos_varios.md`](docs/rf_productos_varios.md) | Requerimiento funcional y análisis técnico de productos varios. |
 | [`docs/impresion-ticket.md`](docs/impresion-ticket.md)       | Configuración y uso de la impresión de tickets.                 |
+| [`docs/exportar-como-pdf.md`](docs/exportar-como-pdf.md)     | Requerimiento, diseño técnico y seguimiento de EXPORTAR COMO PDF. |
 
 ---
 

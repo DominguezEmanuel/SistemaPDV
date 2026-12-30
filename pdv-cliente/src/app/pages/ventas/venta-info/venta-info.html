@@ -26,7 +26,7 @@
         class="btn-imprimir-comprobante"
         type="button"
         (click)="imprimirComprobante()"
-        [disabled]="!venta || imprimiendo"
+        [disabled]="!venta || imprimiendo || exportandoPdf"
       >
         <i
           class="bi"
@@ -34,12 +34,37 @@
         ></i>
         {{ imprimiendo ? 'Imprimiendo...' : 'Imprimir comprobante' }}
       </button>
+
+      <!-- [EXPORTAR COMO PDF] Botón para exportar el ticket en PDF -->
       <button
-        class="btn-continuar-sin-imprimir"
+        class="btn-exportar-pdf"
+        type="button"
+        (click)="exportarPdf()"
+        [disabled]="!venta || imprimiendo || exportandoPdf"
+      >
+        <i
+          class="bi"
+          [ngClass]="exportandoPdf ? 'bi-arrow-repeat' : 'bi-file-earmark-pdf'"
+        ></i>
+        {{ exportandoPdf ? 'Exportando PDF...' : 'Exportar como PDF' }}
+      </button>
+
+      <!-- [EXPORTAR COMO PDF] Confirmación con la ruta del PDF generado -->
+      <p class="ov-pdf-confirmacion" *ngIf="rutaPdfExportado">
+        <i class="bi bi-check-circle"></i>
+        <span>
+          PDF guardado en
+          <span class="ov-pdf-ruta">{{ rutaPdfExportado }}</span>
+        </span>
+      </p>
+
+      <!-- [EXPORTAR COMO PDF] Se renombra el texto del botón de cierre -->
+      <button
+        class="btn-cerrar-modal"
         type="button"
         (click)="cerrarModal()"
       >
-        Continuar sin imprimir
+        Cerrar
       </button>
     </div>
   </div>

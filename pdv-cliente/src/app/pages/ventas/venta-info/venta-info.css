@@ -107,7 +107,67 @@
   filter: none;
 }
 
-.btn-continuar-sin-imprimir {
+/* [EXPORTAR COMO PDF] Botón de exportación con rojo estilo logo PDF. */
+.btn-exportar-pdf {
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f0444a, #c81e25);
+  box-shadow: 0 8px 18px -8px rgba(200, 30, 37, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+
+.btn-exportar-pdf:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.btn-exportar-pdf:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+/* [EXPORTAR COMO PDF] Confirmación con la ruta del archivo generado. */
+.ov-pdf-confirmacion {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f3d2d3;
+  border-radius: 12px;
+  background: #fdf3f3;
+  color: #8f1d22;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.ov-pdf-confirmacion > i {
+  flex-shrink: 0;
+  color: #c81e25;
+  font-size: 1rem;
+}
+
+.ov-pdf-confirmacion .ov-pdf-ruta {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* [EXPORTAR COMO PDF] Estilos del botón Cerrar (antes Continuar sin imprimir). */
+.btn-cerrar-modal {
   border: 1.5px solid #e4edf3;
   color: #5b6670;
   font-weight: 600;
@@ -118,7 +178,7 @@
   cursor: pointer;
   transition: background 0.15s ease;
 }
-.btn-continuar-sin-imprimir:hover {
+.btn-cerrar-modal:hover {
   background: #f5fafd;
   color: #14181c;
 }

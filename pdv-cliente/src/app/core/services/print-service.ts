@@ -4,6 +4,8 @@ import {
   ConfigImpresion,
   ElectronAPI,
   ImpresoraInfo,
+  // [EXPORTAR COMO PDF] Tipo del resultado de la exportación.
+  ResultadoExportacionPdf,
 } from '../../models/Impresion';
 import { TicketService } from './ticket-service';
 
@@ -75,6 +77,32 @@ export class PrintService {
     await this.enviarAImprimir(html);
   }
 
+  // [EXPORTAR COMO PDF] Genera el ticket en PDF con Electron y devuelve la
+  // ruta del archivo guardado. No hay alternativa en navegador.
+  async exportarPdf(venta: VentaResponse): Promise<ResultadoExportacionPdf> {
+    const api = this.api;
+
+    if (!api) {
+      throw new Error(
+        'La exportación a PDF solo está disponible en la aplicación de escritorio.',
+      );
+    }
+
+    const html = this.ticketService.generarHtml(venta);
+
+    try {
+      return await api.exportarTicketPdf({
+        html,
+        idVenta: venta.idVenta,
+      });
+    } catch (error) {
+      throw this.normalizarError(
+        error,
+        'No se pudo exportar el ticket a PDF.',
+      );
+    }
+  }
+
   private async enviarAImprimir(html: string): Promise<void> {
     const api = this.api;
 
@@ -96,15 +124,29 @@ export class PrintService {
     }
   }
 
-  private normalizarError(error: unknown): Error {
+  // [EXPORTAR COMO PDF] Se agrega mensaje por defecto configurable para
+  // reutilizar la normalización de errores de Electron en la exportación.
+  private normalizarError(
+    error: unknown,
+    mensajePorDefecto = 'No se pudo imprimir el ticket.',
+  ): Error {
     const mensaje = error instanceof Error ? error.message : String(error);
 
-    const limpio = mensaje.replace(
-      /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
-      '',
-    );
+    // [EXPORTAR COMO PDF] Quita también el prefijo de los errores que
+    // Electron registra en el proceso principal.
+    const limpio = mensaje
+      .replace(
+        /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
+        '',
+      )
+      .replace(
+        /^Error occurred in handler for '[^']+':\s*(\[?Error:\s*)?/,
+        '',
+      )
+      .replace(/\]$/, '')
+      .trim();
 
-    return new Error(limpio || 'No se pudo imprimir el ticket.');
+    return new Error(limpio || mensajePorDefecto);
   }
 
   /**

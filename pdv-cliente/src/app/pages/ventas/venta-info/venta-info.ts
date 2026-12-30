@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 // Models
@@ -12,7 +19,7 @@ import { PrintService } from '../../../core/services/print-service';
   templateUrl: './venta-info.html',
   styleUrl: './venta-info.css',
 })
-export class VentaInfo {
+export class VentaInfo implements OnChanges {
   // Variables de entrada/salida del componente
   @Input() venta: VentaResponse | null = null;
   @Input() visible = false;
@@ -20,13 +27,25 @@ export class VentaInfo {
 
   imprimiendo = false;
 
+  // [EXPORTAR COMO PDF] Estado de la exportación y ruta del último PDF generado.
+  exportandoPdf = false;
+  rutaPdfExportado: string | null = null;
+
   constructor(
     private printService: PrintService,
     private toastr: ToastrService,
   ) {}
 
+  // [EXPORTAR COMO PDF] Limpia la confirmación al abrir el modal para otra venta.
+  ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios['visible'] || cambios['venta']) {
+      this.rutaPdfExportado = null;
+    }
+  }
+
   async imprimirComprobante(): Promise<void> {
-    if (!this.venta || this.imprimiendo) {
+    // [EXPORTAR COMO PDF] No imprimir mientras hay una exportación en curso.
+    if (!this.venta || this.imprimiendo || this.exportandoPdf) {
       return;
     }
 
@@ -42,13 +61,54 @@ export class VentaInfo {
     }
   }
 
-  private obtenerMensajeError(error: unknown): string {
-    return error instanceof Error
-      ? error.message
-      : 'No se pudo imprimir el ticket.';
+  // [EXPORTAR COMO PDF] Exporta el ticket a PDF y mantiene el modal abierto
+  // mostrando la ruta del archivo guardado.
+  async exportarPdf(): Promise<void> {
+    if (!this.venta || this.exportandoPdf || this.imprimiendo) {
+      return;
+    }
+
+    const ventaExportada = this.venta;
+    this.exportandoPdf = true;
+    this.rutaPdfExportado = null;
+
+    try {
+      const resultado = await this.printService.exportarPdf(ventaExportada);
+
+      // [EXPORTAR COMO PDF] Si el modal se cerró o cambió de venta durante la
+      // exportación, no dejar una confirmación vieja para la próxima venta.
+      if (this.visible && this.venta === ventaExportada) {
+        this.rutaPdfExportado = resultado.ruta;
+      }
+
+      this.toastr.success(
+        `PDF guardado en ${resultado.ruta}`,
+        'PDF exportado',
+      );
+    } catch (error) {
+      this.toastr.error(
+        this.obtenerMensajeError(
+          error,
+          'No se pudo exportar el ticket a PDF.',
+        ),
+        'Error al exportar PDF',
+      );
+    } finally {
+      this.exportandoPdf = false;
+    }
+  }
+
+  // [EXPORTAR COMO PDF] Se agrega mensaje por defecto configurable.
+  private obtenerMensajeError(
+    error: unknown,
+    mensajePorDefecto = 'No se pudo imprimir el ticket.',
+  ): string {
+    return error instanceof Error ? error.message : mensajePorDefecto;
   }
 
   cerrarModal(): void {
+    // [EXPORTAR COMO PDF] Limpia la confirmación al cerrar el modal.
+    this.rutaPdfExportado = null;
     this.cerrar.emit();
   }
 

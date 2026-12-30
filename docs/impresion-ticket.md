@@ -38,8 +38,11 @@ escritorio (Electron).
 - Al presionar el botón, Electron envía el ticket a la impresora en modo
   silencioso (`silent: true`), sin abrir el diálogo de impresión.
 - Se imprime **una sola copia**.
-- No se genera ningún PDF ni archivo de ticket en el disco: la ventana de
-  impresión es temporal y se destruye al terminar.
+- La impresión no genera ningún PDF ni archivo de ticket en el disco: la
+  ventana de impresión es temporal y se destruye al terminar.
+- Para obtener el ticket como archivo PDF se debe usar la acción **Exportar
+  como PDF** del mismo modal, documentada en
+  [`exportar-como-pdf.md`](exportar-como-pdf.md).
 - Si la impresora falla, la venta queda registrada y se muestra un aviso. El
   modal permanece abierto para reintentar la impresión.
 - Las impresiones se encolan para que dos tickets seguidos no se superpongan.
